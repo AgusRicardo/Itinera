@@ -2,14 +2,14 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 
-import { Empresa, EmpresasService } from '../../core/services/empresas.service';
-import {
-  CargoAdministracion,
-  RolAdministracion,
-  UsuarioAdministracion,
-  UsuariosService
-} from '../../core/services/usuarios.service';
-import { AccionMenu, MenuAccionesComponent } from '../../shared/components/menu-acciones/menu-acciones.component';
+import { EmpresasService } from '../../core/services/empresas.service';
+import { Empresa } from '../../core/models/empresa';
+import { UsuariosService } from '../../core/services/usuarios.service';
+import { Cargo } from '../../core/models/cargo';
+import { RolAdministracion } from '../../core/models/rol';
+import { UsuarioAdministracion } from '../../core/models/usuario';
+import { MenuAccionesComponent } from '../../shared/components/menu-acciones/menu-acciones.component';
+import { AccionMenu } from '../../shared/components/menu-acciones/accion-menu';
 import { EstadoComponent } from '../../shared/components/estado/estado.component';
 import { MenuPrincipalComponent } from '../../shared/components/menu-principal/menu-principal.component';
 import { AutenticacionService } from '../../core/services/autenticacion.service';
@@ -19,14 +19,19 @@ import { EncabezadoComponent } from '../../shared/components/encabezado/encabeza
 import { FiltrosGrillaComponent } from '../../shared/components/filtros-grilla/filtros-grilla.component';
 import { TablaComponent } from '../../shared/components/tabla/tabla.component';
 import { ColumnaOrdenableComponent } from '../../shared/components/columna-ordenable/columna-ordenable.component';
-import { OpcionSelector, SelectorComponent } from '../../shared/components/selector/selector.component';
+import { SelectorComponent } from '../../shared/components/selector/selector.component';
+import { OpcionSelector } from '../../shared/components/selector/opcion-selector';
 import { FiltrosGrilla } from '../../core/models/pagina';
 import { GrillaPaginada } from '../../core/utils/grilla-paginada';
+import { CambiarPasswordComponent } from '../../shared/components/cambiar-password/cambiar-password.component';
+import { UsuarioPassword } from '../../shared/components/cambiar-password/usuario-password';
 import { telefonoValido, textoRequerido } from '../../core/utils/validadores';
+import { EstadoRegistro } from '../../core/enums/estados-vista';
 
 @Component({
   selector: 'app-usuarios',
   imports: [
+    CambiarPasswordComponent,
     ReactiveFormsModule,
     MenuAccionesComponent,
     EstadoComponent,
@@ -40,6 +45,7 @@ import { telefonoValido, textoRequerido } from '../../core/utils/validadores';
   templateUrl: './usuarios.component.html'
 })
 export class UsuariosComponent {
+  protected readonly EstadoRegistro = EstadoRegistro;
   private readonly confirmacion = inject(ConfirmacionService);
   private readonly toastr = inject(ToastrService);
   private readonly usuariosService = inject(UsuariosService);
@@ -52,17 +58,18 @@ export class UsuariosComponent {
     'No se pudieron cargar los usuarios.');
   protected readonly empresas = signal<Empresa[]>([]);
   protected readonly roles = signal<RolAdministracion[]>([]);
-  protected readonly cargos = signal<CargoAdministracion[]>([]);
+  protected readonly cargos = signal<Cargo[]>([]);
   protected readonly guardando = signal(false);
   protected readonly modalAbierto = signal(false);
+  protected readonly usuarioPassword = signal<UsuarioPassword | null>(null);
   protected readonly usuarioSeleccionado = signal<UsuarioAdministracion | null>(null);
   protected readonly rolElegido = new FormControl(0, { nonNullable: true });
   protected readonly empresaElegida = new FormControl(0, { nonNullable: true });
   protected readonly cargoElegido = new FormControl(0, { nonNullable: true });
 
   protected readonly estados = [
-    { id: 1, descripcion: 'Activo' },
-    { id: 2, descripcion: 'Inactivo' }
+    { id: 1, descripcion: EstadoRegistro.Activo },
+    { id: 2, descripcion: EstadoRegistro.Inactivo }
   ];
 
   protected readonly opcionesEmpresas = computed<OpcionSelector[]>(() =>
@@ -131,6 +138,7 @@ export class UsuariosComponent {
   protected acciones(usuario: UsuarioAdministracion): AccionMenu[] {
     return [
       { texto: 'Roles y empresa', ejecutar: () => this.seleccionarUsuario(usuario) },
+      { texto: 'Restablecer contraseña', ejecutar: () => this.usuarioPassword.set(usuario) },
       {
         texto: usuario.activo ? 'Desactivar' : 'Activar',
         peligro: usuario.activo,

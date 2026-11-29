@@ -422,6 +422,7 @@ public class GeneradorItinerariosServiceTests
         public Task AddAsync(Propuesta nueva) => Task.CompletedTask;
         public Task<Propuesta?> GetByIdAsync(int id) => Task.FromResult<Propuesta?>(propuesta);
         public Task<Pagina<Propuesta>> GetPaginaAsync(ListadoComercialRequest request) => throw new NotSupportedException();
+        public Task<List<Propuesta>> GetFiltradosAsync(ListadoComercialRequest request, int maximo) => throw new NotSupportedException();
         public Task<ResumenPropuestasResponse> GetResumenAsync() => throw new NotSupportedException();
         public Task<List<Propuesta>> GetAllAsync() => Task.FromResult(new List<Propuesta> { propuesta });
         public Task<List<Propuesta>> GetByClienteAsync(int clienteId) => GetAllAsync();
@@ -433,6 +434,7 @@ public class GeneradorItinerariosServiceTests
         public Task AddAsync(Destino nuevo) => Task.CompletedTask;
         public Task<Destino?> GetByIdAsync(int id) => Task.FromResult<Destino?>(destino);
         public Task<Pagina<Destino>> GetPaginaAsync(ListadoRequest request) => throw new NotSupportedException();
+        public Task<List<Destino>> GetFiltradosAsync(ListadoRequest request, int maximo) => throw new NotSupportedException();
         public Task<bool> ExisteAsync(int ciudadId, int? idExcluido) => Task.FromResult(false);
         public Task<List<Destino>> GetAllAsync() => Task.FromResult(new List<Destino> { destino });
         public Task<List<Destino>> GetByIdsConActividadesAsync(IEnumerable<int> ids) => GetAllAsync();
@@ -462,6 +464,8 @@ public class GeneradorItinerariosServiceTests
             => Task.FromResult(_actividades.FirstOrDefault(actividad => actividad.Id == id));
 
         public Task<Pagina<Actividad>> GetPaginaAsync(ListarActividadesRequest request) => throw new NotSupportedException();
+
+        public Task<List<Actividad>> GetFiltradosAsync(ListarActividadesRequest request, int maximo) => throw new NotSupportedException();
         public Task<List<Actividad>> GetAllAsync() => Task.FromResult(_actividades.ToList());
         public Task UpdateAsync(Actividad actividad) => Task.CompletedTask;
         public Task DeleteAsync(Actividad actividad) => Task.CompletedTask;

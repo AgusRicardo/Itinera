@@ -49,6 +49,17 @@ public class UsuariosController(
         return NoContent();
     }
 
+    [HttpPost("{id:guid}/password")]
+    [Authorize(Policy = Permisos.PlataformaGestionarUsuarios)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> RestablecerPassword(Guid id, RestablecerPasswordRequest request)
+    {
+        await _usuarioAdminService.RestablecerPasswordAsync(id, request);
+
+        return NoContent();
+    }
+
     [HttpPost("{id:guid}/activar")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

@@ -4,7 +4,9 @@ using Itinera.Application.Propuestas.Dtos;
 
 namespace Itinera.Application.Propuestas.Interfaces;
 
-public interface IPropuestaService : IPaginadoService<PropuestaResponse, ListadoComercialRequest>
+public interface IPropuestaService
+    : IPaginadoService<PropuestaResponse, ListadoComercialRequest>,
+        IExportableService<PropuestaResponse, ListadoComercialRequest>
 {
     Task<PropuestaResponse> CrearAsync(CrearPropuestaRequest request);
     Task<PropuestaResponse> ActualizarAsync(int id, ActualizarPropuestaRequest request);

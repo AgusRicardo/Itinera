@@ -4,15 +4,7 @@ import { Observable } from 'rxjs';
 
 import { ConsultaPagina, Pagina } from '../models/pagina';
 import { RutasApiService } from './rutas-api.service';
-
-export interface Concepto {
-  id: number;
-  descripcion: string;
-  precio: number;
-  porcentaje: number | null;
-}
-
-export type ConceptoRequest = Omit<Concepto, 'id'>;
+import { Concepto, ConceptoRequest } from '../models/concepto';
 
 @Injectable({ providedIn: 'root' })
 export class ConceptosService {

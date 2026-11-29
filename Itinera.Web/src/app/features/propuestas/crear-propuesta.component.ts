@@ -10,21 +10,22 @@ import { DestinosService } from '../../core/services/destinos.service';
 import { EmpleadosService } from '../../core/services/empleados.service';
 import { Propuesta } from '../../core/models/propuesta';
 import { NavegacionService } from '../../core/services/navegacion.service';
-import { EstadiaRequest, PropuestasService } from '../../core/services/propuestas.service';
+import { PropuestasService } from '../../core/services/propuestas.service';
+import { EstadiaRequest } from '../../core/models/propuesta';
 import { AutenticacionService } from '../../core/services/autenticacion.service';
 import { Etiqueta } from '../../core/models/etiqueta';
 import { EtiquetasService } from '../../core/services/etiquetas.service';
 import { ActividadesService } from '../../core/services/actividades.service';
-import {
-  BuscadorOpcionesComponent,
-  OpcionBuscable
-} from '../../shared/components/buscador-opciones/buscador-opciones.component';
+import { BuscadorOpcionesComponent } from '../../shared/components/buscador-opciones/buscador-opciones.component';
+import { OpcionBuscable } from '../../shared/components/buscador-opciones/opcion-buscable';
 import { InputMonedaComponent } from '../../shared/components/input-moneda/input-moneda.component';
-import { RangoFechas, RangoFechasComponent } from '../../shared/components/rango-fechas/rango-fechas.component';
+import { RangoFechasComponent } from '../../shared/components/rango-fechas/rango-fechas.component';
+import { RangoFechas } from '../../shared/components/rango-fechas/rango-fechas';
 import { MonedaPipe } from '../../shared/pipes/moneda.pipe';
 import { ConfirmacionService } from '../../core/services/confirmacion.service';
 import { ToastrService } from '../../core/services/toastr.service';
 import { SelectorComponent } from '../../shared/components/selector/selector.component';
+import { IntensidadViaje } from '../../core/enums/intensidad-viaje';
 
 @Component({
   selector: 'app-crear-propuesta',
@@ -74,7 +75,7 @@ export class CrearPropuestaComponent implements OnInit {
     fechaInicio: ['', Validators.required],
     fechaFin: ['', Validators.required],
     preferencias: [''],
-    intensidadViaje: ['Media' as 'Baja' | 'Media' | 'Alta', Validators.required]
+    intensidadViaje: [IntensidadViaje.Media, Validators.required]
   });
 
   protected readonly valores = toSignal(
@@ -83,9 +84,9 @@ export class CrearPropuestaComponent implements OnInit {
   );
 
   protected readonly intensidades = [
-    { valor: 'Baja', descripcion: 'Descansos amplios' },
-    { valor: 'Media', descripcion: 'Ritmo equilibrado' },
-    { valor: 'Alta', descripcion: 'Aprovecha el día' }
+    { valor: IntensidadViaje.Baja, descripcion: 'Descansos amplios' },
+    { valor: IntensidadViaje.Media, descripcion: 'Ritmo equilibrado' },
+    { valor: IntensidadViaje.Alta, descripcion: 'Aprovecha el día' }
   ];
 
   protected readonly faltantes = computed(() => {

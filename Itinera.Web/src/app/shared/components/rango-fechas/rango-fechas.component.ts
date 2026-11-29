@@ -1,11 +1,7 @@
 import { Component, ElementRef, computed, inject, input, output, signal } from '@angular/core';
 
 import { DIAS_SEMANA, armarMes, formatearFecha, sumarMeses } from '../../../core/utils/calendario';
-
-export interface RangoFechas {
-  desde: string;
-  hasta: string;
-}
+import { RangoFechas } from './rango-fechas';
 
 @Component({
   selector: 'app-rango-fechas',

@@ -1,6 +1,7 @@
 using Itinera.Application.Common.Paginacion;
 using Itinera.Application.Facturacion.Dtos;
 using Itinera.Application.Facturacion.Interfaces;
+using Itinera.Api.Services.Exportacion;
 using Itinera.Api.Services.Facturacion;
 using Itinera.Security.Application.Common;
 using Microsoft.AspNetCore.Authorization;
@@ -11,11 +12,36 @@ namespace Itinera.Api.Controllers.Facturacion;
 [Authorize(Policy = Permisos.FacturacionVer)]
 public sealed class FacturasController(
     IFacturaService facturaService,
-    GeneradorPdfFactura generadorPdfFactura)
+    GeneradorPdfFactura generadorPdfFactura,
+    ExportadorExcel exportadorExcel)
     : PaginadoController<FacturaResponse, ListadoComercialRequest>(facturaService)
 {
     private readonly IFacturaService _facturaService = facturaService;
     private readonly GeneradorPdfFactura _generadorPdfFactura = generadorPdfFactura;
+    private readonly ExportadorExcel _exportadorExcel = exportadorExcel;
+
+    private static readonly ColumnaExcel<FacturaResponse>[] ColumnasExportacion =
+    [
+        new("Factura", factura => factura.Numero),
+        new("Cliente", factura => factura.ClienteNombre),
+        new("Propuesta", factura => $"#{factura.PropuestaId}"),
+        new("Emisión", factura => factura.FechaEmision, ExportadorExcel.FormatoFecha),
+        new("Vencimiento", factura => factura.FechaVencimiento, ExportadorExcel.FormatoFecha),
+        new("Total", factura => factura.ImporteTotal, ExportadorExcel.FormatoMoneda),
+        new("Cobrado", factura => factura.ImporteTotal - factura.SaldoPendiente, ExportadorExcel.FormatoMoneda),
+        new("Saldo", factura => factura.SaldoPendiente, ExportadorExcel.FormatoMoneda),
+        new("Estado", factura => factura.Estado)
+    ];
+
+    [HttpGet("exportar")]
+    [Produces(ExportadorExcel.TipoContenido)]
+    public async Task<IActionResult> Exportar([FromQuery] ListadoComercialRequest filtro)
+    {
+        var facturas = await _facturaService.ObtenerFiltradosAsync(filtro);
+        var contenido = _exportadorExcel.Generar("Facturas", ColumnasExportacion, facturas);
+
+        return File(contenido, ExportadorExcel.TipoContenido, ExportadorExcel.NombreArchivo("facturas"));
+    }
 
     [HttpGet]
     [ProducesResponseType(typeof(List<FacturaResponse>), StatusCodes.Status200OK)]

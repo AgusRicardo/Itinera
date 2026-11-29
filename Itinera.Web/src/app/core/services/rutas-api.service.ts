@@ -14,6 +14,18 @@ export class RutasApiService {
     return `${this.apiUrl}/auth/login`;
   }
 
+  get cambiarPassword(): string {
+    return `${this.apiUrl}/auth/cambiar-password`;
+  }
+
+  usuarioPassword(id: string): string {
+    return `${this.usuarios}/${id}/password`;
+  }
+
+  get cerrarSesion(): string {
+    return `${this.apiUrl}/auth/logout`;
+  }
+
   get propuestas(): string {
     return `${this.apiUrl}/propuestas`;
   }
@@ -80,6 +92,14 @@ export class RutasApiService {
 
   get ciudades(): string {
     return `${this.apiUrl}/ciudades`;
+  }
+
+  get rendimiento(): string {
+    return `${this.apiUrl}/rendimiento`;
+  }
+
+  exportar(ruta: string): string {
+    return `${ruta}/exportar`;
   }
 
   paginado(ruta: string): string {

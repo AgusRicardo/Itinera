@@ -3,18 +3,14 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { RutasApiService } from './rutas-api.service';
-
-export interface EstadoFactura {
-  id: number;
-  descripcion: string;
-}
+import { EstadoFacturaCatalogo } from '../models/estados';
 
 @Injectable({ providedIn: 'root' })
 export class EstadosFacturasService {
   private readonly http = inject(HttpClient);
   private readonly rutasApi = inject(RutasApiService);
 
-  obtenerTodos(): Observable<EstadoFactura[]> {
-    return this.http.get<EstadoFactura[]>(this.rutasApi.estadosFacturas);
+  obtenerTodos(): Observable<EstadoFacturaCatalogo[]> {
+    return this.http.get<EstadoFacturaCatalogo[]>(this.rutasApi.estadosFacturas);
   }
 }

@@ -74,6 +74,15 @@ export const routes: Routes = [
       )
   },
   {
+    path: 'rendimiento',
+    canActivate: [guardAutenticacion, guardPermiso],
+    data: { permisos: ['rendimiento.ver'] },
+    loadComponent: () =>
+      import('./features/rendimiento/rendimiento-equipo.component').then(
+        componente => componente.RendimientoEquipoComponent
+      )
+  },
+  {
     path: 'facturacion',
     canActivate: [guardAutenticacion, guardPermiso],
     data: { permisos: ['facturacion.ver'] },

@@ -3,7 +3,8 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { Etiqueta } from '../../core/models/etiqueta';
 import { EtiquetasService } from '../../core/services/etiquetas.service';
-import { AccionMenu, MenuAccionesComponent } from '../../shared/components/menu-acciones/menu-acciones.component';
+import { MenuAccionesComponent } from '../../shared/components/menu-acciones/menu-acciones.component';
+import { AccionMenu } from '../../shared/components/menu-acciones/accion-menu';
 import { MenuPrincipalComponent } from '../../shared/components/menu-principal/menu-principal.component';
 import { ConfirmacionService } from '../../core/services/confirmacion.service';
 import { ToastrService } from '../../core/services/toastr.service';

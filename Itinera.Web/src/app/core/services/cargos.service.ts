@@ -3,12 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { RutasApiService } from './rutas-api.service';
-
-export interface Cargo {
-  id: number;
-  descripcion: string;
-  activo: boolean;
-}
+import { Cargo } from '../models/cargo';
 
 @Injectable({ providedIn: 'root' })
 export class CargosService {

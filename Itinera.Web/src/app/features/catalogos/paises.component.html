@@ -6,7 +6,7 @@
       <button type="button" class="rounded-lg bg-itinera-foreground px-4 py-2.5 text-sm font-semibold text-itinera-background" (click)="abrir()">+ Nuevo país</button>
     </app-encabezado>
 
-    <app-filtros-grilla placeholder="Buscar país" [conFiltros]="false" (cambio)="grilla.filtrar($event)" />
+    <app-filtros-grilla [cargando]="grilla.actualizando()" placeholder="Buscar país" [conFiltros]="false" (cambio)="grilla.filtrar($event)" />
 
     <app-tabla [grilla]="grilla" elementos="países">
       <thead>

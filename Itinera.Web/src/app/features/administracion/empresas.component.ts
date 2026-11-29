@@ -1,11 +1,10 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
-import {
-  Empresa,
-  EmpresasService
-} from '../../core/services/empresas.service';
-import { AccionMenu, MenuAccionesComponent } from '../../shared/components/menu-acciones/menu-acciones.component';
+import { EmpresasService } from '../../core/services/empresas.service';
+import { Empresa } from '../../core/models/empresa';
+import { MenuAccionesComponent } from '../../shared/components/menu-acciones/menu-acciones.component';
+import { AccionMenu } from '../../shared/components/menu-acciones/accion-menu';
 import { EstadoComponent } from '../../shared/components/estado/estado.component';
 import { MenuPrincipalComponent } from '../../shared/components/menu-principal/menu-principal.component';
 import { ConfirmacionService } from '../../core/services/confirmacion.service';
@@ -17,6 +16,7 @@ import { ColumnaOrdenableComponent } from '../../shared/components/columna-orden
 import { FiltrosGrilla } from '../../core/models/pagina';
 import { GrillaPaginada } from '../../core/utils/grilla-paginada';
 import { cuitValido, telefonoValido, textoRequerido } from '../../core/utils/validadores';
+import { EstadoRegistro } from '../../core/enums/estados-vista';
 
 @Component({
   selector: 'app-empresas',
@@ -33,6 +33,7 @@ import { cuitValido, telefonoValido, textoRequerido } from '../../core/utils/val
   templateUrl: './empresas.component.html'
 })
 export class EmpresasComponent {
+  protected readonly EstadoRegistro = EstadoRegistro;
   private readonly confirmacion = inject(ConfirmacionService);
   private readonly toastr = inject(ToastrService);
   private readonly empresasService = inject(EmpresasService);
@@ -62,8 +63,8 @@ export class EmpresasComponent {
   });
 
   protected readonly estados = [
-    { id: 1, descripcion: 'Activa' },
-    { id: 2, descripcion: 'Inactiva' }
+    { id: 1, descripcion: EstadoRegistro.Activa },
+    { id: 2, descripcion: EstadoRegistro.Inactiva }
   ];
 
   protected filtrar(filtros: FiltrosGrilla): void {

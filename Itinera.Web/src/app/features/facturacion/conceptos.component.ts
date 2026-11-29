@@ -2,12 +2,14 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { AutenticacionService } from '../../core/services/autenticacion.service';
-import { Concepto, ConceptosService } from '../../core/services/conceptos.service';
+import { ConceptosService } from '../../core/services/conceptos.service';
+import { Concepto } from '../../core/models/concepto';
 import { ToastrService } from '../../core/services/toastr.service';
 import { GrillaPaginada } from '../../core/utils/grilla-paginada';
 import { ColumnaOrdenableComponent } from '../../shared/components/columna-ordenable/columna-ordenable.component';
 import { InputMonedaComponent } from '../../shared/components/input-moneda/input-moneda.component';
-import { AccionMenu, MenuAccionesComponent } from '../../shared/components/menu-acciones/menu-acciones.component';
+import { MenuAccionesComponent } from '../../shared/components/menu-acciones/menu-acciones.component';
+import { AccionMenu } from '../../shared/components/menu-acciones/accion-menu';
 import { MenuPrincipalComponent } from '../../shared/components/menu-principal/menu-principal.component';
 import { MonedaPipe } from '../../shared/pipes/moneda.pipe';
 import { ConfirmacionService } from '../../core/services/confirmacion.service';

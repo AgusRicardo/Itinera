@@ -1,3 +1,4 @@
+import { IntensidadViaje } from '../enums/intensidad-viaje';
 import { Itinerario } from './itinerario';
 
 export interface DestinoPropuesta {
@@ -26,7 +27,7 @@ export interface Propuesta {
   fechaFin: string;
   cantidadViajeros: number;
   preferencias: string;
-  intensidadViaje: 'Baja' | 'Media' | 'Alta';
+  intensidadViaje: IntensidadViaje;
   estado: string;
   clienteId: number;
   clienteNombre: string;
@@ -47,4 +48,42 @@ export interface Propuesta {
   presupuestoDisponible: number;
   itinerariosCompletos: boolean;
   limites: LimitesIntensidad;
+}
+
+export interface EstadiaRequest {
+  destinoId: number;
+  fechaLlegada: string;
+  fechaPartida: string;
+}
+
+export interface ActualizarPropuestaRequest {
+  presupuesto: number;
+  cantidadViajeros: number;
+  fechaInicio: string;
+  fechaFin: string;
+  preferencias: string;
+  intensidadViaje: IntensidadViaje;
+  destinos: EstadiaRequest[];
+  actividadIds: number[];
+  etiquetaIds: number[];
+}
+
+export interface CrearPropuestaRequest extends ActualizarPropuestaRequest {
+  clienteId: number;
+  empleadoId: number;
+}
+
+export interface GuardarItinerarioRequest {
+  actividades: {
+    actividadId: number;
+    fechaHoraInicio: string;
+    observaciones: string;
+  }[];
+}
+
+export interface ResumenPropuestas {
+  total: number;
+  borradores: number;
+  presentadas: number;
+  aceptadas: number;
 }

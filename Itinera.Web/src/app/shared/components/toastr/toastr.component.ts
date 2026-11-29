@@ -1,5 +1,20 @@
 import { Component, inject } from '@angular/core';
 import { ToastrService } from '../../../core/services/toastr.service';
+import { TipoToastr } from '../../../core/enums/tipo-toastr';
+
+const clases: Record<TipoToastr, string> = {
+  [TipoToastr.Exito]: 'border-emerald-200 bg-emerald-50 text-emerald-800',
+  [TipoToastr.Error]: 'border-red-200 bg-red-50 text-red-800',
+  [TipoToastr.Info]: 'border-blue-200 bg-blue-50 text-blue-800',
+  [TipoToastr.Advertencia]: 'border-amber-200 bg-amber-50 text-amber-800'
+};
+
+const simbolos: Record<TipoToastr, string> = {
+  [TipoToastr.Exito]: '✓',
+  [TipoToastr.Error]: '!',
+  [TipoToastr.Info]: 'i',
+  [TipoToastr.Advertencia]: '⚠'
+};
 
 @Component({
   selector: 'app-toastr',
@@ -22,16 +37,11 @@ import { ToastrService } from '../../../core/services/toastr.service';
 export class ToastrComponent {
   protected readonly toastr = inject(ToastrService);
 
-  protected clase(tipo: string): string {
-    return {
-      success: 'border-emerald-200 bg-emerald-50 text-emerald-800',
-      error: 'border-red-200 bg-red-50 text-red-800',
-      info: 'border-blue-200 bg-blue-50 text-blue-800',
-      warning: 'border-amber-200 bg-amber-50 text-amber-800'
-    }[tipo] ?? 'border-itinera-border bg-itinera-card text-itinera-foreground';
+  protected clase(tipo: TipoToastr): string {
+    return clases[tipo];
   }
 
-  protected simbolo(tipo: string): string {
-    return tipo === 'success' ? '✓' : tipo === 'error' ? '!' : tipo === 'warning' ? '⚠' : 'i';
+  protected simbolo(tipo: TipoToastr): string {
+    return simbolos[tipo];
   }
 }

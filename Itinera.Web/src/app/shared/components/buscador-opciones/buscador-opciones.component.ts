@@ -1,11 +1,7 @@
 import { Component, EventEmitter, Input, Output, signal, computed } from '@angular/core';
 
 import { sinTildes } from '../../../core/utils/texto';
-
-export interface OpcionBuscable {
-  id: string;
-  nombre: string;
-}
+import { OpcionBuscable } from './opcion-buscable';
 
 @Component({
   selector: 'app-buscador-opciones',

@@ -1,20 +1,33 @@
 import { Component, computed, input } from '@angular/core';
 
+import { EstadoFactura } from '../../../core/enums/estado-factura';
+import { EstadoPropuesta } from '../../../core/enums/estado-propuesta';
+import { EstadoActividadPedida, EstadoItinerario, EstadoRegistro } from '../../../core/enums/estados-vista';
+
+const verde = 'bg-emerald-500';
+const azul = 'bg-blue-500';
+const ambar = 'bg-amber-500';
+const rojo = 'bg-red-500';
+
 const colores: Record<string, string> = {
-  Activo: 'bg-emerald-500',
-  Activa: 'bg-emerald-500',
-  Aceptada: 'bg-emerald-500',
-  Listo: 'bg-emerald-500',
-  Incluida: 'bg-emerald-500',
-  Pagada: 'bg-emerald-500',
-  Presentada: 'bg-blue-500',
-  ParcialmentePagada: 'bg-blue-500',
-  'Sin itinerario': 'bg-amber-500',
-  Incompleto: 'bg-amber-500',
-  'Falta ubicar': 'bg-amber-500',
-  Pendiente: 'bg-amber-500',
-  Rechazada: 'bg-red-500',
-  Anulada: 'bg-red-500'
+  [EstadoRegistro.Activo]: verde,
+  [EstadoRegistro.Activa]: verde,
+  [EstadoPropuesta.Aceptada]: verde,
+  [EstadoItinerario.Listo]: verde,
+  [EstadoActividadPedida.Incluida]: verde,
+  [EstadoFactura.Pagada]: verde,
+  [EstadoPropuesta.Presentada]: azul,
+  [EstadoFactura.ParcialmentePagada]: azul,
+  [EstadoItinerario.SinItinerario]: ambar,
+  [EstadoItinerario.Incompleto]: ambar,
+  [EstadoActividadPedida.FaltaUbicar]: ambar,
+  [EstadoFactura.Pendiente]: ambar,
+  [EstadoPropuesta.Rechazada]: rojo,
+  [EstadoFactura.Anulada]: rojo
+};
+
+const textos: Record<string, string> = {
+  [EstadoFactura.ParcialmentePagada]: 'Parcialmente pagada'
 };
 
 @Component({
@@ -31,5 +44,5 @@ export class EstadoComponent {
 
   protected readonly color = computed(() => colores[this.estado()] ?? 'bg-stone-400');
   protected readonly texto = computed(() =>
-    this.estado() === 'ParcialmentePagada' ? 'Parcialmente pagada' : this.estado());
+    textos[this.estado()] ?? this.estado());
 }

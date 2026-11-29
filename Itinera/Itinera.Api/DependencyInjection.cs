@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json.Serialization;
 using Itinera.Api.Security;
+using Itinera.Api.Services.Exportacion;
 using Itinera.Api.Services.Facturacion;
 using Itinera.Api.Validation;
 using Itinera.Application;
@@ -30,6 +31,7 @@ public static class DependencyInjection
         servicios.AddHttpContextAccessor();
         servicios.AddScoped<ICurrentUserService, CurrentUserService>();
         servicios.AddScoped<GeneradorPdfFactura>();
+        servicios.AddSingleton<ExportadorExcel>();
 
         AgregarAutenticacion(servicios, configuracion);
 

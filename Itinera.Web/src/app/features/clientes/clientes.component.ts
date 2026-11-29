@@ -3,25 +3,16 @@ import { DatePipe } from '@angular/common';
 import { map } from 'rxjs';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
-import { ClienteApi, ClientesService, ResumenClientes } from '../../core/services/clientes.service';
+import { ClientesService } from '../../core/services/clientes.service';
+import { ClienteApi, ResumenClientes } from '../../core/models/cliente';
 import { GrillaPaginada } from '../../core/utils/grilla-paginada';
 import { ColumnaOrdenableComponent } from '../../shared/components/columna-ordenable/columna-ordenable.component';
-import { AccionMenu, MenuAccionesComponent } from '../../shared/components/menu-acciones/menu-acciones.component';
+import { MenuAccionesComponent } from '../../shared/components/menu-acciones/menu-acciones.component';
+import { AccionMenu } from '../../shared/components/menu-acciones/accion-menu';
 import { EstadoComponent } from '../../shared/components/estado/estado.component';
 import { MenuPrincipalComponent } from '../../shared/components/menu-principal/menu-principal.component';
 import { AutenticacionService } from '../../core/services/autenticacion.service';
 
-interface ClienteVista {
-  id: number;
-  nombre: string;
-  nombrePrincipal: string;
-  apellido: string;
-  email: string;
-  telefono: string;
-  propuestas: number;
-  ultimaGestion: string | null;
-  estado: 'Activo' | 'Inactivo';
-}
 import { ConfirmacionService } from '../../core/services/confirmacion.service';
 import { ToastrService } from '../../core/services/toastr.service';
 import { EncabezadoComponent } from '../../shared/components/encabezado/encabezado.component';
@@ -30,6 +21,8 @@ import { ModalComponent } from '../../shared/components/modal/modal.component';
 import { TablaComponent } from '../../shared/components/tabla/tabla.component';
 import { FiltrosGrilla } from '../../core/models/pagina';
 import { telefonoValido, textoRequerido } from '../../core/utils/validadores';
+import { ClienteVista } from './cliente-vista';
+import { EstadoRegistro } from '../../core/enums/estados-vista';
 
 @Component({
   selector: 'app-clientes',
@@ -77,8 +70,8 @@ export class ClientesComponent {
   });
 
   protected readonly estados = [
-    { id: 1, descripcion: 'Activo' },
-    { id: 2, descripcion: 'Inactivo' }
+    { id: 1, descripcion: EstadoRegistro.Activo },
+    { id: 2, descripcion: EstadoRegistro.Inactivo }
   ];
 
   protected readonly campos = [
@@ -104,7 +97,7 @@ export class ClientesComponent {
   protected acciones(cliente: ClienteVista): AccionMenu[] {
     return [
       { texto: 'Editar', ejecutar: () => this.abrirEdicion(cliente) },
-      cliente.estado === 'Activo'
+      cliente.estado === EstadoRegistro.Activo
         ? { texto: 'Desactivar', peligro: true, ejecutar: () => this.desactivar(cliente) }
         : { texto: 'Activar', ejecutar: () => this.activar(cliente) }
     ];
@@ -229,7 +222,7 @@ export class ClientesComponent {
       telefono: cliente.telefono,
       propuestas: cliente.cantidadPropuestas ?? 0,
       ultimaGestion: cliente.ultimaGestion ?? null,
-      estado: cliente.activo === false ? 'Inactivo' : 'Activo'
+      estado: cliente.activo === false ? EstadoRegistro.Inactivo : EstadoRegistro.Activo
     };
   }
 }

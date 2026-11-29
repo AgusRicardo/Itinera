@@ -4,15 +4,19 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { Propuesta } from '../../core/models/propuesta';
 import { AutenticacionService } from '../../core/services/autenticacion.service';
-import { DestinoApi, DestinosService } from '../../core/services/destinos.service';
+import { DestinosService } from '../../core/services/destinos.service';
+import { DestinoApi } from '../../core/models/destino';
 import { NavegacionService } from '../../core/services/navegacion.service';
-import { AlternativaDia, PropuestasService } from '../../core/services/propuestas.service';
+import { PropuestasService } from '../../core/services/propuestas.service';
+import { AlternativaDia } from '../../core/models/alternativa-itinerario';
 import { ToastrService } from '../../core/services/toastr.service';
 import { describirDia, diasDeEstadia, fechaDe, horaDe } from '../../core/utils/fechas-itinerario';
 import { MonedaPipe } from '../../shared/pipes/moneda.pipe';
 import { MenuPrincipalComponent } from '../../shared/components/menu-principal/menu-principal.component';
-import { OpcionSelector, SelectorComponent } from '../../shared/components/selector/selector.component';
+import { SelectorComponent } from '../../shared/components/selector/selector.component';
+import { OpcionSelector } from '../../shared/components/selector/opcion-selector';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { estadosCerrados } from '../../core/enums/estado-propuesta';
 
 @Component({
   selector: 'app-itinerario',
@@ -58,7 +62,7 @@ export class ItinerarioComponent {
     })));
 
   protected readonly editable = computed(() =>
-    !['Aceptada', 'Eliminada'].includes(this.propuesta()?.estado ?? ''));
+    !estadosCerrados.includes(this.propuesta()?.estado ?? ''));
 
   protected readonly dias = computed(() => {
     const destino = this.destino();

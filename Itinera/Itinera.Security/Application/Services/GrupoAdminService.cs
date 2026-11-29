@@ -53,4 +53,7 @@ public class GrupoAdminService(ISecurityRepository repository) : IGrupoAdminServ
 
     public Task QuitarRolAsync(Guid grupoId, int rolId)
         => repository.QuitarRolAsync(grupoId, rolId);
+
+    public Task EliminarAsync(Guid grupoId)
+        => repository.EliminarGrupoAsync(grupoId);
 }

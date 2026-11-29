@@ -23,4 +23,23 @@ public class AuthController(IAuthenticationService authenticationService) : ApiC
         var info = _authenticationService.ObtenerInfoUsuario(User);
         return Ok(info);
     }
+
+    [Authorize]
+    [HttpPost("cambiar-password")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> CambiarPassword(CambiarPasswordRequest request)
+    {
+        await _authenticationService.CambiarPasswordAsync(User, request);
+        return NoContent();
+    }
+
+    [Authorize]
+    [HttpPost("logout")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> Logout()
+    {
+        await _authenticationService.CerrarSesionAsync(User);
+        return NoContent();
+    }
 }

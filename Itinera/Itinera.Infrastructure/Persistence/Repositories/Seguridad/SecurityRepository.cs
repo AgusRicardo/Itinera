@@ -170,6 +170,24 @@ public class SecurityRepository(AppDbContext context, ITenantContext tenantConte
         await _context.SaveChangesAsync();
     }
 
+    // Las relaciones se quitan una por una para que la auditoría registre cada baja.
+    public async Task EliminarGrupoAsync(Guid grupoId)
+    {
+        var grupo = await _context.GruposUsuarios
+            .FirstOrDefaultAsync(g => g.Id == grupoId)
+            ?? throw new KeyNotFoundException("Grupo no encontrado.");
+
+        _context.GrupoMiembros.RemoveRange(await _context.GrupoMiembros
+            .Where(gm => gm.GrupoId == grupoId || gm.MiembroId == grupoId)
+            .ToListAsync());
+        _context.UsuarioComponentRoles.RemoveRange(await _context.UsuarioComponentRoles
+            .Where(ucr => ucr.UsuarioComponentId == grupoId)
+            .ToListAsync());
+        _context.GruposUsuarios.Remove(grupo);
+
+        await _context.SaveChangesAsync();
+    }
+
     public Task SaveAsync() => _context.SaveChangesAsync();
 
     private IQueryable<Rol> RolesConPermisos()

@@ -3,15 +3,18 @@ import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { forkJoin, Subject, of } from 'rxjs';
 import { catchError, debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
 
-import { GruposService, GrupoAdministracion } from '../../core/services/grupos.service';
-import { UsuarioAdministracion, UsuariosService } from '../../core/services/usuarios.service';
-import { RolAdministracion, RolesService } from '../../core/services/roles.service';
+import { GruposService } from '../../core/services/grupos.service';
+import { GrupoAdministracion } from '../../core/models/grupo';
+import { UsuariosService } from '../../core/services/usuarios.service';
+import { UsuarioAdministracion } from '../../core/models/usuario';
+import { RolesService } from '../../core/services/roles.service';
+import { RolAdministracion } from '../../core/models/rol';
 import { MenuPrincipalComponent } from '../../shared/components/menu-principal/menu-principal.component';
-import {
-  BuscadorOpcionesComponent,
-  OpcionBuscable
-} from '../../shared/components/buscador-opciones/buscador-opciones.component';
+import { BuscadorOpcionesComponent } from '../../shared/components/buscador-opciones/buscador-opciones.component';
+import { OpcionBuscable } from '../../shared/components/buscador-opciones/opcion-buscable';
 import { ToastrService } from '../../core/services/toastr.service';
+import { ConfirmacionService } from '../../core/services/confirmacion.service';
+import { AutenticacionService } from '../../core/services/autenticacion.service';
 import { textoRequerido } from '../../core/utils/validadores';
 import { EncabezadoComponent } from '../../shared/components/encabezado/encabezado.component';
 import { SelectorComponent } from '../../shared/components/selector/selector.component';
@@ -29,6 +32,7 @@ import { SelectorComponent } from '../../shared/components/selector/selector.com
 })
 export class GruposComponent {
   private readonly toastr = inject(ToastrService);
+  private readonly confirmacion = inject(ConfirmacionService);
   private readonly gruposService = inject(GruposService);
   private readonly usuariosService = inject(UsuariosService);
   private readonly rolesService = inject(RolesService);
@@ -36,6 +40,7 @@ export class GruposComponent {
   private readonly busquedaUsuarios = new Subject<string>();
   private readonly buscador = viewChild(BuscadorOpcionesComponent);
 
+  protected readonly puedeEliminar = inject(AutenticacionService).tienePermiso('plataforma.grupos.eliminar');
   protected readonly grupos = signal<GrupoAdministracion[]>([]);
   protected readonly usuarios = signal<UsuarioAdministracion[]>([]);
   protected readonly roles = signal<RolAdministracion[]>([]);
@@ -88,6 +93,30 @@ export class GruposComponent {
         this.toastr.exito('Grupo creado correctamente');
       },
       error: () => this.guardando.set(false)
+    });
+  }
+
+  protected async eliminar(grupo: GrupoAdministracion): Promise<void> {
+    const miembros = grupo.miembros.length;
+    const confirmado = await this.confirmacion.confirmar({
+      titulo: `¿Eliminar el grupo ${grupo.nombre}?`,
+      mensaje: miembros
+        ? `Sus ${miembros} ${miembros === 1 ? 'miembro pierde' : 'miembros pierden'} los roles que recibían por el grupo. Los usuarios no se eliminan.`
+        : 'El grupo no tiene miembros. Esta acción no se puede deshacer.',
+      accion: 'Eliminar',
+      peligro: true
+    });
+
+    if (!confirmado) {
+      return;
+    }
+
+    this.gruposService.eliminar(grupo.id).subscribe(() => {
+      this.grupos.update(grupos => grupos.filter(item => item.id !== grupo.id));
+      if (this.grupoSeleccionado()?.id === grupo.id) {
+        this.grupoSeleccionado.set(null);
+      }
+      this.toastr.exito('Grupo eliminado');
     });
   }
 

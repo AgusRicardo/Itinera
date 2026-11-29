@@ -4,24 +4,7 @@ import { Observable } from 'rxjs';
 
 import { ConsultaPagina, Pagina } from '../models/pagina';
 import { RutasApiService } from './rutas-api.service';
-
-export interface Empresa {
-  id: number;
-  razonSocial: string;
-  cuit: string;
-  telefono: string;
-  activo: boolean;
-}
-
-export interface RegistrarEmpresaRequest {
-  razonSocial: string;
-  cuit: string;
-  telefono: string;
-  administradorNombre: string;
-  administradorApellido: string;
-  administradorEmail: string;
-  administradorPassword: string;
-}
+import { Empresa, RegistrarEmpresaRequest } from '../models/empresa';
 
 @Injectable({ providedIn: 'root' })
 export class EmpresasService {

@@ -123,7 +123,7 @@
         }
       </article>
 
-      @if (puedeAnular() && facturaActual.estado !== 'Anulada' && facturaActual.estado !== 'Pagada') {
+      @if (puedeAnular() && facturaActual.estado !== EstadoFactura.Anulada && facturaActual.estado !== EstadoFactura.Pagada) {
         <div class="flex justify-end">
            <button type="button" class="rounded-lg px-4 py-2.5 text-sm text-red-700 hover:bg-red-50" [disabled]="procesando()" (click)="anular()">
              Anular factura
@@ -135,7 +135,7 @@
   </section>
 
   @if (modalPagoAbierto()) {
-    <div class="fixed inset-0 z-40 flex items-center justify-center bg-itinera-foreground/30 p-4 backdrop-blur-[2px]" (click)="cerrarModalPago()">
+    <div class="fixed inset-0 z-40 flex items-center justify-center bg-itinera-sombra/30 p-4 backdrop-blur-[2px]" (click)="cerrarModalPago()">
       <section class="w-full max-w-md rounded-2xl border bg-itinera-card shadow-xl" (click)="$event.stopPropagation()">
         <header class="flex items-start justify-between border-b px-6 py-5">
           <div>

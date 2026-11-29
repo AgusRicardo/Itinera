@@ -3,79 +3,21 @@ import { SIN_AVISO } from '../interceptors/interceptor-token';
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Propuesta } from '../models/propuesta';
-import { ConsultaPagina, Pagina } from '../models/pagina';
+import { ConsultaPagina, FiltrosGrilla, Pagina } from '../models/pagina';
 import { RutasApiService } from './rutas-api.service';
-
-export interface EstadiaRequest {
-  destinoId: number;
-  fechaLlegada: string;
-  fechaPartida: string;
-}
-
-export interface ActualizarPropuestaRequest {
-  presupuesto: number;
-  cantidadViajeros: number;
-  fechaInicio: string;
-  fechaFin: string;
-  preferencias: string;
-  intensidadViaje: 'Baja' | 'Media' | 'Alta';
-  destinos: EstadiaRequest[];
-  actividadIds: number[];
-  etiquetaIds: number[];
-}
-
-export interface CrearPropuestaRequest extends ActualizarPropuestaRequest {
-  clienteId: number;
-  empleadoId: number;
-}
-
-export type RespuestaCliente = 'Aceptada' | 'Rechazada' | 'SolicitaModificaciones';
-
-export interface GuardarItinerarioRequest {
-  actividades: {
-    actividadId: number;
-    fechaHoraInicio: string;
-    observaciones: string;
-  }[];
-}
-
-export interface ActividadAlternativa {
-  actividadId: number | null;
-  nombre: string;
-  descripcion: string;
-  costoFinal: number;
-  duracionEstimada: number;
-  fechaHoraInicio: string;
-  observaciones: string;
-  orden: number;
-  pedidaPorCliente: boolean;
-}
-
-export interface AlternativaItinerario {
-  nombre: string;
-  descripcion: string;
-  costoEstimado: number;
-  actividades: ActividadAlternativa[];
-}
-
-export interface AlternativaDia {
-  fecha: string;
-  descripcion: string;
-  costoEstimado: number;
-  actividades: ActividadAlternativa[];
-}
-
-export interface ResumenPropuestas {
-  total: number;
-  borradores: number;
-  presentadas: number;
-  aceptadas: number;
-}
+import { IntensidadViaje } from '../enums/intensidad-viaje';
+import { RespuestaCliente } from '../enums/respuesta-cliente';
+import { ActualizarPropuestaRequest, CrearPropuestaRequest, GuardarItinerarioRequest, ResumenPropuestas } from '../models/propuesta';
+import { AlternativaItinerario, AlternativaDia } from '../models/alternativa-itinerario';
 
 @Injectable({ providedIn: 'root' })
 export class PropuestasService {
   private readonly http = inject(HttpClient);
   private readonly rutasApi = inject(RutasApiService);
+
+  exportar(consulta: FiltrosGrilla): Observable<Blob> {
+    return this.http.get(this.rutasApi.exportar(this.rutasApi.propuestas), { params: consulta, responseType: 'blob' });
+  }
 
   obtenerPagina(consulta: ConsultaPagina): Observable<Pagina<Propuesta>> {
     return this.http.get<Pagina<Propuesta>>(this.rutasApi.paginado(this.rutasApi.propuestas), { params: consulta });

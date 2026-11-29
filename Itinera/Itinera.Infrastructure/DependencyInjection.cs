@@ -1,3 +1,4 @@
+using Itinera.Application.Rendimiento.Interfaces;
 ﻿using Itinera.Application.Common.Paginacion;
 using Itinera.Security.Application.Dtos;
 using Itinera.Application.Actividades.Interfaces;
@@ -38,6 +39,7 @@ public static class DependencyInjection
         IConfiguration configuration)
     {
         services.AddScoped<IPropuestaRepository, PropuestaRepository>();
+        services.AddScoped<IRendimientoRepository, RendimientoRepository>();
         services.AddScoped<IClienteRepository, ClienteRepository>();
         services.AddScoped<IEmpresaClienteRepository, EmpresaClienteRepository>();
         services.AddScoped<IEmpleadoRepository, EmpleadoRepository>();
@@ -79,6 +81,7 @@ public static class DependencyInjection
         services.AddSingleton(planificacion);
         services.AddSingleton<PerfilIntensidadResolver>();
         services.AddScoped<IAuditoriaService, AuditoriaService>();
+        services.AddScoped<IRegistroAccesos, RegistroAccesos>();
 
         services.AddScoped<IOnboardingService, OnboardingService>();
         services.AddScoped<IPaginadoService<UsuarioAdminResponse, ListadoActivableRequest>, UsuarioPaginadoService>();

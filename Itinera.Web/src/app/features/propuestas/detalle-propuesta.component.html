@@ -101,7 +101,7 @@
             <div class="min-w-0 flex-1 basis-64">
               <div class="flex flex-wrap items-center gap-2">
                 <h3 class="font-semibold">{{ destino.descripcion }}</h3>
-                <app-estado [estado]="!destino.itinerario ? 'Sin itinerario' : destino.faltantes.length ? 'Incompleto' : 'Listo'" />
+                <app-estado [estado]="!destino.itinerario ? EstadoItinerario.SinItinerario : destino.faltantes.length ? EstadoItinerario.Incompleto : EstadoItinerario.Listo" />
               </div>
               <p class="mt-2 text-sm text-itinera-muted">
                 {{ destino.fechaLlegada | date:'dd/MM/yyyy' }} – {{ destino.fechaPartida | date:'dd/MM/yyyy' }}
@@ -150,7 +150,7 @@
         }
       </section>
 
-      @if (puedeRegistrarRespuesta() && propuestaActual.estado === 'Presentada') {
+      @if (puedeRegistrarRespuesta() && propuestaActual.estado === EstadoPropuesta.Presentada) {
         <article class="rounded-2xl border bg-itinera-card p-6 shadow-sm">
           <h2 class="mb-4 text-sm font-semibold">Respuesta del cliente</h2>
 
@@ -158,30 +158,30 @@
             <button
               type="button"
               class="rounded-full border px-3.5 py-1.5 text-sm"
-              [class]="respuesta() === 'Aceptada'
+              [class]="respuesta() === RespuestaCliente.Aceptada
                 ? 'border-itinera-accent bg-itinera-accent'
                 : 'bg-itinera-secondary'"
-              (click)="respuesta.set('Aceptada')"
+              (click)="respuesta.set(RespuestaCliente.Aceptada)"
             >
               Aceptada
             </button>
             <button
               type="button"
               class="rounded-full border px-3.5 py-1.5 text-sm"
-              [class]="respuesta() === 'SolicitaModificaciones'
+              [class]="respuesta() === RespuestaCliente.SolicitaModificaciones
                 ? 'border-itinera-accent bg-itinera-accent'
                 : 'bg-itinera-secondary'"
-              (click)="respuesta.set('SolicitaModificaciones')"
+              (click)="respuesta.set(RespuestaCliente.SolicitaModificaciones)"
             >
               Solicita modificaciones
             </button>
             <button
               type="button"
               class="rounded-full border px-3.5 py-1.5 text-sm"
-              [class]="respuesta() === 'Rechazada'
+              [class]="respuesta() === RespuestaCliente.Rechazada
                 ? 'border-itinera-accent bg-itinera-accent'
                 : 'bg-itinera-secondary'"
-              (click)="respuesta.set('Rechazada')"
+              (click)="respuesta.set(RespuestaCliente.Rechazada)"
             >
               Rechazada
             </button>
@@ -198,7 +198,7 @@
         </article>
       }
 
-      @if (puedeCrearFactura() && propuestaActual.estado === 'Aceptada') {
+      @if (puedeCrearFactura() && propuestaActual.estado === EstadoPropuesta.Aceptada) {
         <div class="flex justify-end border-t pt-6">
           <a
             [routerLink]="['/facturacion']"
@@ -210,7 +210,7 @@
         </div>
       }
 
-      @if (puedePresentar() && propuestaActual.estado === 'Borrador') {
+      @if (puedePresentar() && propuestaActual.estado === EstadoPropuesta.Borrador) {
         <div class="flex flex-wrap items-center justify-between gap-4 border-t pt-6">
           <p class="text-sm text-itinera-muted">
             @if (propuestaActual.itinerariosCompletos) {

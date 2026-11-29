@@ -1,11 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 
-import {
-  PermisoAdministracion,
-  RolAdministracion,
-  RolesService
-} from '../../core/services/roles.service';
+import { RolesService } from '../../core/services/roles.service';
+import { PermisoAdministracion, RolAdministracion } from '../../core/models/rol';
 import { MenuPrincipalComponent } from '../../shared/components/menu-principal/menu-principal.component';
 import { ToastrService } from '../../core/services/toastr.service';
 import { textoRequerido } from '../../core/utils/validadores';

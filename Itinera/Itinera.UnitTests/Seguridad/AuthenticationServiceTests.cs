@@ -23,7 +23,8 @@ public sealed class AuthenticationServiceTests
 
         var servicio = new AuthenticationService(
             null!,
-            Options.Create(new JwtSettings()));
+            Options.Create(new JwtSettings()),
+            new RegistroAccesosFalso());
 
         var respuesta = servicio.ObtenerInfoUsuario(principal);
 

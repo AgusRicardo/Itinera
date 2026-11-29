@@ -128,6 +128,8 @@ public class ClienteServiceTests
         public Task<Cliente?> GetByIdConInactivosAsync(int id) => GetByIdAsync(id);
 
         public Task<Pagina<Cliente>> GetPaginaAsync(ListadoActivableRequest request) => throw new NotSupportedException();
+
+        public Task<List<Cliente>> GetFiltradosAsync(ListadoActivableRequest request, int maximo) => throw new NotSupportedException();
         public Task<ResumenClientesResponse> GetResumenAsync() => throw new NotSupportedException();
         public Task<List<Cliente>> GetAllAsync()
             => Task.FromResult(Clientes.ToList());

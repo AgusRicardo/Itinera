@@ -40,7 +40,8 @@ public static class Roles
 
     /// <summary>
     /// El administrador del tenant opera como agente y además gestiona los clientes de su empresa,
-    /// puede eliminar propuestas, anular facturas y administrar los conceptos de facturación.
+    /// puede eliminar propuestas, anular facturas, administrar los conceptos de facturación
+    /// y ver el rendimiento de su equipo.
     /// No administra usuarios, roles ni grupos: eso es exclusivo de la plataforma.
     /// </summary>
     public static readonly IReadOnlyList<string> PermisosDelAdministrador = PermisosDelAgente
@@ -49,7 +50,8 @@ public static class Roles
             Permisos.ClientesGestionar,
             Permisos.PropuestasEliminar,
             Permisos.FacturacionAnular,
-            Permisos.ConceptosGestionar
+            Permisos.ConceptosGestionar,
+            Permisos.RendimientoVer
         })
         .ToList();
 
@@ -65,6 +67,7 @@ public static class Roles
         Permisos.PlataformaGestionarUsuarios,
         Permisos.PlataformaGestionarRoles,
         Permisos.PlataformaGestionarGrupos,
+        Permisos.PlataformaEliminarGrupos,
         Permisos.SeguridadGestionar
     };
 }

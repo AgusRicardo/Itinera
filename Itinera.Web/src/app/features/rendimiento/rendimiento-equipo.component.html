@@ -1,0 +1,154 @@
+<app-menu-principal />
+
+<main class="min-h-screen bg-itinera-background lg:pl-64">
+  <section class="mx-auto w-full max-w-7xl px-4 py-7 sm:px-6 lg:px-10 lg:py-10">
+    <app-encabezado seccion="Gestión" titulo="Rendimiento del equipo" descripcion="Seguí la actividad, las ventas y la cobranza de cada agente.">
+      <app-selector class="w-44" descripcion="Período" [formControl]="periodo" [opciones]="opcionesPeriodo" />
+      <app-selector class="w-52" descripcion="Agente" [formControl]="agente" [opciones]="opcionesAgentes()" />
+      <app-boton-exportar [exportando]="exportando()" [sinDatos]="!datos()?.agentes?.length" (exportar)="exportar()" />
+    </app-encabezado>
+
+    @if (error()) {
+      <div class="rounded-xl border border-red-200 bg-red-50 p-12 text-center">
+        <p class="text-sm text-red-700">{{ error() }}</p>
+      </div>
+    } @else if (datos(); as rendimiento) {
+      <div class="transition-opacity" [class.opacity-50]="cargando()">
+        <section class="mb-6 grid grid-cols-2 border-y bg-itinera-card/40 lg:grid-cols-4">
+          <div class="px-4 py-4 sm:px-6">
+            <p class="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.13em] text-itinera-muted">
+              Propuestas creadas <app-icono-ayuda [texto]="descripciones.creadas" />
+            </p>
+            <p class="mt-1 text-2xl font-semibold tracking-tight">{{ rendimiento.actual.propuestasCreadas }}</p>
+            <ng-container *ngTemplateOutlet="cambio; context: { $implicit: variacion(rendimiento.actual.propuestasCreadas, rendimiento.anterior.propuestasCreadas), unidad: '%' }" />
+          </div>
+          <div class="border-l px-4 py-4 sm:px-6">
+            <p class="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.13em] text-itinera-muted">
+              Tasa de conversión <app-icono-ayuda [texto]="descripciones.conversion" />
+            </p>
+            <p class="mt-1 text-2xl font-semibold tracking-tight text-itinera-accent">
+              {{ rendimiento.actual.conversion === null ? '—' : (rendimiento.actual.conversion | number:'1.0-0') + '%' }}
+            </p>
+            <ng-container *ngTemplateOutlet="cambio; context: { $implicit: variacionPuntos(rendimiento.actual.conversion, rendimiento.anterior.conversion), unidad: ' pts' }" />
+          </div>
+          <div class="border-l border-t px-4 py-4 sm:px-6 lg:border-t-0">
+            <p class="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.13em] text-itinera-muted">
+              Vendido <app-icono-ayuda [texto]="descripciones.vendido" />
+            </p>
+            <p class="mt-1 text-2xl font-semibold tracking-tight">{{ rendimiento.actual.vendido | moneda }}</p>
+            <ng-container *ngTemplateOutlet="cambio; context: { $implicit: variacion(rendimiento.actual.vendido, rendimiento.anterior.vendido), unidad: '%' }" />
+          </div>
+          <div class="border-l border-t px-4 py-4 sm:px-6 lg:border-t-0">
+            <p class="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.13em] text-itinera-muted">
+              Saldo por cobrar <app-icono-ayuda [texto]="descripciones.saldo" />
+            </p>
+            <p class="mt-1 text-2xl font-semibold tracking-tight">{{ rendimiento.actual.saldoPorCobrar | moneda }}</p>
+            <p class="mt-0.5 text-xs" [class.text-red-700]="rendimiento.actual.facturasVencidas" [class.text-itinera-muted]="!rendimiento.actual.facturasVencidas">
+              {{ rendimiento.actual.facturasVencidas
+                ? rendimiento.actual.facturasVencidas + (rendimiento.actual.facturasVencidas === 1 ? ' factura vencida' : ' facturas vencidas')
+                : 'Sin facturas vencidas' }}
+            </p>
+          </div>
+        </section>
+
+        <section class="mb-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+          <article class="rounded-xl border bg-itinera-card p-5 shadow-sm">
+            <h2 class="flex items-center gap-1.5 text-sm font-semibold">
+              Embudo del período <app-icono-ayuda [texto]="descripciones.embudo" />
+            </h2>
+            <div class="mt-4 space-y-3">
+              @for (etapa of etapas; track etapa.etiqueta) {
+                <div>
+                  <div class="mb-1 flex justify-between text-xs">
+                    <span>{{ etapa.etiqueta }}</span>
+                    <span class="font-semibold">{{ etapa.valor(rendimiento.embudo) }}</span>
+                  </div>
+                  <div class="h-2 overflow-hidden rounded-full bg-itinera-secondary">
+                    <div class="h-full rounded-full" [class]="etapa.color" [style.width.%]="porcentaje(etapa.valor(rendimiento.embudo), rendimiento.embudo.creadas)"></div>
+                  </div>
+                </div>
+              }
+            </div>
+          </article>
+
+          <article class="rounded-xl border bg-itinera-card p-5 shadow-sm">
+            <h2 class="flex items-center gap-1.5 text-sm font-semibold">
+              Propuestas por estado y agente <app-icono-ayuda [texto]="descripciones.estados" />
+            </h2>
+            <div class="mt-4 space-y-3">
+              @for (agente of rendimiento.agentes; track agente.empleadoId) {
+                <div>
+                  <div class="mb-1 flex justify-between text-xs">
+                    <span class="truncate">{{ agente.nombre }}</span>
+                    <span class="text-itinera-muted">{{ totalAgente(agente) }}</span>
+                  </div>
+                  <div class="flex h-3 overflow-hidden rounded-full bg-itinera-secondary" [style.width.%]="porcentaje(totalAgente(agente), mayorCarga())">
+                    @for (segmento of segmentos; track segmento.etiqueta) {
+                      @if (segmento.valor(agente)) {
+                        <div class="h-full" [class]="segmento.color" [style.flex-grow]="segmento.valor(agente)" [appTooltip]="segmento.etiqueta + ': ' + segmento.valor(agente)"></div>
+                      }
+                    }
+                  </div>
+                </div>
+              } @empty {
+                <p class="py-6 text-center text-xs text-itinera-muted">No hay propuestas en este período.</p>
+              }
+            </div>
+            <div class="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-itinera-muted">
+              @for (segmento of segmentos; track segmento.etiqueta) {
+                <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-sm" [class]="segmento.color"></span>{{ segmento.etiqueta }}</span>
+              }
+            </div>
+          </article>
+        </section>
+
+        <div class="contenedor-tabla">
+          <table class="tabla [&_td]:whitespace-nowrap [&_td]:px-3 [&_th]:whitespace-normal [&_th]:px-3" [style.min-width.px]="860">
+            <thead>
+              <tr>
+                @for (columna of columnas; track columna.titulo) {
+                  <th [class.numero]="columna.numerica">
+                    <span class="inline-flex items-center gap-1">{{ columna.titulo }} <app-icono-ayuda [texto]="columna.descripcion" /></span>
+                  </th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (agente of rendimiento.agentes; track agente.empleadoId) {
+                <tr>
+                  <td class="font-medium">{{ agente.nombre }}</td>
+                  <td class="numero">{{ agente.abiertas }}</td>
+                  <td class="numero">{{ agente.aceptadas }}</td>
+                  <td class="numero">{{ agente.rechazadas }}</td>
+                  <td class="numero">{{ agente.canceladas }}</td>
+                  <td class="numero">{{ agente.conversion === null ? '—' : (agente.conversion | number:'1.0-0') + '%' }}</td>
+                  <td class="numero">{{ agente.vendido | moneda }}</td>
+                  <td class="numero">{{ agente.diasPromedioPresentacion === null ? '—' : (agente.diasPromedioPresentacion | number:'1.1-1') }}</td>
+                  <td class="numero" [class.text-red-700]="agente.porCobrar">{{ agente.porCobrar | moneda }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          @if (!rendimiento.agentes.length) {
+            <div class="py-14 text-center">
+              <p class="text-sm font-medium">No hay agentes con actividad en este período</p>
+              <p class="mt-1 text-xs text-itinera-muted">Probá con otro período o agente.</p>
+            </div>
+          }
+        </div>
+      </div>
+    } @else {
+      <p class="rounded-xl border bg-itinera-card p-12 text-center text-sm text-itinera-muted">Cargando rendimiento…</p>
+    }
+  </section>
+</main>
+
+<ng-template #cambio let-valor let-unidad="unidad">
+  @if (valor === null) {
+    <p class="mt-0.5 text-xs text-itinera-muted">Sin datos del período anterior</p>
+  } @else {
+    <p class="mt-0.5 text-xs" [class.text-emerald-700]="valor > 0" [class.text-red-700]="valor < 0" [class.text-itinera-muted]="valor === 0">
+      {{ valor > 0 ? '+' : '' }}{{ valor }}{{ unidad }} vs período anterior
+    </p>
+  }
+</ng-template>

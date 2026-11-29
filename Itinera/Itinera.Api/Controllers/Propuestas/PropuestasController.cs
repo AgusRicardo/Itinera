@@ -1,4 +1,5 @@
-﻿using Itinera.Application.Common.Paginacion;
+﻿using Itinera.Api.Services.Exportacion;
+using Itinera.Application.Common.Paginacion;
 using Itinera.Application.Propuestas.Dtos;
 using Itinera.Application.Propuestas.Interfaces;
 using Itinera.Security.Application.Common;
@@ -10,11 +11,39 @@ namespace Itinera.Api.Controllers.Propuestas;
 [Authorize(Policy = Permisos.PropuestasVer)]
 public class PropuestasController(
     IPropuestaService propuestaService,
-    IGeneradorItinerariosService generadorItinerariosService)
+    IGeneradorItinerariosService generadorItinerariosService,
+    ExportadorExcel exportadorExcel)
     : PaginadoController<PropuestaResponse, ListadoComercialRequest>(propuestaService)
 {
     private readonly IPropuestaService _propuestaService = propuestaService;
     private readonly IGeneradorItinerariosService _generadorItinerariosService = generadorItinerariosService;
+    private readonly ExportadorExcel _exportadorExcel = exportadorExcel;
+
+    private static readonly ColumnaExcel<PropuestaResponse>[] ColumnasExportacion =
+    [
+        new("Propuesta", propuesta => $"#{propuesta.Id}"),
+        new("Creación", propuesta => propuesta.FechaCreacion, ExportadorExcel.FormatoFecha),
+        new("Cliente", propuesta => propuesta.ClienteNombre),
+        new("Agente", propuesta => propuesta.EmpleadoNombre),
+        new("Destinos", propuesta => string.Join(" · ", propuesta.Destinos.OrderBy(destino => destino.Orden).Select(destino => destino.Descripcion))),
+        new("Inicio", propuesta => propuesta.FechaInicio.ToDateTime(TimeOnly.MinValue), ExportadorExcel.FormatoFecha),
+        new("Fin", propuesta => propuesta.FechaFin.ToDateTime(TimeOnly.MinValue), ExportadorExcel.FormatoFecha),
+        new("Viajeros", propuesta => propuesta.CantidadViajeros),
+        new("Presupuesto", propuesta => propuesta.Presupuesto, ExportadorExcel.FormatoMoneda),
+        new("Costo del viaje", propuesta => propuesta.PresupuestoUsado, ExportadorExcel.FormatoMoneda),
+        new("Estado", propuesta => propuesta.Estado),
+        new("Etiquetas", propuesta => string.Join(", ", propuesta.Etiquetas.Select(etiqueta => etiqueta.Nombre)))
+    ];
+
+    [HttpGet("exportar")]
+    [Produces(ExportadorExcel.TipoContenido)]
+    public async Task<IActionResult> Exportar([FromQuery] ListadoComercialRequest filtro)
+    {
+        var propuestas = await _propuestaService.ObtenerFiltradosAsync(filtro);
+        var contenido = _exportadorExcel.Generar("Propuestas", ColumnasExportacion, propuestas);
+
+        return File(contenido, ExportadorExcel.TipoContenido, ExportadorExcel.NombreArchivo("propuestas"));
+    }
 
     [HttpPost]
     [Authorize(Policy = Permisos.PropuestasCrear)]

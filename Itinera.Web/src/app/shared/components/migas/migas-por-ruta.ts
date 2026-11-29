@@ -1,7 +1,4 @@
-export interface Miga {
-  texto: string;
-  ruta?: string;
-}
+import { Miga } from './miga';
 
 const propuestas: Miga = { texto: 'Propuestas', ruta: '/propuestas' };
 const propuesta: Miga = { texto: 'Propuesta #:id', ruta: '/propuestas/:id' };
@@ -20,6 +17,7 @@ export const MIGAS_POR_RUTA: Record<string, Miga[]> = {
   'propuestas/:id/destinos/:destinoId/armar': [propuestas, propuesta, itinerario, { texto: 'Armar a mano' }],
   'propuestas/:id/destinos/:destinoId/generar': [propuestas, propuesta, itinerario, { texto: 'Generar con IA' }],
   'clientes': [clientes],
+  'rendimiento': [{ texto: 'Gestión' }, { texto: 'Rendimiento del equipo' }],
   'facturacion': [facturacion],
   'facturacion/:id': [facturacion, { texto: 'Detalle de factura' }],
   'conceptos': [facturacion, { texto: 'Conceptos' }],

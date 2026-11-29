@@ -10,4 +10,5 @@ public interface IGrupoAdminService
     Task QuitarMiembroAsync(Guid grupoId, Guid miembroId);
     Task AsignarRolAsync(Guid grupoId, int rolId);
     Task QuitarRolAsync(Guid grupoId, int rolId);
+    Task EliminarAsync(Guid grupoId);
 }

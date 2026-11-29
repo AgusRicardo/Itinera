@@ -26,5 +26,6 @@ public interface ISecurityRepository
     Task QuitarRolAsync(Guid componenteId, int rolId);
     Task AgregarMiembroAsync(Guid grupoId, Guid miembroId);
     Task QuitarMiembroAsync(Guid grupoId, Guid miembroId);
+    Task EliminarGrupoAsync(Guid grupoId);
     Task SaveAsync();
 }
