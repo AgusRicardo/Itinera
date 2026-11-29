@@ -37,6 +37,7 @@ public class EmpresaRepository(AppDbContext context)
             consulta = consulta.Where(empresa =>
                 AppDbContext.SinTildes(empresa.RazonSocial).Contains(texto)
                 || AppDbContext.SinTildes(empresa.CUIT).Contains(texto)
+                || empresa.CUIT.Replace("-", "").Contains(CuitAttribute.SoloNumeros(texto))
                 || AppDbContext.SinTildes(empresa.Telefono).Contains(texto));
 
         return consulta;

@@ -49,16 +49,16 @@ public sealed class ArmadorItinerario(IActividadRepository actividadRepository)
 
     private static void ValidarSuperposiciones(List<ActividadItinerario> actividades)
     {
-        ActividadItinerario? anterior = null;
+        var superpuestas = actividades
+            .SelectMany((actividad, indice) => actividades
+                .Skip(indice + 1)
+                .Where(actividad.SeSuperponeCon)
+                .Select(otra => (actividad, otra)))
+            .FirstOrDefault();
 
-        foreach (var actividad in actividades.OrderBy(item => item.FechaHoraInicio))
-        {
-            if (anterior is not null && actividad.FechaHoraInicio < anterior.FechaHoraFin)
-                throw new ArgumentException(
-                    $"{anterior.Actividad.Nombre} y {actividad.Actividad.Nombre} se superponen. Cambiá el horario de una de ellas.");
-
-            anterior = actividad;
-        }
+        if (superpuestas.actividad is not null)
+            throw new ArgumentException(
+                $"{superpuestas.actividad.Actividad.Nombre} y {superpuestas.otra.Actividad.Nombre} se superponen. Cambiá el horario de una de ellas.");
     }
 
     private static DateTime NormalizarUtc(DateTime fecha)

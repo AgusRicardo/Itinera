@@ -43,7 +43,7 @@
           type="button"
           role="option"
           [attr.aria-selected]="opcion.id === valor()"
-          class="block w-full rounded-lg px-3 py-2 text-left text-sm outline-none hover:bg-itinera-secondary focus-visible:bg-itinera-secondary"
+          class="block w-full rounded-lg px-3 py-2 text-left text-sm [overflow-wrap:anywhere] outline-none hover:bg-itinera-secondary focus-visible:bg-itinera-secondary"
           [class.font-semibold]="opcion.id === valor()"
           (click)="elegirValor(opcion.id)"
         >

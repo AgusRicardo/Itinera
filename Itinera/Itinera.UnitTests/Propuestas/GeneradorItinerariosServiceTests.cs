@@ -153,6 +153,22 @@ public class GeneradorItinerariosServiceTests
         Assert.Equal([true, false], actividades.Select(item => item.RecomendadaPorIA));
     }
 
+    [Fact]
+    public void La_propuesta_marca_actividades_superpuestas_entre_destinos()
+    {
+        var florencia = ConId(new Destino(new Ciudad("Florencia", new Pais("Italia"))), 2);
+        var uffizi = ConId(new Actividad("Uffizi", string.Empty, 45, 60, florencia), 3);
+        var propuesta = CrearPropuesta(conColiseo: false);
+        propuesta.DefinirDestinos(
+            [new Estadia(_destino, Fecha, Fecha), new Estadia(florencia, Fecha, Fecha)]);
+        GuardarColiseo(propuesta);
+        propuesta.GuardarItinerario(2, string.Empty,
+            [new ActividadItinerario(uffizi, Fecha.ToDateTime(new TimeOnly(9, 30)), 1, string.Empty, 1)]);
+
+        Assert.Contains(propuesta.ObtenerFaltantes(propuesta.ObtenerDestino(2)), faltante => faltante.Contains("se superpone"));
+        Assert.False(propuesta.TieneItinerariosCompletos());
+    }
+
     [Theory]
     [InlineData(9, 0, true)]
     [InlineData(9, 59, true)]

@@ -51,6 +51,9 @@ public class SecurityRepository(AppDbContext context, ITenantContext tenantConte
                 vinculo.Empleado.CargoId))
             .FirstOrDefaultAsync();
 
+    public Task<bool> ExisteGrupoAsync(string nombre)
+        => _context.GruposUsuarios.AnyAsync(grupo => grupo.Nombre.ToLower() == nombre.ToLower());
+
     public Task<bool> ExisteRolAsync(string nombre)
         => _context.Roles.AnyAsync(rol => rol.Nombre.ToLower() == nombre.ToLower());
 

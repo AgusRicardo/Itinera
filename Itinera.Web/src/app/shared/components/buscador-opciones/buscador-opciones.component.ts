@@ -50,6 +50,11 @@ export class BuscadorOpcionesComponent {
     this.seleccionada.emit(opcion);
   }
 
+  limpiar(): void {
+    this.texto.set('');
+    this.abierto.set(false);
+  }
+
   protected cerrar(): void {
     this.abierto.set(false);
   }

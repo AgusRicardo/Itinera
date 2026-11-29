@@ -73,6 +73,85 @@ public class FacturaTests
     public void El_pdf_muestra_los_importes_en_dolares()
         => Assert.Equal("USD 1.234,50", GeneradorPdfFactura.Moneda(1234.5m));
 
+    // Ruta básica de Factura.RegistrarPago: una prueba por cada camino independiente.
+    [Fact]
+    public void Ruta1_una_factura_anulada_no_admite_pagos()
+    {
+        var factura = CrearFactura();
+        factura.Anular();
+
+        Assert.Throws<InvalidOperationException>(() => factura.RegistrarPago(new Pago(100, DateTime.UtcNow, "Efectivo")));
+    }
+
+    [Fact]
+    public void Ruta2_una_factura_pagada_no_admite_pagos()
+    {
+        var factura = CrearFactura();
+        factura.RegistrarPago(new Pago(1000, DateTime.UtcNow, "Efectivo"));
+
+        Assert.Throws<InvalidOperationException>(() => factura.RegistrarPago(new Pago(1, DateTime.UtcNow, "Efectivo")));
+    }
+
+    [Fact]
+    public void Ruta3_el_importe_no_puede_superar_el_saldo()
+    {
+        var factura = CrearFactura();
+
+        Assert.Throws<InvalidOperationException>(() => factura.RegistrarPago(new Pago(1500, DateTime.UtcNow, "Efectivo")));
+        Assert.Equal(1000, factura.SaldoPendiente);
+    }
+
+    [Fact]
+    public void Ruta4_un_pago_parcial_deja_la_factura_parcialmente_pagada()
+    {
+        var factura = CrearFactura();
+        factura.RegistrarPago(new Pago(400, DateTime.UtcNow, "Efectivo"));
+
+        Assert.Equal((600m, EstadoFactura.ParcialmentePagada), (factura.SaldoPendiente, factura.Estado));
+    }
+
+    [Fact]
+    public void Ruta5_un_pago_por_el_total_deja_la_factura_pagada()
+    {
+        var factura = CrearFactura();
+        factura.RegistrarPago(new Pago(1000, DateTime.UtcNow, "Efectivo"));
+
+        Assert.Equal((0m, EstadoFactura.Pagada), (factura.SaldoPendiente, factura.Estado));
+    }
+
+    // Valores límite del importe del pago sobre una factura con saldo de 1000.
+    [Theory]
+    [InlineData("0", false)]
+    [InlineData("0.01", true)]
+    [InlineData("999.99", true)]
+    [InlineData("1000", true)]
+    [InlineData("1000.01", false)]
+    public void Valores_limite_del_importe_del_pago(string importe, bool esValido)
+    {
+        var factura = CrearFactura();
+        var registrar = () => factura.RegistrarPago(
+            new Pago(decimal.Parse(importe, System.Globalization.CultureInfo.InvariantCulture), DateTime.UtcNow, "Efectivo"));
+
+        if (esValido)
+            registrar();
+        else
+            Assert.ThrowsAny<Exception>(registrar);
+    }
+
+    [Fact]
+    public void El_constructor_arma_la_factura_con_el_viaje_y_los_conceptos()
+    {
+        var propuesta = CrearPropuestaAceptada();
+
+        var factura = ConstructorFactura
+            .Para(propuesta, "FAC-000001", DateTime.UtcNow.AddDays(30))
+            .ConCostoDelViaje()
+            .ConConcepto(new ConceptoFactura("Seguro", 100, 1), 2)
+            .Construir();
+
+        Assert.Equal((1, 200m), (factura.Detalles.Count, factura.ImporteTotal));
+    }
+
     [Fact]
     public void No_debe_crearse_con_vencimiento_anterior_a_hoy()
     {

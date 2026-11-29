@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, viewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { forkJoin, Subject, of } from 'rxjs';
 import { catchError, debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
@@ -34,6 +34,7 @@ export class GruposComponent {
   private readonly rolesService = inject(RolesService);
   private readonly constructorFormulario = inject(FormBuilder);
   private readonly busquedaUsuarios = new Subject<string>();
+  private readonly buscador = viewChild(BuscadorOpcionesComponent);
 
   protected readonly grupos = signal<GrupoAdministracion[]>([]);
   protected readonly usuarios = signal<UsuarioAdministracion[]>([]);
@@ -92,7 +93,13 @@ export class GruposComponent {
 
   protected seleccionarGrupo(grupo: GrupoAdministracion): void {
     this.grupoSeleccionado.set(grupo);
+    this.limpiarBusqueda();
+  }
+
+  private limpiarBusqueda(): void {
     this.formulario.controls.miembroId.reset();
+    this.usuarios.set([]);
+    this.buscador()?.limpiar();
   }
 
   protected seleccionarMiembro(opcion: OpcionBuscable): void {
@@ -140,7 +147,7 @@ export class GruposComponent {
           ...grupo,
           miembros: [...grupo.miembros, { id: miembroId, nombre }]
         });
-        this.formulario.controls.miembroId.reset();
+        this.limpiarBusqueda();
         this.toastr.exito('Miembro agregado al grupo');
       }
     });

@@ -14,7 +14,7 @@ public class UsuarioComponentConfiguration : IEntityTypeConfiguration<UsuarioCom
 
         builder.Property(x => x.Nombre)
                .IsRequired()
-               .HasMaxLength(200);
+               .HasMaxLength(UsuarioComponent.LargoMaximoNombre);
 
         builder.HasDiscriminator<string>("Tipo")
                .HasValue<Usuario>("Usuario")
