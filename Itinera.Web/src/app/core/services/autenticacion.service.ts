@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { SIN_AVISO } from '../interceptors/interceptor-token';
 import { HttpClient, HttpContext } from '@angular/common/http';
-import { Observable, tap } from 'rxjs';
+import { Observable, catchError, of, tap } from 'rxjs';
 
 import { RespuestaLogin } from '../models/respuesta-login';
 import { RutasApiService } from './rutas-api.service';
@@ -43,6 +43,20 @@ export class AutenticacionService {
 
   tienePermiso(codigo: string): boolean {
     return this.obtenerUsuario()?.permisos?.includes(codigo) ?? false;
+  }
+
+  cambiarPassword(passwordActual: string, passwordNueva: string): Observable<void> {
+    return this.http.post<void>(this.rutasApi.cambiarPassword, { passwordActual, passwordNueva });
+  }
+
+  /** Avisa al servidor para que el cierre quede auditado y luego borra la sesión local. */
+  salir(): Observable<void> {
+    return this.http.post<void>(this.rutasApi.cerrarSesion, null, {
+      context: new HttpContext().set(SIN_AVISO, true)
+    }).pipe(
+      catchError(() => of(undefined)),
+      tap(() => this.cerrarSesion())
+    );
   }
 
   cerrarSesion(): void {

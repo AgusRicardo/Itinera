@@ -96,7 +96,14 @@ public sealed class RegistroAuditoriaInterceptor(ICurrentUserService currentUser
             case EntityState.Added:
                 return new Cambio(entrada, AccionAuditoria.Crear, entidad, null, null);
             case EntityState.Deleted:
-                return new Cambio(entrada, AccionAuditoria.Eliminar, entidad, ObtenerClave(entrada), null);
+                return new Cambio(
+                    entrada,
+                    AccionAuditoria.Eliminar,
+                    entidad,
+                    ObtenerClave(entrada),
+                    DetalleAuditoria.DescribirValores(entrada.Properties
+                        .Where(campo => !CamposTecnicos.Contains(campo.Metadata.Name))
+                        .Select(campo => (campo.Metadata.Name, campo.OriginalValue))));
             case EntityState.Modified:
                 var campos = entrada.Properties
                     .Where(campo => !CamposTecnicos.Contains(campo.Metadata.Name)
@@ -115,7 +122,8 @@ public sealed class RegistroAuditoriaInterceptor(ICurrentUserService currentUser
                     accion,
                     entidad,
                     ObtenerClave(entrada),
-                    string.Join(", ", campos.Select(campo => campo.Metadata.Name)));
+                    DetalleAuditoria.DescribirCambios(campos.Select(campo =>
+                        (campo.Metadata.Name, campo.OriginalValue, campo.CurrentValue))));
             default:
                 return null;
         }

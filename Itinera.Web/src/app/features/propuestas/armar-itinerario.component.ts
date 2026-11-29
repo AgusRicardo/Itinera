@@ -4,7 +4,8 @@ import { ActivatedRoute } from '@angular/router';
 import { forkJoin } from 'rxjs';
 
 import { Propuesta } from '../../core/models/propuesta';
-import { ActividadDisponible, ActividadesService } from '../../core/services/actividades.service';
+import { ActividadesService } from '../../core/services/actividades.service';
+import { ActividadDisponible } from '../../core/models/actividad';
 import { NavegacionService } from '../../core/services/navegacion.service';
 import { PropuestasService } from '../../core/services/propuestas.service';
 import { ToastrService } from '../../core/services/toastr.service';
@@ -18,18 +19,11 @@ import {
 import { MonedaPipe } from '../../shared/pipes/moneda.pipe';
 import { MenuPrincipalComponent } from '../../shared/components/menu-principal/menu-principal.component';
 
-interface ActividadArmada {
-  actividadId: number;
-  nombre: string;
-  duracion: number;
-  costo: number;
-  fecha: string;
-  hora: string;
-  observaciones: string;
-}
 import { SelectorHoraComponent } from '../../shared/components/selector-hora/selector-hora.component';
 import { EstadoComponent } from '../../shared/components/estado/estado.component';
 import { sinTildes } from '../../core/utils/texto';
+import { ActividadArmada } from './actividad-armada';
+import { EstadoActividadPedida } from '../../core/enums/estados-vista';
 
 @Component({
   selector: 'app-armar-itinerario',
@@ -43,6 +37,7 @@ import { sinTildes } from '../../core/utils/texto';
   templateUrl: './armar-itinerario.component.html'
 })
 export class ArmarItinerarioComponent {
+  protected readonly EstadoActividadPedida = EstadoActividadPedida;
   private readonly ruta = inject(ActivatedRoute);
   private readonly propuestasService = inject(PropuestasService);
   private readonly navegacion = inject(NavegacionService);

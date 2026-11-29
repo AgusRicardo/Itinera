@@ -4,7 +4,9 @@ using Itinera.Application.Facturacion.Dtos;
 
 namespace Itinera.Application.Facturacion.Interfaces;
 
-public interface IFacturaService : IPaginadoService<FacturaResponse, ListadoComercialRequest>
+public interface IFacturaService
+    : IPaginadoService<FacturaResponse, ListadoComercialRequest>,
+        IExportableService<FacturaResponse, ListadoComercialRequest>
 {
     Task<FacturaResponse> CrearAsync(CrearFacturaRequest request);
     Task<FacturaResponse> ObtenerPorIdAsync(int id);

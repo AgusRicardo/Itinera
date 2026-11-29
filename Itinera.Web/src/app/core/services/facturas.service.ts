@@ -3,28 +3,18 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { Factura } from '../models/factura';
-import { ConsultaPagina, Pagina } from '../models/pagina';
+import { ConsultaPagina, FiltrosGrilla, Pagina } from '../models/pagina';
 import { RutasApiService } from './rutas-api.service';
-
-export interface CrearFacturaRequest {
-  propuestaId: number;
-  fechaVencimiento: string;
-  detalles: {
-    conceptoId: number;
-    cantidad: number;
-  }[];
-}
-
-export interface RegistrarPagoRequest {
-  importe: number;
-  fecha: string;
-  medioPago: string;
-}
+import { CrearFacturaRequest, RegistrarPagoRequest } from '../models/factura';
 
 @Injectable({ providedIn: 'root' })
 export class FacturasService {
   private readonly http = inject(HttpClient);
   private readonly rutasApi = inject(RutasApiService);
+
+  exportar(consulta: FiltrosGrilla): Observable<Blob> {
+    return this.http.get(this.rutasApi.exportar(this.rutasApi.facturas), { params: consulta, responseType: 'blob' });
+  }
 
   obtenerPagina(consulta: ConsultaPagina): Observable<Pagina<Factura>> {
     return this.http.get<Pagina<Factura>>(this.rutasApi.paginado(this.rutasApi.facturas), { params: consulta });

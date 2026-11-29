@@ -132,6 +132,8 @@ public class DestinoServiceTests
             => Task.FromResult(Ciudades.FirstOrDefault(c => c.Id == id));
 
         public Task<Pagina<Ciudad>> GetPaginaAsync(ListadoRequest request) => throw new NotSupportedException();
+
+        public Task<List<Ciudad>> GetFiltradosAsync(ListadoRequest request, int maximo) => throw new NotSupportedException();
         public Task<bool> ExisteAsync(string nombre, int paisId, int? idExcluido)
             => Task.FromResult(Ciudades.Any(c => c.Activo && c.Id != idExcluido && string.Equals(c.Nombre, nombre, StringComparison.OrdinalIgnoreCase) && c.PaisId == paisId));
 
@@ -161,6 +163,8 @@ public class DestinoServiceTests
             => Task.FromResult(Destinos.FirstOrDefault(d => d.Id == id));
 
         public Task<Pagina<Destino>> GetPaginaAsync(ListadoRequest request) => throw new NotSupportedException();
+
+        public Task<List<Destino>> GetFiltradosAsync(ListadoRequest request, int maximo) => throw new NotSupportedException();
         public Task<bool> ExisteAsync(int ciudadId, int? idExcluido)
             => Task.FromResult(Destinos.Any(d => d.Activo && d.Id != idExcluido && d.CiudadId == ciudadId));
 

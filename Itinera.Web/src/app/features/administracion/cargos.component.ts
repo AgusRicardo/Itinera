@@ -1,8 +1,10 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 
-import { Cargo, CargosService } from '../../core/services/cargos.service';
-import { AccionMenu, MenuAccionesComponent } from '../../shared/components/menu-acciones/menu-acciones.component';
+import { CargosService } from '../../core/services/cargos.service';
+import { Cargo } from '../../core/models/cargo';
+import { MenuAccionesComponent } from '../../shared/components/menu-acciones/menu-acciones.component';
+import { AccionMenu } from '../../shared/components/menu-acciones/accion-menu';
 import { MenuPrincipalComponent } from '../../shared/components/menu-principal/menu-principal.component';
 import { ConfirmacionService } from '../../core/services/confirmacion.service';
 import { ToastrService } from '../../core/services/toastr.service';

@@ -3,10 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-
-interface ConfiguracionRuntime {
-  apiUrl: string;
-}
+import { ConfiguracionRuntime } from '../models/configuracion-runtime';
 
 @Injectable({ providedIn: 'root' })
 export class ConfiguracionAplicacionService {

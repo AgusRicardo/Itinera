@@ -3,11 +3,7 @@ import { NG_VALUE_ACCESSOR } from '@angular/forms';
 
 import { sinTildes } from '../../../core/utils/texto';
 import { CampoFlotante } from '../campo-flotante';
-
-export interface OpcionSelector {
-  id: number;
-  nombre: string;
-}
+import { OpcionSelector } from './opcion-selector';
 
 const altoMaximo = 288;
 const opcionesSinBuscador = 8;

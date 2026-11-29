@@ -162,7 +162,7 @@
               @for (pedida of pedidas(); track pedida.id) {
                 <div class="flex items-center justify-between gap-3">
                   <span>{{ pedida.nombre }}</span>
-                  <app-estado [estado]="pedida.incluida ? 'Incluida' : 'Falta ubicar'" />
+                  <app-estado [estado]="pedida.incluida ? EstadoActividadPedida.Incluida : EstadoActividadPedida.FaltaUbicar" />
                 </div>
               }
             </section>

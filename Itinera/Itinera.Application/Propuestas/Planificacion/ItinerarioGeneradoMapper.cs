@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Itinera.Application.Propuestas.Dtos;
 using Itinera.Application.Propuestas.Models;
 
@@ -16,7 +17,7 @@ public static class ItinerarioGeneradoMapper
 
         return new AlternativaItinerarioResponse
         {
-            Nombre = generado.Nombre ?? string.Empty,
+            Nombre = EsNombreGenerico(generado.Nombre) ? string.Empty : generado.Nombre!.Trim(),
             Descripcion = generado.Descripcion ?? string.Empty,
             CostoEstimado = generado.CostoEstimado,
             Actividades = generado.Destinos
@@ -37,4 +38,8 @@ public static class ItinerarioGeneradoMapper
                 .ToList()
         };
     }
+
+    private static bool EsNombreGenerico(string? nombre)
+        => string.IsNullOrWhiteSpace(nombre)
+            || Regex.IsMatch(nombre, @"^\s*(alternativa|opci[oó]n)\s*\d*\s*$", RegexOptions.IgnoreCase);
 }

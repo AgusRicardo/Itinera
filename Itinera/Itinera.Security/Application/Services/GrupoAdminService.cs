@@ -28,7 +28,11 @@ public class GrupoAdminService(ISecurityRepository repository) : IGrupoAdminServ
 
     public async Task<GrupoAdminResponse> CrearAsync(CrearGrupoRequest request)
     {
-        var grupo = new GrupoUsuarios(request.Nombre);
+        var nombre = request.Nombre.Trim();
+        if (await repository.ExisteGrupoAsync(nombre))
+            throw new InvalidOperationException("Ya existe un grupo con ese nombre.");
+
+        var grupo = new GrupoUsuarios(nombre);
         await repository.AddGrupoAsync(grupo);
 
         return new GrupoAdminResponse(
@@ -36,6 +40,19 @@ public class GrupoAdminService(ISecurityRepository repository) : IGrupoAdminServ
             grupo.Nombre,
             Array.Empty<MiembroGrupoResponse>(),
             Array.Empty<string>());
+    }
+
+    public async Task RenombrarAsync(Guid grupoId, RenombrarGrupoRequest request)
+    {
+        var grupo = await repository.GetGrupoAsync(grupoId)
+            ?? throw new KeyNotFoundException("Grupo no encontrado.");
+        var nombre = request.Nombre.Trim();
+
+        if (await repository.ExisteGrupoAsync(nombre, grupoId))
+            throw new InvalidOperationException("Ya existe un grupo con ese nombre.");
+
+        grupo.Renombrar(nombre);
+        await repository.SaveAsync();
     }
 
     public Task AgregarMiembroAsync(Guid grupoId, Guid miembroId)
@@ -49,4 +66,7 @@ public class GrupoAdminService(ISecurityRepository repository) : IGrupoAdminServ
 
     public Task QuitarRolAsync(Guid grupoId, int rolId)
         => repository.QuitarRolAsync(grupoId, rolId);
+
+    public Task EliminarAsync(Guid grupoId)
+        => repository.EliminarGrupoAsync(grupoId);
 }

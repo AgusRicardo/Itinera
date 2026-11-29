@@ -202,6 +202,8 @@ public class EmpleadoServiceTests
         }
 
         public Task<Pagina<EmpresaEntidad>> GetPaginaAsync(ListadoActivableRequest filtro) => throw new NotSupportedException();
+
+        public Task<List<EmpresaEntidad>> GetFiltradosAsync(ListadoActivableRequest filtro, int maximo) => throw new NotSupportedException();
         public Task<EmpresaEntidad?> GetByIdConInactivasAsync(int id) => GetByIdAsync(id);
 
         public Task<EmpresaEntidad?> GetByIdAsync(int id)

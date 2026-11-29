@@ -1,13 +1,6 @@
 import { Component, ElementRef, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-
-export interface AccionMenu {
-  texto: string;
-  ruta?: string[];
-  ejecutar?: () => void;
-  peligro?: boolean;
-  deshabilitada?: boolean;
-}
+import { AccionMenu } from './accion-menu';
 
 @Component({
   selector: 'app-menu-acciones',

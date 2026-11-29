@@ -37,12 +37,15 @@ public static class Permisos
     public const string ConceptosVer = "conceptos.ver";
     public const string ConceptosGestionar = "conceptos.gestionar";
 
+    public const string RendimientoVer = "rendimiento.ver";
+
     public const string SeguridadGestionar = "seguridad.gestionar";
 
     public const string PlataformaGestionarEmpresas = "plataforma.empresas.gestionar";
     public const string PlataformaGestionarUsuarios = "plataforma.usuarios.gestionar";
     public const string PlataformaGestionarRoles = "plataforma.roles.gestionar";
     public const string PlataformaGestionarGrupos = "plataforma.grupos.gestionar";
+    public const string PlataformaEliminarGrupos = "plataforma.grupos.eliminar";
 
     public const string ClaimType = "permiso";
 
@@ -72,10 +75,12 @@ public static class Permisos
         new(FacturacionAnular, "Anular facturas"),
         new(ConceptosVer, "Ver conceptos de facturación"),
         new(ConceptosGestionar, "Gestionar conceptos de facturación"),
+        new(RendimientoVer, "Ver el rendimiento del equipo"),
         new(SeguridadGestionar, "Gestionar seguridad (usuarios, roles y grupos)"),
         new(PlataformaGestionarEmpresas, "Gestionar empresas de la plataforma (alta de tenants)"),
         new(PlataformaGestionarUsuarios, "Gestionar usuarios de la plataforma"),
         new(PlataformaGestionarRoles, "Gestionar roles de la plataforma"),
-        new(PlataformaGestionarGrupos, "Gestionar grupos de la plataforma")
+        new(PlataformaGestionarGrupos, "Gestionar grupos de la plataforma"),
+        new(PlataformaEliminarGrupos, "Eliminar grupos de la plataforma")
     };
 }

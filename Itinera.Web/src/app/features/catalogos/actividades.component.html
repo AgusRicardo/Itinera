@@ -6,7 +6,7 @@
       <button type="button" class="rounded-lg bg-itinera-foreground px-4 py-2.5 text-sm font-semibold text-itinera-background" (click)="abrir()">+ Nueva actividad</button>
     </app-encabezado>
 
-    <app-filtros-grilla
+    <app-filtros-grilla [cargando]="grilla.actualizando()"
       placeholder="Buscar por actividad o destino"
       etiquetaEstados="Origen"
       etiquetaOpciones="Destino"

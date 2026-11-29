@@ -3,13 +3,11 @@ import { Component, OnInit, computed, inject, input, output, signal } from '@ang
 import { FiltrosGrilla } from '../../../core/models/pagina';
 import { formatearFecha } from '../../../core/utils/calendario';
 import { ClientesService } from '../../../core/services/clientes.service';
-import { BuscadorOpcionesComponent, OpcionBuscable } from '../buscador-opciones/buscador-opciones.component';
-import { RangoFechas, RangoFechasComponent } from '../rango-fechas/rango-fechas.component';
-
-export interface EstadoFiltrable {
-  id: number;
-  descripcion: string;
-}
+import { BuscadorOpcionesComponent } from '../buscador-opciones/buscador-opciones.component';
+import { OpcionBuscable } from '../buscador-opciones/opcion-buscable';
+import { RangoFechasComponent } from '../rango-fechas/rango-fechas.component';
+import { RangoFechas } from '../rango-fechas/rango-fechas';
+import { EstadoFiltrable } from './estado-filtrable';
 
 const sinFechas: RangoFechas = { desde: '', hasta: '' };
 
@@ -29,6 +27,7 @@ export class FiltrosGrillaComponent implements OnInit {
   readonly conOpciones = input(true);
   readonly conFechas = input(true);
   readonly placeholder = input('Buscar');
+  readonly cargando = input(false);
   readonly etiquetaFechas = input('Fechas');
   readonly cambio = output<FiltrosGrilla>();
 

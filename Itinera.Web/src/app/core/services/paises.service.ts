@@ -4,12 +4,7 @@ import { Observable } from 'rxjs';
 
 import { ConsultaPagina, Pagina } from '../models/pagina';
 import { RutasApiService } from './rutas-api.service';
-
-export interface Pais {
-  id: number;
-  nombre: string;
-  activo: boolean;
-}
+import { Pais } from '../models/pais';
 
 @Injectable({ providedIn: 'root' })
 export class PaisesService {

@@ -15,6 +15,9 @@ public class ActividadItinerario
     public Actividad Actividad { get; private set; }
 
     public DateTime FechaHoraFin => FechaHoraInicio.AddMinutes(Actividad.DuracionEstimada);
+    public bool SeSuperponeCon(ActividadItinerario otra)
+        => FechaHoraInicio < otra.FechaHoraFin && otra.FechaHoraInicio < FechaHoraFin;
+
     public DateOnly Fecha => DateOnly.FromDateTime(FechaHoraInicio);
 
     private ActividadItinerario()

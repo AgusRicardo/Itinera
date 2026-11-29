@@ -11,4 +11,5 @@ public interface IUsuarioAdminService
     Task QuitarRolAsync(Guid usuarioId, int rolId);
     Task ActivarAsync(Guid usuarioId);
     Task DesactivarAsync(Guid usuarioId);
+    Task RestablecerPasswordAsync(Guid usuarioId, RestablecerPasswordRequest request);
 }

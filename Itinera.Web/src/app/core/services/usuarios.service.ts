@@ -4,42 +4,9 @@ import { Observable } from 'rxjs';
 
 import { ConsultaPagina, Pagina } from '../models/pagina';
 import { RutasApiService } from './rutas-api.service';
-
-export interface UsuarioAdministracion {
-  id: string;
-  nombre: string;
-  email: string;
-  activo: boolean;
-  roles: string[];
-  empresaId?: number;
-  empresaRazonSocial?: string;
-  empresaActiva?: boolean;
-  cargoId?: number;
-}
-
-export interface RolAdministracion {
-  id: number;
-  nombre: string;
-  descripcion: string;
-  permisos: string[];
-}
-
-export interface CargoAdministracion {
-  id: number;
-  descripcion: string;
-  activo: boolean;
-}
-
-export interface CrearUsuarioEmpresaRequest {
-  empresaId: number;
-  nombre: string;
-  apellido: string;
-  email: string;
-  telefono: string;
-  password: string;
-  cargoId: number;
-  rolId: number;
-}
+import { UsuarioAdministracion, CrearUsuarioEmpresaRequest } from '../models/usuario';
+import { RolAdministracion } from '../models/rol';
+import { Cargo } from '../models/cargo';
 
 @Injectable({ providedIn: 'root' })
 export class UsuariosService {
@@ -61,8 +28,12 @@ export class UsuariosService {
     return this.http.get<RolAdministracion[]>(this.rutasApi.roles);
   }
 
-  obtenerCargos(): Observable<CargoAdministracion[]> {
-    return this.http.get<CargoAdministracion[]>(this.rutasApi.cargos);
+  obtenerCargos(): Observable<Cargo[]> {
+    return this.http.get<Cargo[]>(this.rutasApi.cargos);
+  }
+
+  restablecerPassword(usuarioId: string, passwordNueva: string): Observable<void> {
+    return this.http.post<void>(this.rutasApi.usuarioPassword(usuarioId), { passwordNueva });
   }
 
   crear(request: CrearUsuarioEmpresaRequest): Observable<unknown> {

@@ -41,6 +41,8 @@ public sealed record CrearRolRequest(
 
 public sealed record CrearGrupoRequest([Required, MaxLength(200)] string Nombre);
 
+public sealed record RenombrarGrupoRequest([Required, MaxLength(200)] string Nombre);
+
 public sealed record AsignarRolRequest([Range(1, int.MaxValue)] int RolId);
 
 public sealed record AsignarPermisoRequest([Range(1, int.MaxValue)] int PermisoId);

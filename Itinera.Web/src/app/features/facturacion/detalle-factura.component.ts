@@ -14,7 +14,9 @@ import { MenuPrincipalComponent } from '../../shared/components/menu-principal/m
 import { ConfirmacionService } from '../../core/services/confirmacion.service';
 import { textoRequerido } from '../../core/utils/validadores';
 import { EstadoComponent } from '../../shared/components/estado/estado.component';
+import { descargarArchivo } from '../../core/utils/descargar-archivo';
 import { SelectorFechaComponent } from '../../shared/components/selector-fecha/selector-fecha.component';
+import { EstadoFactura, estadosConSaldo } from '../../core/enums/estado-factura';
 
 @Component({
   selector: 'app-detalle-factura',
@@ -30,6 +32,7 @@ import { SelectorFechaComponent } from '../../shared/components/selector-fecha/s
   templateUrl: './detalle-factura.component.html'
 })
 export class DetalleFacturaComponent {
+  protected readonly EstadoFactura = EstadoFactura;
   private readonly ruta = inject(ActivatedRoute);
   private readonly facturasService = inject(FacturasService);
   private readonly autenticacion = inject(AutenticacionService);
@@ -63,7 +66,7 @@ export class DetalleFacturaComponent {
 
   protected puedePagar(): boolean {
     const estado = this.factura()?.estado;
-    return estado === 'Pendiente' || estado === 'ParcialmentePagada';
+    return estadosConSaldo.includes(estado ?? '');
   }
 
   protected abrirModalPago(): void {
@@ -120,7 +123,7 @@ export class DetalleFacturaComponent {
     this.procesando.set(true);
     this.facturasService.anular(actual.id).subscribe({
       next: () => {
-        this.factura.set({ ...actual, estado: 'Anulada' });
+        this.factura.set({ ...actual, estado: EstadoFactura.Anulada });
         this.procesando.set(false);
         this.toastr.exito('Factura anulada.');
       },
@@ -135,14 +138,7 @@ export class DetalleFacturaComponent {
     }
 
     this.facturasService.descargarPdf(actual.id).subscribe({
-      next: contenido => {
-        const url = URL.createObjectURL(contenido);
-        const enlace = document.createElement('a');
-        enlace.href = url;
-        enlace.download = `${actual.numero}.pdf`;
-        enlace.click();
-        URL.revokeObjectURL(url);
-      },
+      next: contenido => descargarArchivo(contenido, `${actual.numero}.pdf`),
       error: () => this.toastr.error('No se pudo descargar el PDF.')
     });
   }

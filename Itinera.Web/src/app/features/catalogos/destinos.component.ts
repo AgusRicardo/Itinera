@@ -1,18 +1,22 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
-import { Ciudad, CiudadesService } from '../../core/services/ciudades.service';
-import { DestinoApi, DestinosService } from '../../core/services/destinos.service';
+import { CiudadesService } from '../../core/services/ciudades.service';
+import { Ciudad } from '../../core/models/ciudad';
+import { DestinosService } from '../../core/services/destinos.service';
+import { DestinoApi } from '../../core/models/destino';
 import { ConfirmacionService } from '../../core/services/confirmacion.service';
 import { ToastrService } from '../../core/services/toastr.service';
 import { GrillaPaginada } from '../../core/utils/grilla-paginada';
 import { ColumnaOrdenableComponent } from '../../shared/components/columna-ordenable/columna-ordenable.component';
 import { EncabezadoComponent } from '../../shared/components/encabezado/encabezado.component';
 import { FiltrosGrillaComponent } from '../../shared/components/filtros-grilla/filtros-grilla.component';
-import { AccionMenu, MenuAccionesComponent } from '../../shared/components/menu-acciones/menu-acciones.component';
+import { MenuAccionesComponent } from '../../shared/components/menu-acciones/menu-acciones.component';
+import { AccionMenu } from '../../shared/components/menu-acciones/accion-menu';
 import { MenuPrincipalComponent } from '../../shared/components/menu-principal/menu-principal.component';
 import { ModalComponent } from '../../shared/components/modal/modal.component';
-import { OpcionSelector, SelectorComponent } from '../../shared/components/selector/selector.component';
+import { SelectorComponent } from '../../shared/components/selector/selector.component';
+import { OpcionSelector } from '../../shared/components/selector/opcion-selector';
 import { TablaComponent } from '../../shared/components/tabla/tabla.component';
 
 @Component({

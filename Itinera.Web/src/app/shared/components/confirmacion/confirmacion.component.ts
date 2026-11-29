@@ -8,7 +8,7 @@ import { ConfirmacionService } from '../../../core/services/confirmacion.service
   template: `
     @if (servicio.actual(); as confirmacion) {
       <div
-        class="fixed inset-0 z-[70] flex items-center justify-center bg-itinera-foreground/30 p-4 backdrop-blur-[2px]"
+        class="fixed inset-0 z-[70] flex items-center justify-center bg-itinera-sombra/30 p-4 backdrop-blur-[2px]"
         (click)="servicio.responder(false)"
       >
         <section

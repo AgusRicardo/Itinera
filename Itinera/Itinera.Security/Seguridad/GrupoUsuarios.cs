@@ -11,6 +11,16 @@ public class GrupoUsuarios : UsuarioComponent
 
     private GrupoUsuarios() { }
 
+    public void Renombrar(string nombre)
+    {
+        if (string.IsNullOrWhiteSpace(nombre))
+            throw new ArgumentException("El nombre del grupo es obligatorio.", nameof(nombre));
+        if (nombre.Length > LargoMaximoNombre)
+            throw new ArgumentException($"El nombre del grupo admite hasta {LargoMaximoNombre} caracteres.", nameof(nombre));
+
+        Nombre = nombre.Trim();
+    }
+
     public override void Agregar(UsuarioComponent componente)
     {
         ArgumentNullException.ThrowIfNull(componente);

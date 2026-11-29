@@ -1,7 +1,8 @@
 import { signal } from '@angular/core';
-import { Observable, Subscription } from 'rxjs';
+import { Observable, Subscription, finalize, map } from 'rxjs';
 
 import { ConsultaPagina, FiltrosGrilla, Pagina } from '../models/pagina';
+import { descargarArchivo, nombreConFecha } from './descargar-archivo';
 
 const minimoLetras = 3;
 
@@ -17,7 +18,10 @@ export class GrillaPaginada<T> {
   readonly orden = signal<string | null>(null);
   readonly descendente = signal(false);
   readonly cargando = signal(true);
+  /** Hay una búsqueda pendiente o en curso, después de la primera carga. */
+  readonly actualizando = signal(false);
   readonly error = signal<string | null>(null);
+  readonly exportando = signal(false);
 
   constructor(
     private readonly obtener: (consulta: ConsultaPagina) => Observable<Pagina<T>>,
@@ -29,6 +33,7 @@ export class GrillaPaginada<T> {
   cargar(): void {
     clearTimeout(this.espera);
     this.consulta?.unsubscribe();
+    this.actualizando.set(true);
     this.consulta = this.obtener({
       ...this.filtros,
       ...(this.orden() ? { orden: this.orden()!, descendente: this.descendente() } : {}),
@@ -41,12 +46,27 @@ export class GrillaPaginada<T> {
         this.pagina.set(respuesta.numeroPagina);
         this.error.set(null);
         this.cargando.set(false);
+        this.actualizando.set(false);
       },
       error: () => {
         this.error.set(this.mensajeError);
         this.cargando.set(false);
+        this.actualizando.set(false);
       }
     });
+  }
+
+  /** Descarga todo lo que coincide con los filtros y el orden aplicados, sin paginar. */
+  exportar(obtener: (filtros: FiltrosGrilla) => Observable<Blob>, prefijo: string): Observable<void> {
+    this.exportando.set(true);
+
+    return obtener({
+      ...this.filtros,
+      ...(this.orden() ? { orden: this.orden()!, descendente: this.descendente() } : {})
+    }).pipe(
+      map(contenido => descargarArchivo(contenido, nombreConFecha(prefijo, 'xlsx'))),
+      finalize(() => this.exportando.set(false))
+    );
   }
 
   irA(pagina: number): void {
@@ -87,6 +107,7 @@ export class GrillaPaginada<T> {
     this.filtros = nuevos;
     this.pagina.set(1);
     clearTimeout(this.espera);
+    this.actualizando.set(true);
     this.espera = setTimeout(() => this.cargar(), 400);
   }
 }

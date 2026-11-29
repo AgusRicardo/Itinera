@@ -34,7 +34,7 @@
       </div>
     </section>
 
-    <app-filtros-grilla
+    <app-filtros-grilla [cargando]="grilla.actualizando()"
       placeholder="Buscar por nombre, email o teléfono"
       [estados]="estados"
       [conOpciones]="false"

@@ -29,3 +29,18 @@ export interface PagoFactura {
   importe: number;
   medioPago: string;
 }
+
+export interface CrearFacturaRequest {
+  propuestaId: number;
+  fechaVencimiento: string;
+  detalles: {
+    conceptoId: number;
+    cantidad: number;
+  }[];
+}
+
+export interface RegistrarPagoRequest {
+  importe: number;
+  fecha: string;
+  medioPago: string;
+}
