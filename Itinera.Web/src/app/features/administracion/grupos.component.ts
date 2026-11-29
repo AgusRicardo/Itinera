@@ -47,6 +47,7 @@ export class GruposComponent {
   protected readonly cargandoOpciones = signal(true);
   protected readonly cargando = signal(true);
   protected readonly modalAbierto = signal(false);
+  protected readonly grupoRenombrando = signal<GrupoAdministracion | null>(null);
   protected readonly grupoSeleccionado = signal<GrupoAdministracion | null>(null);
   protected readonly guardando = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -69,8 +70,12 @@ export class GruposComponent {
     this.cargarDatos();
   }
 
-  protected abrirModal(): void {
+  protected abrirModal(grupo?: GrupoAdministracion): void {
     this.formulario.reset();
+    this.grupoRenombrando.set(grupo ?? null);
+    if (grupo) {
+      this.formulario.controls.nombre.setValue(grupo.nombre);
+    }
     this.modalAbierto.set(true);
   }
 
@@ -78,9 +83,15 @@ export class GruposComponent {
     this.modalAbierto.set(false);
   }
 
-  protected crear(): void {
+  protected guardar(): void {
     if (this.formulario.controls.nombre.invalid) {
       this.formulario.controls.nombre.markAsTouched();
+      return;
+    }
+
+    const grupo = this.grupoRenombrando();
+    if (grupo) {
+      this.renombrar(grupo);
       return;
     }
 
@@ -117,6 +128,28 @@ export class GruposComponent {
         this.grupoSeleccionado.set(null);
       }
       this.toastr.exito('Grupo eliminado');
+    });
+  }
+
+  private renombrar(grupo: GrupoAdministracion): void {
+    const nombre = this.formulario.controls.nombre.value.trim();
+    if (nombre === grupo.nombre) {
+      this.cerrarModal();
+      return;
+    }
+
+    this.guardando.set(true);
+    this.gruposService.renombrar(grupo.id, nombre).subscribe({
+      next: () => {
+        this.guardando.set(false);
+        this.cerrarModal();
+        this.grupos.update(grupos => grupos.map(item => item.id === grupo.id ? { ...item, nombre } : item));
+        if (this.grupoSeleccionado()?.id === grupo.id) {
+          this.grupoSeleccionado.update(actual => actual ? { ...actual, nombre } : actual);
+        }
+        this.toastr.exito('Grupo renombrado');
+      },
+      error: () => this.guardando.set(false)
     });
   }
 

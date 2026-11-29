@@ -18,6 +18,10 @@ export class GruposService {
     return this.http.post<GrupoAdministracion>(this.rutasApi.grupos, { nombre });
   }
 
+  renombrar(grupoId: string, nombre: string): Observable<void> {
+    return this.http.put<void>(`${this.rutasApi.grupos}/${grupoId}`, { nombre });
+  }
+
   eliminar(grupoId: string): Observable<void> {
     return this.http.delete<void>(`${this.rutasApi.grupos}/${grupoId}`);
   }

@@ -11,7 +11,7 @@ public interface ISecurityRepository
     Task<List<Permiso>> GetPermisosDeUsuarioAsync(Guid usuarioId);
     Task<EmpresaDeUsuarioDto> GetEmpresaDeUsuarioAsync(Guid usuarioId);
     Task<bool> ExisteRolAsync(string nombre);
-    Task<bool> ExisteGrupoAsync(string nombre);
+    Task<bool> ExisteGrupoAsync(string nombre, Guid? excluirId = null);
 
     Task<List<Usuario>> BuscarUsuariosAsync(string texto);
     Task<List<Rol>> GetRolesAsync();
@@ -19,6 +19,7 @@ public interface ISecurityRepository
     Task<List<Permiso>> GetPermisosAsync();
     Task<Permiso> GetPermisoAsync(int id);
     Task<List<GrupoUsuarios>> GetGruposAsync();
+    Task<GrupoUsuarios?> GetGrupoAsync(Guid id);
 
     Task AddRolAsync(Rol rol);
     Task AddGrupoAsync(GrupoUsuarios grupo);

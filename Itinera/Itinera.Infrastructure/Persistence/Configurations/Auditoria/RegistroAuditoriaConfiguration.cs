@@ -24,7 +24,7 @@ public sealed class RegistroAuditoriaConfiguration : IEntityTypeConfiguration<Re
             .IsRequired();
 
         builder.Property(registro => registro.Detalle)
-            .HasMaxLength(2000);
+            .HasMaxLength(DetalleAuditoria.LargoMaximo);
 
         builder.Property(registro => registro.Fecha)
             .IsRequired();

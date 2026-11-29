@@ -30,6 +30,17 @@ public class GruposController(IGrupoAdminService grupoAdminService) : ApiControl
         return CreatedAtAction(nameof(ObtenerTodos), response);
     }
 
+    [HttpPut("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Renombrar(Guid id, RenombrarGrupoRequest request)
+    {
+        await _grupoAdminService.RenombrarAsync(id, request);
+
+        return NoContent();
+    }
+
     [HttpPost("{id:guid}/miembros")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
