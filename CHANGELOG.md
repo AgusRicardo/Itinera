@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.7.0](https://github.com/AgusRicardo/Itinera/compare/v1.6.1...v1.7.0) (2026-11-29)
+
+
+### Features
+
+* ajustes auditoria ([bd67b55](https://github.com/AgusRicardo/Itinera/commit/bd67b5519dc0f75955ae99e74de595e1436c0a91))
+* ajustes auditoria =&gt; dev ([b18f23e](https://github.com/AgusRicardo/Itinera/commit/b18f23e3a27d473e026550fa9dafd0e4c5311ce6))
+* ajustes para anexos ([d9860d6](https://github.com/AgusRicardo/Itinera/commit/d9860d6a7c7296cdfbdc64e07faec72c8870c2c9))
+
+
+### Bug Fixes
+
+* correcciones ([577bdba](https://github.com/AgusRicardo/Itinera/commit/577bdba686e1799735d837558d733e7251afa43b))
+
 ## [1.6.1](https://github.com/AgusRicardo/Itinera/compare/v1.6.0...v1.6.1) (2026-11-25)
 
 
