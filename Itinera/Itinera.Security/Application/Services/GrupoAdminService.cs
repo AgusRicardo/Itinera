@@ -42,6 +42,19 @@ public class GrupoAdminService(ISecurityRepository repository) : IGrupoAdminServ
             Array.Empty<string>());
     }
 
+    public async Task RenombrarAsync(Guid grupoId, RenombrarGrupoRequest request)
+    {
+        var grupo = await repository.GetGrupoAsync(grupoId)
+            ?? throw new KeyNotFoundException("Grupo no encontrado.");
+        var nombre = request.Nombre.Trim();
+
+        if (await repository.ExisteGrupoAsync(nombre, grupoId))
+            throw new InvalidOperationException("Ya existe un grupo con ese nombre.");
+
+        grupo.Renombrar(nombre);
+        await repository.SaveAsync();
+    }
+
     public Task AgregarMiembroAsync(Guid grupoId, Guid miembroId)
         => repository.AgregarMiembroAsync(grupoId, miembroId);
 

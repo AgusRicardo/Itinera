@@ -51,8 +51,8 @@ public class SecurityRepository(AppDbContext context, ITenantContext tenantConte
                 vinculo.Empleado.CargoId))
             .FirstOrDefaultAsync();
 
-    public Task<bool> ExisteGrupoAsync(string nombre)
-        => _context.GruposUsuarios.AnyAsync(grupo => grupo.Nombre.ToLower() == nombre.ToLower());
+    public Task<bool> ExisteGrupoAsync(string nombre, Guid? excluirId = null)
+        => _context.GruposUsuarios.AnyAsync(grupo => grupo.Nombre.ToLower() == nombre.ToLower() && grupo.Id != excluirId);
 
     public Task<bool> ExisteRolAsync(string nombre)
         => _context.Roles.AnyAsync(rol => rol.Nombre.ToLower() == nombre.ToLower());
@@ -98,6 +98,9 @@ public class SecurityRepository(AppDbContext context, ITenantContext tenantConte
         _context.Roles.Add(rol);
         await _context.SaveChangesAsync();
     }
+
+    public Task<GrupoUsuarios?> GetGrupoAsync(Guid id)
+        => GruposConMiembros().FirstOrDefaultAsync(grupo => grupo.Id == id);
 
     public async Task AddGrupoAsync(GrupoUsuarios grupo)
     {

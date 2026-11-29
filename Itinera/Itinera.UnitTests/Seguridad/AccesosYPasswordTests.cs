@@ -139,7 +139,8 @@ public sealed class AccesosYPasswordTests
         public Task SaveAsync() => Task.CompletedTask;
 
         public Task<bool> ExisteRolAsync(string nombre) => throw new NotSupportedException();
-        public Task<bool> ExisteGrupoAsync(string nombre) => throw new NotSupportedException();
+        public Task<bool> ExisteGrupoAsync(string nombre, Guid? excluirId = null) => throw new NotSupportedException();
+        public Task<GrupoUsuarios?> GetGrupoAsync(Guid id) => throw new NotSupportedException();
         public Task<List<Usuario>> BuscarUsuariosAsync(string texto) => throw new NotSupportedException();
         public Task<List<Rol>> GetRolesAsync() => throw new NotSupportedException();
         public Task<Rol> GetRolAsync(int id) => throw new NotSupportedException();

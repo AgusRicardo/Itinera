@@ -52,6 +52,9 @@
                 <p class="text-sm font-semibold">{{ grupo.nombre }}</p>
                 <p class="text-xs text-itinera-muted">Agregar un usuario al grupo</p>
               </div>
+              <button type="button" class="rounded-lg border px-3 py-1.5 text-xs font-medium hover:bg-itinera-secondary" (click)="abrirModal(grupo)">
+                Renombrar
+              </button>
               @if (puedeEliminar) {
                 <button type="button" class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50" (click)="eliminar(grupo)">
                   Eliminar grupo
@@ -118,16 +121,16 @@
         <header class="flex items-start justify-between border-b px-6 py-5">
           <div>
             <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-itinera-accent">Administración</p>
-            <h2 class="mt-1 font-itinera-display text-xl">Nuevo grupo</h2>
+            <h2 class="mt-1 font-itinera-display text-xl">{{ grupoRenombrando() ? 'Renombrar grupo' : 'Nuevo grupo' }}</h2>
           </div>
           <button type="button" class="p-2 text-itinera-muted" (click)="cerrarModal()">✕</button>
         </header>
-        <form class="space-y-5 p-6" [formGroup]="formulario" (ngSubmit)="crear()">
+        <form class="space-y-5 p-6" [formGroup]="formulario" (ngSubmit)="guardar()">
            <label class="text-sm font-medium">Nombre <span class="text-red-600">*</span><input formControlName="nombre" maxlength="200" placeholder="Nombre del grupo" class="mt-1.5 w-full rounded-lg border bg-itinera-secondary px-3 py-2.5 text-sm" /></label>
           <div class="flex justify-end gap-2 border-t pt-5">
             <button type="button" class="rounded-lg border px-4 py-2.5 text-sm" (click)="cerrarModal()">Cancelar</button>
             <button type="submit" [disabled]="formulario.invalid || guardando()" class="rounded-lg bg-itinera-foreground px-4 py-2.5 text-sm font-semibold text-itinera-background disabled:opacity-50">
-              {{ guardando() ? 'Creando…' : 'Crear grupo' }}
+              {{ grupoRenombrando() ? (guardando() ? 'Guardando…' : 'Guardar') : (guardando() ? 'Creando…' : 'Crear grupo') }}
             </button>
           </div>
         </form>
