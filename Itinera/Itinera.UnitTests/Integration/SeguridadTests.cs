@@ -1,3 +1,4 @@
+using Itinera.UnitTests.Seguridad;
 using System.IdentityModel.Tokens.Jwt;
 using Itinera.Infrastructure.Persistence.Repositories.Seguridad;
 using Itinera.Infrastructure.Persistence.Seed;
@@ -117,7 +118,7 @@ public class SeguridadTests
             Audience = "ItineraApi",
             ExpireMinutes = 60
         });
-        var servicio = new AuthenticationService(repositorio, settings);
+        var servicio = new AuthenticationService(repositorio, settings, new RegistroAccesosFalso());
 
         var login = await servicio.LoginAsync(new LoginRequest(email, "Clave123!"));
 
@@ -159,7 +160,7 @@ public class SeguridadTests
             Audience = "ItineraApi",
             ExpireMinutes = 60
         });
-        var servicio = new AuthenticationService(repositorio, settings);
+        var servicio = new AuthenticationService(repositorio, settings, new RegistroAccesosFalso());
 
         var login = await servicio.LoginAsync(new LoginRequest(email, "Clave123!"));
 

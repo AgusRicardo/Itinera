@@ -17,7 +17,7 @@
         @for (opcion of resultados(); track opcion.id) {
           <button
             type="button"
-            class="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-itinera-secondary"
+            class="block w-full rounded-lg px-3 py-2 text-left text-sm [overflow-wrap:anywhere] hover:bg-itinera-secondary"
             (mousedown)="seleccionar(opcion)"
           >
             {{ opcion.nombre }}

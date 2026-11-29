@@ -3,7 +3,7 @@ import { Component, input, output } from '@angular/core';
 @Component({
   selector: 'app-modal',
   template: `
-    <div class="fixed inset-0 z-40 flex items-center justify-center bg-itinera-foreground/30 p-4 backdrop-blur-[2px]" (click)="cerrar.emit()">
+    <div class="fixed inset-0 z-40 flex items-center justify-center bg-itinera-sombra/30 p-4 backdrop-blur-[2px]" (click)="cerrar.emit()">
       <section
         role="dialog"
         aria-modal="true"

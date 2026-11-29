@@ -153,6 +153,22 @@ public class GeneradorItinerariosServiceTests
         Assert.Equal([true, false], actividades.Select(item => item.RecomendadaPorIA));
     }
 
+    [Fact]
+    public void La_propuesta_marca_actividades_superpuestas_entre_destinos()
+    {
+        var florencia = ConId(new Destino(new Ciudad("Florencia", new Pais("Italia"))), 2);
+        var uffizi = ConId(new Actividad("Uffizi", string.Empty, 45, 60, florencia), 3);
+        var propuesta = CrearPropuesta(conColiseo: false);
+        propuesta.DefinirDestinos(
+            [new Estadia(_destino, Fecha, Fecha), new Estadia(florencia, Fecha, Fecha)]);
+        GuardarColiseo(propuesta);
+        propuesta.GuardarItinerario(2, string.Empty,
+            [new ActividadItinerario(uffizi, Fecha.ToDateTime(new TimeOnly(9, 30)), 1, string.Empty, 1)]);
+
+        Assert.Contains(propuesta.ObtenerFaltantes(propuesta.ObtenerDestino(2)), faltante => faltante.Contains("se superpone"));
+        Assert.False(propuesta.TieneItinerariosCompletos());
+    }
+
     [Theory]
     [InlineData(9, 0, true)]
     [InlineData(9, 59, true)]
@@ -406,6 +422,7 @@ public class GeneradorItinerariosServiceTests
         public Task AddAsync(Propuesta nueva) => Task.CompletedTask;
         public Task<Propuesta?> GetByIdAsync(int id) => Task.FromResult<Propuesta?>(propuesta);
         public Task<Pagina<Propuesta>> GetPaginaAsync(ListadoComercialRequest request) => throw new NotSupportedException();
+        public Task<List<Propuesta>> GetFiltradosAsync(ListadoComercialRequest request, int maximo) => throw new NotSupportedException();
         public Task<ResumenPropuestasResponse> GetResumenAsync() => throw new NotSupportedException();
         public Task<List<Propuesta>> GetAllAsync() => Task.FromResult(new List<Propuesta> { propuesta });
         public Task<List<Propuesta>> GetByClienteAsync(int clienteId) => GetAllAsync();
@@ -417,6 +434,7 @@ public class GeneradorItinerariosServiceTests
         public Task AddAsync(Destino nuevo) => Task.CompletedTask;
         public Task<Destino?> GetByIdAsync(int id) => Task.FromResult<Destino?>(destino);
         public Task<Pagina<Destino>> GetPaginaAsync(ListadoRequest request) => throw new NotSupportedException();
+        public Task<List<Destino>> GetFiltradosAsync(ListadoRequest request, int maximo) => throw new NotSupportedException();
         public Task<bool> ExisteAsync(int ciudadId, int? idExcluido) => Task.FromResult(false);
         public Task<List<Destino>> GetAllAsync() => Task.FromResult(new List<Destino> { destino });
         public Task<List<Destino>> GetByIdsConActividadesAsync(IEnumerable<int> ids) => GetAllAsync();
@@ -446,6 +464,8 @@ public class GeneradorItinerariosServiceTests
             => Task.FromResult(_actividades.FirstOrDefault(actividad => actividad.Id == id));
 
         public Task<Pagina<Actividad>> GetPaginaAsync(ListarActividadesRequest request) => throw new NotSupportedException();
+
+        public Task<List<Actividad>> GetFiltradosAsync(ListarActividadesRequest request, int maximo) => throw new NotSupportedException();
         public Task<List<Actividad>> GetAllAsync() => Task.FromResult(_actividades.ToList());
         public Task UpdateAsync(Actividad actividad) => Task.CompletedTask;
         public Task DeleteAsync(Actividad actividad) => Task.CompletedTask;

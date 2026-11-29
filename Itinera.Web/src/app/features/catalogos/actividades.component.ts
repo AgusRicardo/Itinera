@@ -2,8 +2,10 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { FiltrosGrilla } from '../../core/models/pagina';
-import { ActividadDisponible, ActividadesService } from '../../core/services/actividades.service';
-import { DestinoApi, DestinosService } from '../../core/services/destinos.service';
+import { ActividadesService } from '../../core/services/actividades.service';
+import { ActividadDisponible } from '../../core/models/actividad';
+import { DestinosService } from '../../core/services/destinos.service';
+import { DestinoApi } from '../../core/models/destino';
 import { ConfirmacionService } from '../../core/services/confirmacion.service';
 import { ToastrService } from '../../core/services/toastr.service';
 import { GrillaPaginada } from '../../core/utils/grilla-paginada';
@@ -12,10 +14,12 @@ import { ColumnaOrdenableComponent } from '../../shared/components/columna-orden
 import { EncabezadoComponent } from '../../shared/components/encabezado/encabezado.component';
 import { FiltrosGrillaComponent } from '../../shared/components/filtros-grilla/filtros-grilla.component';
 import { InputMonedaComponent } from '../../shared/components/input-moneda/input-moneda.component';
-import { AccionMenu, MenuAccionesComponent } from '../../shared/components/menu-acciones/menu-acciones.component';
+import { MenuAccionesComponent } from '../../shared/components/menu-acciones/menu-acciones.component';
+import { AccionMenu } from '../../shared/components/menu-acciones/accion-menu';
 import { MenuPrincipalComponent } from '../../shared/components/menu-principal/menu-principal.component';
 import { ModalComponent } from '../../shared/components/modal/modal.component';
-import { OpcionSelector, SelectorComponent } from '../../shared/components/selector/selector.component';
+import { SelectorComponent } from '../../shared/components/selector/selector.component';
+import { OpcionSelector } from '../../shared/components/selector/opcion-selector';
 import { TablaComponent } from '../../shared/components/tabla/tabla.component';
 import { MonedaPipe } from '../../shared/pipes/moneda.pipe';
 

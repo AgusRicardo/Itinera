@@ -3,15 +3,15 @@ import { DatePipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { Propuesta } from '../../core/models/propuesta';
-import {
-  PropuestasService,
-  RespuestaCliente
-} from '../../core/services/propuestas.service';
+import { PropuestasService } from '../../core/services/propuestas.service';
 import { MonedaPipe } from '../../shared/pipes/moneda.pipe';
 import { MenuPrincipalComponent } from '../../shared/components/menu-principal/menu-principal.component';
 import { ToastrService } from '../../core/services/toastr.service';
 import { AutenticacionService } from '../../core/services/autenticacion.service';
 import { EstadoComponent } from '../../shared/components/estado/estado.component';
+import { RespuestaCliente } from '../../core/enums/respuesta-cliente';
+import { EstadoPropuesta, estadosCerrados } from '../../core/enums/estado-propuesta';
+import { EstadoItinerario } from '../../core/enums/estados-vista';
 
 @Component({
   selector: 'app-detalle-propuesta',
@@ -33,7 +33,10 @@ export class DetallePropuestaComponent {
   protected readonly propuesta = signal<Propuesta | null>(null);
   protected readonly cargando = signal(true);
   protected readonly error = signal<string | null>(null);
-  protected readonly respuesta = signal<RespuestaCliente>('Aceptada');
+  protected readonly RespuestaCliente = RespuestaCliente;
+  protected readonly EstadoPropuesta = EstadoPropuesta;
+  protected readonly EstadoItinerario = EstadoItinerario;
+  protected readonly respuesta = signal(RespuestaCliente.Aceptada);
   protected readonly procesando = signal(false);
 
   protected puedeCrearFactura(): boolean {
@@ -55,7 +58,7 @@ export class DetallePropuestaComponent {
   protected editable(): boolean {
     const estado = this.propuesta()?.estado;
 
-    return estado !== 'Aceptada' && estado !== 'Eliminada';
+    return !estadosCerrados.includes(estado ?? '');
   }
 
   protected puedeEditarPropuesta(): boolean {

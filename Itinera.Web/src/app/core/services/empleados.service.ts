@@ -3,19 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { RutasApiService } from './rutas-api.service';
-
-export interface EmpleadoApi {
-  id: number;
-  nombre: string;
-  apellido: string;
-  email: string;
-  telefono: string;
-  activo: boolean;
-  cargoId: number;
-  cargoDescripcion: string;
-  empresaId: number;
-  empresaRazonSocial: string;
-}
+import { EmpleadoApi } from '../models/empleado';
 
 @Injectable({ providedIn: 'root' })
 export class EmpleadosService {

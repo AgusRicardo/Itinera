@@ -17,5 +17,8 @@ public enum AccionAuditoria
     Modificar,
     Activar,
     Desactivar,
-    Eliminar
+    Eliminar,
+    IniciarSesion,
+    InicioSesionFallido,
+    CerrarSesion
 }

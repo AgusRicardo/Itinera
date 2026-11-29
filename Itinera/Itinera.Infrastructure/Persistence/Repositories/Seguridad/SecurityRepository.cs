@@ -51,6 +51,9 @@ public class SecurityRepository(AppDbContext context, ITenantContext tenantConte
                 vinculo.Empleado.CargoId))
             .FirstOrDefaultAsync();
 
+    public Task<bool> ExisteGrupoAsync(string nombre)
+        => _context.GruposUsuarios.AnyAsync(grupo => grupo.Nombre.ToLower() == nombre.ToLower());
+
     public Task<bool> ExisteRolAsync(string nombre)
         => _context.Roles.AnyAsync(rol => rol.Nombre.ToLower() == nombre.ToLower());
 
@@ -164,6 +167,24 @@ public class SecurityRepository(AppDbContext context, ITenantContext tenantConte
             return;
 
         _context.GrupoMiembros.Remove(miembro);
+        await _context.SaveChangesAsync();
+    }
+
+    // Las relaciones se quitan una por una para que la auditoría registre cada baja.
+    public async Task EliminarGrupoAsync(Guid grupoId)
+    {
+        var grupo = await _context.GruposUsuarios
+            .FirstOrDefaultAsync(g => g.Id == grupoId)
+            ?? throw new KeyNotFoundException("Grupo no encontrado.");
+
+        _context.GrupoMiembros.RemoveRange(await _context.GrupoMiembros
+            .Where(gm => gm.GrupoId == grupoId || gm.MiembroId == grupoId)
+            .ToListAsync());
+        _context.UsuarioComponentRoles.RemoveRange(await _context.UsuarioComponentRoles
+            .Where(ucr => ucr.UsuarioComponentId == grupoId)
+            .ToListAsync());
+        _context.GruposUsuarios.Remove(grupo);
+
         await _context.SaveChangesAsync();
     }
 

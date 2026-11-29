@@ -4,14 +4,7 @@ import { Observable } from 'rxjs';
 
 import { ConsultaPagina, Pagina } from '../models/pagina';
 import { RutasApiService } from './rutas-api.service';
-
-export interface Ciudad {
-  id: number;
-  nombre: string;
-  activo: boolean;
-  paisId: number;
-  paisNombre: string;
-}
+import { Ciudad } from '../models/ciudad';
 
 @Injectable({ providedIn: 'root' })
 export class CiudadesService {

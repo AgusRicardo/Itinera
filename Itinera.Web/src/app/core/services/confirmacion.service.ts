@@ -1,11 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-
-export interface Confirmacion {
-  titulo: string;
-  mensaje?: string;
-  accion: string;
-  peligro?: boolean;
-}
+import { Confirmacion } from '../models/confirmacion';
 
 @Injectable({ providedIn: 'root' })
 export class ConfirmacionService {

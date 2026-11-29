@@ -9,8 +9,9 @@ public interface ISecurityRepository
     Task<Usuario> GetByIdAsync(Guid id);
     Task<List<Rol>> GetRolesDeUsuarioAsync(Guid usuarioId);
     Task<List<Permiso>> GetPermisosDeUsuarioAsync(Guid usuarioId);
-    Task<EmpresaDeUsuarioDto?> GetEmpresaDeUsuarioAsync(Guid usuarioId);
+    Task<EmpresaDeUsuarioDto> GetEmpresaDeUsuarioAsync(Guid usuarioId);
     Task<bool> ExisteRolAsync(string nombre);
+    Task<bool> ExisteGrupoAsync(string nombre);
 
     Task<List<Usuario>> BuscarUsuariosAsync(string texto);
     Task<List<Rol>> GetRolesAsync();
@@ -25,5 +26,6 @@ public interface ISecurityRepository
     Task QuitarRolAsync(Guid componenteId, int rolId);
     Task AgregarMiembroAsync(Guid grupoId, Guid miembroId);
     Task QuitarMiembroAsync(Guid grupoId, Guid miembroId);
+    Task EliminarGrupoAsync(Guid grupoId);
     Task SaveAsync();
 }

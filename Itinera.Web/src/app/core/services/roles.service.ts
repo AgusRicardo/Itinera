@@ -3,19 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { RutasApiService } from './rutas-api.service';
-
-export interface RolAdministracion {
-  id: number;
-  nombre: string;
-  descripcion: string;
-  permisos: string[];
-}
-
-export interface PermisoAdministracion {
-  id: number;
-  codigo: string;
-  descripcion: string;
-}
+import { RolAdministracion, PermisoAdministracion } from '../models/rol';
 
 @Injectable({ providedIn: 'root' })
 export class RolesService {

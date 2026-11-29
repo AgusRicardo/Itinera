@@ -9,8 +9,38 @@
   --color-itinera-muted: #7a756c;
   --color-itinera-accent: #c8a96e;
   --color-itinera-border: rgba(26, 23, 20, 0.12);
+  --color-itinera-sombra: #1a1714;
   --font-itinera-sans: 'Inter', sans-serif;
   --font-itinera-display: 'Playfair Display', serif;
+}
+
+/* Apariencia oscura: mismos nombres de color, otros valores. */
+:root[data-tema='oscuro'] {
+  color-scheme: dark;
+  --color-itinera-background: #151311;
+  --color-itinera-foreground: #f2eee7;
+  --color-itinera-card: #1f1c19;
+  --color-itinera-secondary: #2c2824;
+  --color-itinera-muted: #a39c90;
+  --color-itinera-border: rgba(242, 238, 231, 0.13);
+  --color-itinera-sombra: #000000;
+  --color-red-50: #3a1d1b;
+  --color-red-200: #6b2b27;
+  --color-red-700: #f29b94;
+  --color-red-800: #f6b3ad;
+  --color-amber-50: #3a2d14;
+  --color-amber-200: #6b5223;
+  --color-amber-800: #f0c878;
+  --color-emerald-50: #15322a;
+  --color-emerald-200: #22584a;
+  --color-emerald-700: #7fd8b5;
+  --color-emerald-800: #9fe3c8;
+  --color-blue-50: #172a40;
+}
+
+/* El logo es oscuro: en el tema oscuro se invierte conservando el tono dorado. */
+:root[data-tema='oscuro'] img[src$='itinera-logo.svg'] {
+  filter: invert(1) hue-rotate(180deg);
 }
 
 @layer base {
@@ -46,12 +76,12 @@
   a.router-link-active,
   a.router-link-active *,
   a.router-link-active .text-itinera-muted {
-    color: #f7f5f0 !important;
+    color: var(--color-itinera-background) !important;
   }
 
   a.router-link-active svg {
-    color: #f7f5f0 !important;
-    stroke: #f7f5f0 !important;
+    color: var(--color-itinera-background) !important;
+    stroke: var(--color-itinera-background) !important;
     fill: none !important;
   }
 }
@@ -66,7 +96,7 @@
   }
 
   .tabla thead th {
-    @apply sticky top-0 z-10 whitespace-nowrap border-b bg-[#f6f4f1] px-4 py-3.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-itinera-muted;
+    @apply sticky top-0 z-10 whitespace-nowrap border-b bg-itinera-background px-4 py-3.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-itinera-muted;
   }
 
   .tabla tbody tr {

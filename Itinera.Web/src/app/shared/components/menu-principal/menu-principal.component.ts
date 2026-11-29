@@ -1,10 +1,12 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 
 import { MigasComponent } from '../migas/migas.component';
 import { AutenticacionService } from '../../../core/services/autenticacion.service';
 import { MenuService } from '../../../core/services/menu.service';
 import { TooltipDirective } from '../tooltip/tooltip.directive';
+import { CambiarPasswordComponent } from '../cambiar-password/cambiar-password.component';
+import { MenuConfiguracionComponent } from '../menu-configuracion/menu-configuracion.component';
 
 @Component({
   selector: 'app-menu-principal',
@@ -12,7 +14,9 @@ import { TooltipDirective } from '../tooltip/tooltip.directive';
     RouterLink,
     RouterLinkActive,
     MigasComponent,
-    TooltipDirective
+    TooltipDirective,
+    CambiarPasswordComponent,
+    MenuConfiguracionComponent
   ],
   templateUrl: './menu-principal.component.html'
 })
@@ -22,6 +26,7 @@ export class MenuPrincipalComponent {
   private readonly router = inject(Router);
 
   protected readonly contraido = this.menu.contraido;
+  protected readonly cambiandoPassword = signal(false);
   protected readonly usuario = this.autenticacion.obtenerUsuario();
   protected readonly empresa = this.usuario?.empresaRazonSocial
     || (this.autenticacion.tienePermiso('plataforma.empresas.gestionar') ? 'Plataforma' : '');
@@ -31,8 +36,7 @@ export class MenuPrincipalComponent {
   }
 
   protected cerrarSesion(): void {
-    this.autenticacion.cerrarSesion();
-    void this.router.navigateByUrl('/login');
+    this.autenticacion.salir().subscribe(() => void this.router.navigateByUrl('/login'));
   }
 
   protected administracionPlataforma(): boolean {

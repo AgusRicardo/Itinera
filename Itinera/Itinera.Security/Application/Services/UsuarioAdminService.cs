@@ -1,3 +1,4 @@
+using Itinera.Security.Application.Common;
 using Itinera.Security.Application.Dtos;
 using Itinera.Security.Application.Interfaces;
 using Itinera.Security.Domain;
@@ -45,10 +46,21 @@ public class UsuarioAdminService(ISecurityRepository repository) : IUsuarioAdmin
 
     public Task DesactivarAsync(Guid usuarioId) => CambiarActivoAsync(usuarioId, activo: false);
 
+    public async Task RestablecerPasswordAsync(Guid usuarioId, RestablecerPasswordRequest request)
+    {
+        var usuario = await ObtenerUsuarioAsync(usuarioId);
+
+        usuario.ActualizarPassword(PasswordHasher.Hash(request.PasswordNueva));
+        await repository.SaveAsync();
+    }
+
+    private async Task<Usuario> ObtenerUsuarioAsync(Guid usuarioId)
+        => await repository.GetByIdAsync(usuarioId)
+            ?? throw new KeyNotFoundException("Usuario no encontrado.");
+
     private async Task CambiarActivoAsync(Guid usuarioId, bool activo)
     {
-        var usuario = await repository.GetByIdAsync(usuarioId)
-            ?? throw new KeyNotFoundException("Usuario no encontrado.");
+        var usuario = await ObtenerUsuarioAsync(usuarioId);
 
         if (activo)
             usuario.Activar();

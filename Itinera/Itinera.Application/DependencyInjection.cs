@@ -1,3 +1,5 @@
+using Itinera.Application.Rendimiento.Interfaces;
+using Itinera.Application.Rendimiento.Services;
 ﻿using Itinera.Application.Actividades.Interfaces;
 using Itinera.Application.Actividades.Services;
 using Itinera.Application.Cargos.Interfaces;
@@ -37,6 +39,7 @@ public static class DependencyInjection
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         services.AddScoped<IPropuestaService, PropuestaService>();
+        services.AddScoped<IRendimientoService, RendimientoService>();
         services.AddScoped<ArmadorItinerario>();
         services.AddSingleton<PropuestaMapper>();
         services.AddScoped<IGeneradorItinerariosService, GeneradorItinerariosService>();

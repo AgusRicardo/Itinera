@@ -12,7 +12,7 @@ import { PaginadorComponent } from '../paginador/paginador.component';
     } @else if (grilla().error()) {
       <p class="rounded-xl border border-red-200 bg-red-50 p-12 text-center text-sm text-red-700">{{ grilla().error() }}</p>
     } @else {
-      <div class="contenedor-tabla">
+      <div class="contenedor-tabla transition-opacity" [class.opacity-60]="grilla().actualizando()" [attr.aria-busy]="grilla().actualizando()">
         <table class="tabla" [style.min-width.px]="anchoMinimo()">
           <ng-content />
         </table>

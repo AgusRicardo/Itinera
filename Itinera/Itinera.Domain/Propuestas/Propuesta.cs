@@ -219,8 +219,20 @@ public class Propuesta
         if (itinerario.Actividades.Any(actividad => !destino.Incluye(actividad.Fecha)))
             faltantes.Add("Hay actividades fuera de las fechas del destino.");
 
+        faltantes.AddRange(ObtenerSuperposicionesConOtrosDestinos(itinerario));
+
         return faltantes;
     }
+
+    private IEnumerable<string> ObtenerSuperposicionesConOtrosDestinos(Itinerario itinerario)
+        => Itinerarios
+            .Where(otro => otro.DestinoId != itinerario.DestinoId)
+            .SelectMany(otro => otro.Actividades.Select(actividad => (otro, actividad)))
+            .Where(par => par.actividad.Actividad is not null)
+            .SelectMany(par => itinerario.Actividades
+                .Where(propia => propia.Actividad is not null && propia.SeSuperponeCon(par.actividad))
+                .Select(propia =>
+                    $"{propia.Actividad.Nombre} se superpone el {propia.FechaHoraInicio:dd/MM} con {par.actividad.Actividad.Nombre} de {par.otro.Destino?.Ciudad?.Nombre ?? "otro destino"}."));
 
     public bool TieneItinerariosCompletos()
         => Destinos.Count > 0 && Destinos.All(destino => ObtenerFaltantes(destino).Count == 0);

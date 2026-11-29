@@ -2,28 +2,32 @@ import { Component, inject, signal } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 
-import { PropuestasService, ResumenPropuestas } from '../../core/services/propuestas.service';
+import { PropuestasService } from '../../core/services/propuestas.service';
+import { ResumenPropuestas } from '../../core/models/propuesta';
 import { Propuesta } from '../../core/models/propuesta';
-import {
-  EstadoPropuesta,
-  EstadosPropuestasService
-} from '../../core/services/estados-propuestas.service';
+import { EstadosPropuestasService } from '../../core/services/estados-propuestas.service';
+import { EstadoPropuestaCatalogo } from '../../core/models/estados';
 import { AutenticacionService } from '../../core/services/autenticacion.service';
-import { AccionMenu, MenuAccionesComponent } from '../../shared/components/menu-acciones/menu-acciones.component';
+import { MenuAccionesComponent } from '../../shared/components/menu-acciones/menu-acciones.component';
+import { AccionMenu } from '../../shared/components/menu-acciones/accion-menu';
 import { MonedaPipe } from '../../shared/pipes/moneda.pipe';
 import { GrillaPaginada } from '../../core/utils/grilla-paginada';
 import { ColumnaOrdenableComponent } from '../../shared/components/columna-ordenable/columna-ordenable.component';
 import { FiltrosGrillaComponent } from '../../shared/components/filtros-grilla/filtros-grilla.component';
 import { EstadoComponent } from '../../shared/components/estado/estado.component';
 import { MenuPrincipalComponent } from '../../shared/components/menu-principal/menu-principal.component';
+import { TooltipDirective } from '../../shared/components/tooltip/tooltip.directive';
+import { BotonExportarComponent } from '../../shared/components/boton-exportar/boton-exportar.component';
 import { ConfirmacionService } from '../../core/services/confirmacion.service';
 import { ToastrService } from '../../core/services/toastr.service';
 import { EncabezadoComponent } from '../../shared/components/encabezado/encabezado.component';
 import { TablaComponent } from '../../shared/components/tabla/tabla.component';
+import { EstadoPropuesta, estadosCerrados } from '../../core/enums/estado-propuesta';
 
 @Component({
   selector: 'app-propuestas',
   imports: [
+    BotonExportarComponent,
     MonedaPipe,
     DatePipe,
     DecimalPipe,
@@ -53,15 +57,21 @@ export class PropuestasComponent {
     presentadas: 0,
     aceptadas: 0
   });
-  protected readonly estados = signal<EstadoPropuesta[]>([]);
+  protected readonly estados = signal<EstadoPropuestaCatalogo[]>([]);
   protected readonly eliminando = signal<number | null>(null);
+
+  protected exportar(): void {
+    this.grilla.exportar(filtros => this.propuestasService.exportar(filtros), 'propuestas').subscribe({
+      error: () => this.toastr.error('No se pudieron exportar las propuestas.')
+    });
+  }
 
   protected acciones(propuesta: Propuesta): AccionMenu[] {
     const ruta = ['/propuestas', propuesta.id.toString()];
     const acciones: AccionMenu[] = [{ texto: 'Ver detalle', ruta }];
 
     if (this.autenticacion.tienePermiso('propuestas.editar')
-      && !['Aceptada', 'Eliminada'].includes(propuesta.estado)) {
+      && !estadosCerrados.includes(propuesta.estado)) {
       acciones.push({ texto: 'Editar', ruta: [...ruta, 'editar'] });
     }
 
@@ -116,6 +126,6 @@ export class PropuestasComponent {
 
   private cargarEstados(): void {
     this.estadosService.obtenerTodos().subscribe(estados =>
-      this.estados.set(estados.filter(estado => estado.descripcion !== 'Eliminada')));
+      this.estados.set(estados.filter(estado => estado.descripcion !== EstadoPropuesta.Eliminada)));
   }
 }

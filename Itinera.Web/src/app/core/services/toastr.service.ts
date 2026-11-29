@@ -1,12 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 
-export type TipoToastr = 'success' | 'error' | 'info' | 'warning';
-
-export interface ToastrMensaje {
-  id: number;
-  tipo: TipoToastr;
-  texto: string;
-}
+import { TipoToastr } from '../enums/tipo-toastr';
+import { ToastrMensaje } from '../models/toastr-mensaje';
 
 @Injectable({ providedIn: 'root' })
 export class ToastrService {
@@ -14,15 +9,15 @@ export class ToastrService {
   readonly mensajes = signal<ToastrMensaje[]>([]);
 
   exito(texto: string): void {
-    this.mostrar('success', texto);
+    this.mostrar(TipoToastr.Exito, texto);
   }
 
   error(texto: string): void {
-    this.mostrar('error', texto);
+    this.mostrar(TipoToastr.Error, texto);
   }
 
   advertencia(texto: string): void {
-    this.mostrar('warning', texto);
+    this.mostrar(TipoToastr.Advertencia, texto);
   }
 
   cerrar(id: number): void {
@@ -32,6 +27,6 @@ export class ToastrService {
   private mostrar(tipo: TipoToastr, texto: string): void {
     const id = ++this.siguienteId;
     this.mensajes.update(mensajes => [...mensajes, { id, tipo, texto }]);
-    setTimeout(() => this.cerrar(id), tipo === 'error' ? 6000 : 3500);
+    setTimeout(() => this.cerrar(id), tipo === TipoToastr.Error ? 6000 : 3500);
   }
 }

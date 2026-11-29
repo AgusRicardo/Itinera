@@ -111,6 +111,8 @@ public class PaisServiceTests
             => Task.FromResult(Paises.FirstOrDefault(p => p.Id == id));
 
         public Task<Pagina<Pais>> GetPaginaAsync(ListadoRequest request) => throw new NotSupportedException();
+
+        public Task<List<Pais>> GetFiltradosAsync(ListadoRequest request, int maximo) => throw new NotSupportedException();
         public Task<bool> ExisteAsync(string nombre, int? idExcluido)
             => Task.FromResult(Paises.Any(p => p.Activo && p.Id != idExcluido && string.Equals(p.Nombre, nombre, StringComparison.OrdinalIgnoreCase)));
 

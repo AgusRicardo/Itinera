@@ -1,11 +1,18 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
 <head>
   <meta charset="utf-8">
   <title>ItineraWeb</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" type="image/svg+xml" href="itinera-logo.svg">
+  <script>
+    try {
+      var tema = localStorage.getItem('itinera_tema');
+      var oscuro = tema === 'oscuro' || (tema === 'sistema' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.tema = oscuro ? 'oscuro' : 'claro';
+    } catch (e) {}
+  </script>
 </head>
 <body>
   <app-root></app-root>

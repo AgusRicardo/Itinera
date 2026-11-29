@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Itinera.Application.Actividades.Interfaces;
 using Itinera.Application.Common.Exceptions;
 using Itinera.Application.Common.Interfaces;
@@ -468,7 +469,7 @@ public sealed class GeneradorItinerariosService(
         SolicitudItinerario solicitud,
         List<Destino> catalogo)
     {
-        var nombre = actividad.Nombre?.Trim() ?? string.Empty;
+        var nombre = SepararPalabras(actividad.Nombre?.Trim() ?? string.Empty);
         var obligatoria = solicitud.Destinos
             .Where(destino => destino.DestinoId == destinoId)
             .SelectMany(destino => destino.Actividades)
@@ -493,6 +494,12 @@ public sealed class GeneradorItinerariosService(
             DestinoId = destinoId
         };
     }
+
+    // La IA a veces devuelve nombres sin espacios ("VisitaMuseoDelPrado").
+    private static string SepararPalabras(string nombre)
+        => nombre.Contains(' ')
+            ? nombre
+            : Regex.Replace(nombre, @"(?<=\p{Ll})(?=\p{Lu})", " ");
 
     private static Actividad? BuscarPorNombre(List<Destino> catalogo, int destinoId, string nombre)
         => catalogo

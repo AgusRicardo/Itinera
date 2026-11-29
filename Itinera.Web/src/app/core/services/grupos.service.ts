@@ -3,18 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { RutasApiService } from './rutas-api.service';
-
-export interface MiembroGrupo {
-  id: string;
-  nombre: string;
-}
-
-export interface GrupoAdministracion {
-  id: string;
-  nombre: string;
-  miembros: MiembroGrupo[];
-  roles: string[];
-}
+import { GrupoAdministracion } from '../models/grupo';
 
 @Injectable({ providedIn: 'root' })
 export class GruposService {
@@ -27,6 +16,10 @@ export class GruposService {
 
   crear(nombre: string): Observable<GrupoAdministracion> {
     return this.http.post<GrupoAdministracion>(this.rutasApi.grupos, { nombre });
+  }
+
+  eliminar(grupoId: string): Observable<void> {
+    return this.http.delete<void>(`${this.rutasApi.grupos}/${grupoId}`);
   }
 
   agregarMiembro(grupoId: string, miembroId: string): Observable<void> {

@@ -5,30 +5,39 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { Propuesta } from '../../core/models/propuesta';
 import { Factura } from '../../core/models/factura';
-import { Concepto, ConceptosService } from '../../core/services/conceptos.service';
-import { EstadoFactura, EstadosFacturasService } from '../../core/services/estados-facturas.service';
+import { ConceptosService } from '../../core/services/conceptos.service';
+import { Concepto } from '../../core/models/concepto';
+import { EstadosFacturasService } from '../../core/services/estados-facturas.service';
+import { EstadoFacturaCatalogo } from '../../core/models/estados';
 import { FacturasService } from '../../core/services/facturas.service';
 import { PropuestasService } from '../../core/services/propuestas.service';
 import { AutenticacionService } from '../../core/services/autenticacion.service';
 import { fechaLocalIso } from '../../core/utils/fechas';
-import { BuscadorOpcionesComponent, OpcionBuscable } from '../../shared/components/buscador-opciones/buscador-opciones.component';
+import { BuscadorOpcionesComponent } from '../../shared/components/buscador-opciones/buscador-opciones.component';
+import { OpcionBuscable } from '../../shared/components/buscador-opciones/opcion-buscable';
 import { MonedaPipe } from '../../shared/pipes/moneda.pipe';
 import { GrillaPaginada } from '../../core/utils/grilla-paginada';
 import { ColumnaOrdenableComponent } from '../../shared/components/columna-ordenable/columna-ordenable.component';
 import { FiltrosGrillaComponent } from '../../shared/components/filtros-grilla/filtros-grilla.component';
-import { AccionMenu, MenuAccionesComponent } from '../../shared/components/menu-acciones/menu-acciones.component';
+import { MenuAccionesComponent } from '../../shared/components/menu-acciones/menu-acciones.component';
+import { AccionMenu } from '../../shared/components/menu-acciones/accion-menu';
 import { EstadoComponent } from '../../shared/components/estado/estado.component';
 import { MenuPrincipalComponent } from '../../shared/components/menu-principal/menu-principal.component';
+import { TooltipDirective } from '../../shared/components/tooltip/tooltip.directive';
+import { BotonExportarComponent } from '../../shared/components/boton-exportar/boton-exportar.component';
 import { ToastrService } from '../../core/services/toastr.service';
 import { EncabezadoComponent } from '../../shared/components/encabezado/encabezado.component';
 import { TablaComponent } from '../../shared/components/tabla/tabla.component';
-import { OpcionSelector, SelectorComponent } from '../../shared/components/selector/selector.component';
+import { SelectorComponent } from '../../shared/components/selector/selector.component';
+import { OpcionSelector } from '../../shared/components/selector/opcion-selector';
 import { SelectorFechaComponent } from '../../shared/components/selector-fecha/selector-fecha.component';
 import { InputMonedaComponent } from '../../shared/components/input-moneda/input-moneda.component';
+import { EstadoPropuesta } from '../../core/enums/estado-propuesta';
 
 @Component({
   selector: 'app-facturas',
   imports: [
+    BotonExportarComponent,
     ReactiveFormsModule,
     BuscadorOpcionesComponent,
     RouterLink,
@@ -62,7 +71,7 @@ export class FacturasComponent {
     'No se pudieron cargar las facturas.');
   protected readonly propuestasAceptadas = signal<Propuesta[]>([]);
   protected readonly conceptos = signal<Concepto[]>([]);
-  protected readonly estados = signal<EstadoFactura[]>([]);
+  protected readonly estados = signal<EstadoFacturaCatalogo[]>([]);
   protected readonly modalAbierto = signal(false);
   protected readonly guardando = signal(false);
 
@@ -147,6 +156,12 @@ export class FacturasComponent {
     return this.formulario.controls.detalles;
   }
 
+  protected exportar(): void {
+    this.grilla.exportar(filtros => this.facturasService.exportar(filtros), 'facturas').subscribe({
+      error: () => this.toastr.error('No se pudieron exportar las facturas.')
+    });
+  }
+
   protected abrirModal(propuestaId = 0): void {
     this.formulario.reset({
       propuestaId,
@@ -201,7 +216,7 @@ export class FacturasComponent {
   private cargarPropuestasAceptadas(): void {
     this.propuestasService.obtenerTodas().subscribe({
       next: propuestas => {
-        const aceptadas = propuestas.filter(propuesta => propuesta.estado === 'Aceptada');
+        const aceptadas = propuestas.filter(propuesta => propuesta.estado === EstadoPropuesta.Aceptada);
         this.propuestasAceptadas.set(aceptadas);
         const propuestaId = Number(this.ruta.snapshot.queryParamMap.get('propuestaId'));
         if (propuestaId && aceptadas.some(propuesta => propuesta.id === propuestaId)) {

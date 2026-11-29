@@ -49,16 +49,9 @@ public sealed class FacturaService(
 
         var numeroSecuencial = await _facturaRepository
             .GetSiguienteNumeroAsync(propuesta.EmpresaId);
-        var factura = new Factura(
-            $"FAC-{numeroSecuencial:000000}",
-            fechaVencimiento,
-            propuesta);
-
-        if (propuesta.CostoItinerarios > 0)
-            factura.AgregarDetalle(new DetalleFactura(
-                "Costo del viaje",
-                1,
-                propuesta.CostoItinerarios));
+        var constructor = ConstructorFactura
+            .Para(propuesta, $"FAC-{numeroSecuencial:000000}", fechaVencimiento)
+            .ConCostoDelViaje();
 
         var conceptos = (await _conceptoRepository.GetAllAsync())
             .ToDictionary(concepto => concepto.Id);
@@ -72,21 +65,10 @@ public sealed class FacturaService(
             if (!conceptos.TryGetValue(detalle.ConceptoId, out var concepto))
                 throw new ConceptoFacturaNoEncontradoException(detalle.ConceptoId);
 
-            factura.AgregarDetalle(concepto.Porcentaje is decimal porcentaje
-                ? DetalleFactura.PorPorcentaje(
-                    concepto.Descripcion,
-                    porcentaje,
-                    propuesta.CostoItinerarios)
-                : new DetalleFactura(
-                    concepto.Descripcion,
-                    detalle.Cantidad,
-                    concepto.Precio));
+            constructor.ConConcepto(concepto, detalle.Cantidad);
         }
 
-        if (factura.ImporteTotal <= 0)
-            throw new ArgumentException(
-                "El importe total de la factura debe ser mayor a cero.",
-                nameof(request));
+        var factura = constructor.Construir();
 
         await _facturaRepository.AddAsync(factura);
         await _auditoriaService.RegistrarAsync(

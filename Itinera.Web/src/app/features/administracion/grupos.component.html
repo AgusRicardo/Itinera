@@ -47,9 +47,16 @@
       @if (grupoSeleccionado(); as grupo) {
         <section class="mt-6 rounded-xl border bg-itinera-card p-5 shadow-sm">
           <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p class="text-sm font-semibold">{{ grupo.nombre }}</p>
-              <p class="text-xs text-itinera-muted">Agregar un usuario al grupo</p>
+            <div class="flex items-start gap-3">
+              <div>
+                <p class="text-sm font-semibold">{{ grupo.nombre }}</p>
+                <p class="text-xs text-itinera-muted">Agregar un usuario al grupo</p>
+              </div>
+              @if (puedeEliminar) {
+                <button type="button" class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50" (click)="eliminar(grupo)">
+                  Eliminar grupo
+                </button>
+              }
             </div>
             <div class="flex flex-wrap gap-2">
               @if (cargandoOpciones()) {
@@ -106,7 +113,7 @@
   </section>
 
   @if (modalAbierto()) {
-    <div class="fixed inset-0 z-40 flex items-center justify-center bg-itinera-foreground/30 p-4 backdrop-blur-[2px]" (click)="cerrarModal()">
+    <div class="fixed inset-0 z-40 flex items-center justify-center bg-itinera-sombra/30 p-4 backdrop-blur-[2px]" (click)="cerrarModal()">
       <section class="w-full max-w-md rounded-2xl border bg-itinera-card shadow-xl" (click)="$event.stopPropagation()">
         <header class="flex items-start justify-between border-b px-6 py-5">
           <div>

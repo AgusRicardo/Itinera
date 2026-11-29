@@ -67,4 +67,15 @@ public class GruposController(IGrupoAdminService grupoAdminService) : ApiControl
 
         return NoContent();
     }
+
+    [HttpDelete("{id:guid}")]
+    [Authorize(Policy = Permisos.PlataformaEliminarGrupos)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Eliminar(Guid id)
+    {
+        await _grupoAdminService.EliminarAsync(id);
+
+        return NoContent();
+    }
 }

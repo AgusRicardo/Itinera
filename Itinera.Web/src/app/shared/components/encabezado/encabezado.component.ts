@@ -9,7 +9,9 @@ import { Component, input } from '@angular/core';
         <h1 class="font-itinera-display text-3xl tracking-tight sm:text-4xl">{{ titulo() }}</h1>
         <p class="mt-1.5 text-sm text-itinera-muted">{{ descripcion() }}</p>
       </div>
-      <ng-content />
+      <div class="flex flex-wrap items-center gap-2">
+        <ng-content />
+      </div>
     </header>
   `
 })
