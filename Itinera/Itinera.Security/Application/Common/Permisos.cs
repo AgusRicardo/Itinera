@@ -25,6 +25,7 @@ public static class Permisos
     public const string PropuestasPresentar = "propuestas.presentar";
     public const string PropuestasRegistrarRespuesta = "propuestas.registrar-respuesta";
     public const string PropuestasEliminar = "propuestas.eliminar";
+    public const string PropuestasAsignarEmpleado = "propuestas.asignar-empleado";
 
     public const string ItinerariosEditar = "itinerarios.editar";
     public const string ItinerariosGenerarIa = "itinerarios.generar-ia";
@@ -67,6 +68,7 @@ public static class Permisos
         new(PropuestasPresentar, "Presentar propuestas"),
         new(PropuestasRegistrarRespuesta, "Registrar respuesta del cliente"),
         new(PropuestasEliminar, "Eliminar propuestas"),
+        new(PropuestasAsignarEmpleado, "Asignar la propuesta a otro empleado"),
         new(ItinerariosEditar, "Editar itinerarios"),
         new(ItinerariosGenerarIa, "Generar itinerarios con IA"),
         new(FacturacionVer, "Ver facturación"),

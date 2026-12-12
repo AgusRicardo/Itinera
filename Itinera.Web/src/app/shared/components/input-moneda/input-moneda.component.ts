@@ -11,7 +11,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
   template: `
     <div class="flex items-center rounded-lg border bg-itinera-secondary text-sm focus-within:border-itinera-accent focus-within:ring-2 focus-within:ring-itinera-accent/30">
       @if (prefijo) {
-        <span class="select-none pl-3 text-itinera-muted" aria-hidden="true">{{ prefijo }}</span>
+        <span class="shrink-0 select-none whitespace-nowrap pl-3 text-itinera-muted" aria-hidden="true">{{ prefijo }}</span>
       }
       <input
         #campo
@@ -20,6 +20,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
         autocomplete="off"
         [id]="idCampo"
         [value]="texto()"
+        [placeholder]="placeholder"
         [disabled]="deshabilitado()"
         class="w-full min-w-0 bg-transparent px-3 py-2.5 outline-none"
         (input)="escribir($any($event))"
@@ -32,6 +33,7 @@ export class InputMonedaComponent implements ControlValueAccessor {
   @Input() idCampo = '';
   @Input() prefijo = 'USD';
   @Input() decimales = 2;
+  @Input() placeholder = '';
 
   private readonly campo = viewChild.required<ElementRef<HTMLInputElement>>('campo');
   private alCambiar: (valor: number | null) => void = () => undefined;

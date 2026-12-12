@@ -53,7 +53,11 @@
           }
 
           @for (dia of dias(); track dia.fecha) {
-            <section class="space-y-3 rounded-2xl border bg-itinera-card p-5 shadow-sm">
+            <section
+              [id]="'dia-' + dia.fecha"
+              class="scroll-mt-4 space-y-3 rounded-2xl border bg-itinera-card p-5 shadow-sm"
+              [class.border-itinera-accent]="diaElegido() === dia.fecha"
+            >
               <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 class="font-semibold">{{ dia.titulo }}</h2>
@@ -104,6 +108,7 @@
                     />
                     <app-selector-hora descripcion="Hora de inicio" [(hora)]="horaNueva" />
                   </div>
+                  <div class="max-h-80 space-y-3 overflow-y-auto pr-1">
                   @for (opcion of opciones(); track opcion.id) {
                     <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-itinera-card px-3 py-2.5">
                       <div>
@@ -124,6 +129,7 @@
                   } @empty {
                     <p class="text-sm text-itinera-muted">No quedan actividades que coincidan en el catálogo de este destino.</p>
                   }
+                  </div>
                 </div>
               }
             </section>

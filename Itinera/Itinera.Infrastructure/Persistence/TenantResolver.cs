@@ -27,6 +27,8 @@ public sealed class TenantResolver(
         if (empleadoId is null)
             return;
 
+        tenantContext.EmpleadoId = empleadoId;
+
         tenantContext.EmpresaId = context.Empleados
             .AsNoTracking()
             .IgnoreQueryFilters()

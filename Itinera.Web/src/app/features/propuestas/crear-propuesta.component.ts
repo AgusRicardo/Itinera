@@ -70,7 +70,7 @@ export class CrearPropuestaComponent implements OnInit {
   protected readonly formulario = this.constructorFormulario.nonNullable.group({
     clienteId: [0, [Validators.required, Validators.min(1)]],
     empleadoId: [0, [Validators.required, Validators.min(1)]],
-    presupuesto: [5000, [Validators.required, Validators.min(1)]],
+    presupuesto: this.constructorFormulario.control<number | null>(null, [Validators.required, Validators.min(1)]),
     cantidadViajeros: [1, [Validators.required, Validators.min(1)]],
     fechaInicio: ['', Validators.required],
     fechaFin: ['', Validators.required],
@@ -95,7 +95,7 @@ export class CrearPropuestaComponent implements OnInit {
     return [
       { texto: 'cliente', falta: valores.clienteId < 1 },
       { texto: 'empleado responsable', falta: valores.empleadoId < 1 },
-      { texto: 'presupuesto', falta: !(valores.presupuesto >= 1) },
+      { texto: 'presupuesto', falta: !((valores.presupuesto ?? 0) >= 1) },
       { texto: 'viajeros', falta: !(valores.cantidadViajeros >= 1) },
       { texto: 'fechas del viaje', falta: !valores.fechaInicio || !valores.fechaFin },
       { texto: 'al menos un destino', falta: !this.estadias().length },
@@ -266,6 +266,12 @@ export class CrearPropuestaComponent implements OnInit {
         } else if (respuesta.empleados.length) {
           this.formulario.controls.empleadoId.setValue(respuesta.empleados[0].id);
         }
+
+        // Sin el permiso de asignar, la propuesta queda siempre a nombre de quien la crea.
+        if (!this.autenticacion.tienePermiso('propuestas.asignar-empleado')) {
+          this.formulario.controls.empleadoId.setValue(empleadoActual?.id ?? 0);
+          this.formulario.controls.empleadoId.disable();
+        }
       },
       error: () => this.toastr.error('No se pudieron cargar los datos de la propuesta.')
     });
@@ -346,9 +352,10 @@ export class CrearPropuestaComponent implements OnInit {
 
     this.cargando.set(true);
 
-    const { clienteId, empleadoId, ...configuracion } = this.formulario.getRawValue();
+    const { clienteId, empleadoId, presupuesto, ...configuracion } = this.formulario.getRawValue();
     const request = {
       ...configuracion,
+      presupuesto: presupuesto ?? 0,
       destinos: this.estadias(),
       actividadIds: this.actividadesSeleccionadas(),
       etiquetaIds: this.etiquetasSeleccionadas()
