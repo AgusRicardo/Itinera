@@ -35,3 +35,6 @@ appsettings.Production.json
 
 # Convenciones locales para agentes/IA
 AGENTS.md
+
+# Resguardos de la base: contienen datos reales
+Itinera/backups/

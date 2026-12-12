@@ -75,7 +75,7 @@ public class PropuestaPersistenciaTests
             Preferencias = "Playa y gastronomía",
             Destinos = [NuevaEstadia(escenario.Destino.Id)],
             ActividadIds = new List<int> { escenario.Actividad.Id }
-        });
+        }, puedeAsignarOtroEmpleado: true);
 
         Assert.True(respuesta.Id > 0);
         Assert.Equal("Borrador", respuesta.Estado);
@@ -112,7 +112,7 @@ public class PropuestaPersistenciaTests
         await using var contexto = _fixture.CrearContextoConEmpresa(empresaId);
         var servicio = CrearServicio(contexto, empresaId);
 
-        var creada = await servicio.CrearAsync(NuevaPropuesta(escenario));
+        var creada = await servicio.CrearAsync(NuevaPropuesta(escenario), puedeAsignarOtroEmpleado: true);
         await AgregarActividadAsync(servicio, creada.Id, escenario);
 
         var presentada = await servicio.PresentarAsync(creada.Id);
@@ -133,7 +133,7 @@ public class PropuestaPersistenciaTests
         await using var contexto = _fixture.CrearContextoConEmpresa(empresaId);
         var servicio = CrearServicio(contexto, empresaId);
 
-        var creada = await servicio.CrearAsync(NuevaPropuesta(escenario));
+        var creada = await servicio.CrearAsync(NuevaPropuesta(escenario), puedeAsignarOtroEmpleado: true);
         var primera = await AgregarActividadAsync(servicio, creada.Id, escenario);
         var segunda = await AgregarActividadAsync(servicio, creada.Id, escenario, 15);
 
@@ -153,7 +153,7 @@ public class PropuestaPersistenciaTests
         var empresaId = escenario.Empleado.EmpresaId;
         await using var contexto = _fixture.CrearContextoConEmpresa(empresaId);
         var servicio = CrearServicio(contexto, empresaId);
-        var creada = await servicio.CrearAsync(NuevaPropuesta(escenario));
+        var creada = await servicio.CrearAsync(NuevaPropuesta(escenario), puedeAsignarOtroEmpleado: true);
         await AgregarActividadAsync(servicio, creada.Id, escenario);
 
         var actualizada = await servicio.ActualizarAsync(creada.Id, new ActualizarPropuestaRequest
@@ -182,7 +182,7 @@ public class PropuestaPersistenciaTests
         var otro = await CrearEscenarioAsync(contextoInicial);
         var empresaId = escenario.Empleado.EmpresaId;
         await using var contexto = _fixture.CrearContextoConEmpresa(empresaId);
-        var creada = await CrearServicio(contexto, empresaId).CrearAsync(NuevaPropuesta(escenario));
+        var creada = await CrearServicio(contexto, empresaId).CrearAsync(NuevaPropuesta(escenario), puedeAsignarOtroEmpleado: true);
         await AgregarActividadAsync(CrearServicio(contexto, empresaId), creada.Id, escenario);
         var generador = CrearGenerador(contexto, empresaId);
 
@@ -216,7 +216,7 @@ public class PropuestaPersistenciaTests
         await using (var contexto = _fixture.CrearContextoConEmpresa(empresaId))
         {
             var servicio = CrearServicio(contexto, empresaId);
-            propuestaId = (await servicio.CrearAsync(NuevaPropuesta(escenario))).Id;
+            propuestaId = (await servicio.CrearAsync(NuevaPropuesta(escenario), puedeAsignarOtroEmpleado: true)).Id;
             await AgregarActividadAsync(servicio, propuestaId, escenario);
         }
 
@@ -246,7 +246,7 @@ public class PropuestaPersistenciaTests
 
         await using var otro = _fixture.CrearContextoConEmpresa(empresaId);
         await Assert.ThrowsAsync<DestinoNoEncontradoException>(
-            () => CrearServicio(otro, empresaId).CrearAsync(NuevaPropuesta(escenario)));
+            () => CrearServicio(otro, empresaId).CrearAsync(NuevaPropuesta(escenario), puedeAsignarOtroEmpleado: true));
     }
 
     private static EstadiaRequest NuevaEstadia(int destinoId, int dia = 1)
@@ -299,7 +299,8 @@ public class PropuestaPersistenciaTests
             new EtiquetaRepository(contexto, new TenantContextFake { EmpresaId = empresaId }),
             new ArmadorItinerario(new ActividadRepository(contexto)),
             CrearMapper(),
-            CrearAuditoria(contexto, empresaId));
+            CrearAuditoria(contexto, empresaId),
+            new TenantContextFake { EmpresaId = empresaId });
 
     private static GeneradorItinerariosService CrearGenerador(AppDbContext contexto, int empresaId)
     {

@@ -8,7 +8,7 @@ public interface IPropuestaService
     : IPaginadoService<PropuestaResponse, ListadoComercialRequest>,
         IExportableService<PropuestaResponse, ListadoComercialRequest>
 {
-    Task<PropuestaResponse> CrearAsync(CrearPropuestaRequest request);
+    Task<PropuestaResponse> CrearAsync(CrearPropuestaRequest request, bool puedeAsignarOtroEmpleado);
     Task<PropuestaResponse> ActualizarAsync(int id, ActualizarPropuestaRequest request);
     Task<PropuestaResponse> ObtenerPorIdAsync(int id);
     Task<List<PropuestaResponse>> ObtenerTodosAsync();

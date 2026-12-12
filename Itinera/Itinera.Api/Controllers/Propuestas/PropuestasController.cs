@@ -52,7 +52,9 @@ public class PropuestasController(
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<PropuestaResponse>> Crear(CrearPropuestaRequest request)
     {
-        var response = await _propuestaService.CrearAsync(request);
+        var response = await _propuestaService.CrearAsync(
+            request,
+            User.HasClaim(Permisos.ClaimType, Permisos.PropuestasAsignarEmpleado));
 
         return CreatedAtAction(
             nameof(ObtenerPorId),
