@@ -24,7 +24,8 @@ public class PropuestaService(
     IEtiquetaRepository etiquetaRepository,
     ArmadorItinerario armador,
     PropuestaMapper mapper,
-    IAuditoriaService auditoriaService)
+    IAuditoriaService auditoriaService,
+    ITenantContext tenantContext)
     : PaginadoService<Propuesta, PropuestaResponse, ListadoComercialRequest>(propuestaRepository), IPropuestaService
 {
     private readonly IPropuestaRepository _propuestaRepository = propuestaRepository;
@@ -35,13 +36,17 @@ public class PropuestaService(
     private readonly ArmadorItinerario _armador = armador;
     private readonly PropuestaMapper _mapper = mapper;
     private readonly IAuditoriaService _auditoriaService = auditoriaService;
+    private readonly ITenantContext _tenantContext = tenantContext;
 
-    public async Task<PropuestaResponse> CrearAsync(CrearPropuestaRequest request)
+    public async Task<PropuestaResponse> CrearAsync(CrearPropuestaRequest request, bool puedeAsignarOtroEmpleado)
     {
         ValidarFechas(request.FechaInicio, request.FechaFin);
 
         Cliente cliente = await ObtenerClienteById(request.ClienteId);
-        Empleado empleado = await ObtenerEmpleadoById(request.EmpleadoId);
+        Empleado empleado = await ObtenerEmpleadoById(EmpleadoResponsable.Resolver(
+            request.EmpleadoId,
+            _tenantContext.EmpleadoId,
+            puedeAsignarOtroEmpleado));
 
         var propuesta = new Propuesta(
             cliente,

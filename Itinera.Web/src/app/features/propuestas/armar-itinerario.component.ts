@@ -50,6 +50,7 @@ export class ArmarItinerarioComponent {
   protected readonly catalogo = signal<ActividadDisponible[]>([]);
   protected readonly actividades = signal<ActividadArmada[]>([]);
   protected readonly diaAbierto = signal<string | null>(null);
+  protected readonly diaElegido = signal<string | null>(null);
   protected readonly busqueda = signal('');
   protected readonly horaNueva = signal('10:00');
   protected readonly guardando = signal(false);
@@ -168,7 +169,13 @@ export class ArmarItinerarioComponent {
           this.error.set('El destino no pertenece a la propuesta.');
         }
 
-        this.diaAbierto.set(this.ruta.snapshot.queryParamMap.get('dia'));
+        // El día elegido se resalta y se muestra, pero la lista para agregar actividades
+        // se abre recién cuando el usuario la pide.
+        const diaElegido = this.ruta.snapshot.queryParamMap.get('dia');
+        this.diaElegido.set(diaElegido);
+        if (diaElegido) {
+          setTimeout(() => document.getElementById(`dia-${diaElegido}`)?.scrollIntoView({ block: 'start' }));
+        }
       },
       error: () => this.error.set('No se pudo cargar el itinerario.')
     });

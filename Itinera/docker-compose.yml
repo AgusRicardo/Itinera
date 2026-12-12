@@ -10,6 +10,8 @@ services:
       - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      # Resguardos de la base (pg_dump): quedan en el servidor, fuera del contenedor.
+      - ./backups:/backups
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-itinera} -d ${POSTGRES_DB:-itinera}"]
       interval: 5s
