@@ -1,0 +1,58 @@
+<app-menu-principal />
+
+<main class="min-h-screen bg-itinera-background lg:pl-64">
+  <section class="mx-auto w-full max-w-7xl px-4 py-7 sm:px-6 lg:px-10 lg:py-10">
+    <app-encabezado seccion="Facturación" titulo="Cotización del dólar" descripcion="El valor que se usa para cobrar en pesos una factura en dólares." />
+
+    <div class="mb-6 grid items-start gap-4 lg:grid-cols-2">
+      <article class="rounded-xl border bg-itinera-card p-5 shadow-sm">
+        <h2 class="text-sm font-semibold">Vigente hoy</h2>
+        @if (vigente(); as cotizacion) {
+          <p class="mt-2 text-3xl font-semibold tracking-tight">{{ cotizacion.valor | moneda:2:'ARS' }}</p>
+          <p class="mt-1 text-xs" [class]="cotizacion.fecha === hoy ? 'text-itinera-muted' : 'text-amber-800'">
+            {{ cotizacion.fecha === hoy ? 'Cargada hoy.' : 'Se cargó el ' + (cotizacion.fecha | date:'dd/MM/yyyy') + '. Rige hasta que se cargue otra.' }}
+          </p>
+        } @else if (cargada()) {
+          <p class="mt-2 text-sm text-itinera-muted">Todavía no hay una cotización cargada. Hasta entonces, solo se puede cobrar en dólares.</p>
+        }
+      </article>
+
+      <form *appConPermiso="'cotizaciones.registrar'" class="rounded-xl border bg-itinera-card p-5 shadow-sm" [formGroup]="formulario" (ngSubmit)="guardar()">
+        <h2 class="text-sm font-semibold">Cargar cotización</h2>
+        <div class="mt-3 grid gap-3 sm:grid-cols-2">
+          <div>
+            <label for="fechaCotizacion" class="mb-1.5 block text-sm font-medium">Fecha <span class="text-red-600">*</span></label>
+            <app-selector-fecha idCampo="fechaCotizacion" descripcion="Fecha de la cotización" formControlName="fecha" [max]="hoy" />
+          </div>
+          <div>
+            <label for="valorCotizacion" class="mb-1.5 block text-sm font-medium">Pesos por dólar <span class="text-red-600">*</span></label>
+            <app-input-moneda idCampo="valorCotizacion" prefijo="ARS" placeholder="Ej.: 1.450" formControlName="valor" />
+          </div>
+        </div>
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <p class="min-w-0 flex-1 basis-52 text-xs text-itinera-muted">Si ya hay una para esa fecha, se corrige. Los pagos registrados no cambian.</p>
+          <button type="submit" class="rounded-lg bg-itinera-foreground px-4 py-2.5 text-sm font-semibold text-itinera-background disabled:opacity-50" [disabled]="formulario.invalid || guardando()">
+            {{ guardando() ? 'Guardando…' : 'Guardar' }}
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <app-tabla [grilla]="grilla" elementos="cotizaciones">
+      <thead>
+        <tr>
+          <th appColumnaOrdenable="fecha" [grilla]="grilla">Fecha</th>
+          <th appColumnaOrdenable="valor" [grilla]="grilla" class="numero">Pesos por dólar</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (cotizacion of grilla.elementos(); track cotizacion.id) {
+          <tr>
+            <td>{{ cotizacion.fecha | date:'dd/MM/yyyy' }}</td>
+            <td class="numero font-medium">{{ cotizacion.valor | moneda:2:'ARS' }}</td>
+          </tr>
+        }
+      </tbody>
+    </app-tabla>
+  </section>
+</main>

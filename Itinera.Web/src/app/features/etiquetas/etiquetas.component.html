@@ -3,11 +3,9 @@
 <main class="min-h-screen bg-itinera-background lg:pl-64">
   <section class="mx-auto w-full max-w-7xl px-4 py-7 sm:px-6 lg:px-10 lg:py-10">
     <app-encabezado seccion="Catálogos" titulo="Etiquetas" descripcion="Organizá las preferencias de tus propuestas.">
-      @if (puedeGestionar) {
-        <button type="button" class="rounded-lg bg-itinera-foreground px-4 py-2.5 text-sm font-semibold text-itinera-background" (click)="abrirModal()">
-          + Nueva etiqueta
-        </button>
-      }
+      <button *appConPermiso="'etiquetas.crear'" type="button" class="rounded-lg bg-itinera-foreground px-4 py-2.5 text-sm font-semibold text-itinera-background" (click)="abrirModal()">
+        + Nueva etiqueta
+      </button>
     </app-encabezado>
 
     @if (cargando()) {
@@ -30,9 +28,7 @@
             <span class="inline-flex rounded-full bg-itinera-accent/15 px-3 py-1 text-sm font-medium text-itinera-foreground">
               #{{ etiqueta.nombre }}
             </span>
-            @if (puedeGestionar) {
-              <app-menu-acciones [acciones]="acciones(etiqueta)" />
-            }
+            <app-menu-acciones [acciones]="acciones(etiqueta)" />
           </article>
         }
       </div>

@@ -12,10 +12,13 @@ import { EstadoComponent } from '../../shared/components/estado/estado.component
 import { RespuestaCliente } from '../../core/enums/respuesta-cliente';
 import { EstadoPropuesta, estadosCerrados } from '../../core/enums/estado-propuesta';
 import { EstadoItinerario } from '../../core/enums/estados-vista';
+import { descargarArchivo } from '../../core/utils/descargar-archivo';
+import { ConPermisoDirective } from '../../shared/directives/con-permiso.directive';
 
 @Component({
   selector: 'app-detalle-propuesta',
   imports: [
+    ConPermisoDirective,
     RouterLink,
     MonedaPipe,
     DatePipe,
@@ -38,6 +41,7 @@ export class DetallePropuestaComponent {
   protected readonly EstadoItinerario = EstadoItinerario;
   protected readonly respuesta = signal(RespuestaCliente.Aceptada);
   protected readonly procesando = signal(false);
+  protected readonly descargando = signal(false);
 
   protected puedeCrearFactura(): boolean {
     return this.autenticacion.tienePermiso('facturacion.crear');
@@ -103,6 +107,25 @@ export class DetallePropuestaComponent {
       error: () => {
         this.error.set('No se pudo cargar la propuesta.');
         this.cargando.set(false);
+      }
+    });
+  }
+
+  protected descargarPdf(): void {
+    const actual = this.propuesta();
+    if (!actual) {
+      return;
+    }
+
+    this.descargando.set(true);
+    this.propuestasService.descargarPdf(actual.id).subscribe({
+      next: contenido => {
+        descargarArchivo(contenido, `propuesta-${actual.id}.pdf`);
+        this.descargando.set(false);
+      },
+      error: () => {
+        this.toastr.error('No se pudo descargar el PDF.');
+        this.descargando.set(false);
       }
     });
   }

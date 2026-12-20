@@ -45,6 +45,43 @@ public class SeguridadTests
     }
 
     [Fact]
+    public async Task Seeder_ConvierteLosPermisosGeneralesDeLosRolesExistentes()
+    {
+        await using var contexto = _fixture.CrearContexto();
+        await CrearSeeder(contexto).SembrarAsync();
+        var rol = new Rol($"RolAnterior{Guid.NewGuid():N}", "Creado antes de dividir los permisos");
+        rol.AgregarPermiso(new Permiso("clientes.gestionar", "Gestionar clientes"));
+        contexto.Roles.Add(rol);
+        await contexto.SaveChangesAsync();
+
+        await CrearSeeder(contexto).SembrarAsync();
+
+        await using var verificacion = _fixture.CrearContexto();
+        var convertido = await verificacion.Roles.Include(item => item.Permisos).FirstAsync(item => item.Id == rol.Id);
+        Assert.Equal(
+            new[] { Permisos.ClientesCambiarEstado, Permisos.ClientesCrear, Permisos.ClientesModificar },
+            convertido.Permisos.Select(permiso => permiso.Codigo).Order());
+        Assert.False(await verificacion.Permisos.AnyAsync(permiso => permiso.Codigo == "clientes.gestionar"));
+    }
+
+    [Fact]
+    public async Task Seeder_RespetaLosPermisosQuitadosAUnRolPredefinido()
+    {
+        await using var contexto = _fixture.CrearContexto();
+        await CrearSeeder(contexto).SembrarAsync();
+        var agente = await contexto.Roles.Include(rol => rol.Permisos).FirstAsync(rol => rol.Nombre == Roles.Agente);
+        var quitado = agente.Permisos.First(permiso => permiso.Codigo == Permisos.ClientesCrear);
+        agente.QuitarPermiso(quitado);
+        await contexto.SaveChangesAsync();
+
+        await CrearSeeder(contexto).SembrarAsync();
+
+        Assert.DoesNotContain(agente.Permisos, permiso => permiso.Codigo == Permisos.ClientesCrear);
+        agente.AgregarPermiso(quitado);
+        await contexto.SaveChangesAsync();
+    }
+
+    [Fact]
     public async Task ResolverPermisos_HeredaDeGruposAnidados()
     {
         await using var contexto = _fixture.CrearContexto();
@@ -129,9 +166,9 @@ public class SeguridadTests
             .ToList();
 
         Assert.Contains(Permisos.ClientesVer, permisos);
-        Assert.Contains(Permisos.ClientesGestionar, permisos);
+        Assert.Contains(Permisos.ClientesModificar, permisos);
         Assert.Contains(Permisos.PropuestasCrear, permisos);
-        Assert.DoesNotContain(Permisos.SeguridadGestionar, permisos);
+        Assert.DoesNotContain(Permisos.PlataformaRolesVer, permisos);
     }
 
     [Fact]
@@ -170,8 +207,8 @@ public class SeguridadTests
             .Select(claim => claim.Value)
             .ToList();
 
-        Assert.Contains(Permisos.SeguridadGestionar, permisos);
-        Assert.Contains(Permisos.PlataformaGestionarEmpresas, permisos);
+        Assert.Contains(Permisos.PlataformaRolesVer, permisos);
+        Assert.Contains(Permisos.PlataformaEmpresasVer, permisos);
         Assert.DoesNotContain(Permisos.PropuestasCrear, permisos);
     }
 

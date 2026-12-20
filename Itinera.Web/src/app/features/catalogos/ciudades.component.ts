@@ -19,10 +19,12 @@ import { ModalComponent } from '../../shared/components/modal/modal.component';
 import { SelectorComponent } from '../../shared/components/selector/selector.component';
 import { OpcionSelector } from '../../shared/components/selector/opcion-selector';
 import { TablaComponent } from '../../shared/components/tabla/tabla.component';
+import { ConPermisoDirective } from '../../shared/directives/con-permiso.directive';
 
 @Component({
   selector: 'app-ciudades',
   imports: [
+    ConPermisoDirective,
     ReactiveFormsModule,
     ColumnaOrdenableComponent,
     EncabezadoComponent,
@@ -64,8 +66,8 @@ export class CiudadesComponent {
 
   protected acciones(ciudad: Ciudad): AccionMenu[] {
     return [
-      { texto: 'Editar', ejecutar: () => this.abrir(ciudad) },
-      { texto: 'Eliminar', peligro: true, ejecutar: () => this.eliminar(ciudad) }
+      { texto: 'Editar', permiso: 'ciudades.modificar', ejecutar: () => this.abrir(ciudad) },
+      { texto: 'Eliminar', permiso: 'ciudades.eliminar', peligro: true, ejecutar: () => this.eliminar(ciudad) }
     ];
   }
 

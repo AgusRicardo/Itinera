@@ -12,7 +12,7 @@ public class CargosController(ICargoService cargoService) : ApiController
     private readonly ICargoService _cargoService = cargoService;
 
     [HttpPost]
-    [Authorize(Policy = Permisos.CatalogosGestionar)]
+    [Authorize(Policy = Permisos.CargosCrear)]
     [ProducesResponseType(typeof(CargoResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<CargoResponse>> Crear(CrearCargoRequest request)
@@ -45,7 +45,7 @@ public class CargosController(ICargoService cargoService) : ApiController
     }
 
     [HttpPut("{id:int}")]
-    [Authorize(Policy = Permisos.CatalogosGestionar)]
+    [Authorize(Policy = Permisos.CargosModificar)]
     [ProducesResponseType(typeof(CargoResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -57,7 +57,7 @@ public class CargosController(ICargoService cargoService) : ApiController
     }
 
     [HttpDelete("{id:int}")]
-    [Authorize(Policy = Permisos.CatalogosGestionar)]
+    [Authorize(Policy = Permisos.CargosEliminar)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Eliminar(int id)

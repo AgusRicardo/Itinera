@@ -13,6 +13,10 @@ public class PagoConfiguration : IEntityTypeConfiguration<Pago>
 
         builder.Property(x => x.Importe)
                .HasPrecision(18, 2);
+        builder.Property(x => x.ImporteRecibido)
+               .HasPrecision(18, 2);
+        builder.Property(x => x.CotizacionAplicada)
+               .HasPrecision(18, 2);
         builder.Property(x => x.MedioPago)
                .IsRequired()
                .HasMaxLength(100);

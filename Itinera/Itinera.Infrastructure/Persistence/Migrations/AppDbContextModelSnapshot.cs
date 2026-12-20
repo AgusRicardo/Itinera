@@ -332,6 +332,9 @@ namespace Itinera.Infrastructure.Persistence.Migrations
                     b.Property<int>("EmpresaId")
                         .HasColumnType("integer");
 
+                    b.Property<bool>("EsDescuento")
+                        .HasColumnType("boolean");
+
                     b.Property<decimal?>("Porcentaje")
                         .HasPrecision(5, 2)
                         .HasColumnType("numeric(5,2)");
@@ -347,6 +350,32 @@ namespace Itinera.Infrastructure.Persistence.Migrations
                         .HasFilter("\"Activo\"");
 
                     b.ToTable("ConceptosFactura", (string)null);
+                });
+
+            modelBuilder.Entity("Itinera.Domain.Facturacion.Cotizacion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("EmpresaId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateOnly>("Fecha")
+                        .HasColumnType("date");
+
+                    b.Property<decimal>("Valor")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmpresaId", "Fecha")
+                        .IsUnique();
+
+                    b.ToTable("Cotizaciones", (string)null);
                 });
 
             modelBuilder.Entity("Itinera.Domain.Facturacion.DetalleFactura", b =>
@@ -367,6 +396,13 @@ namespace Itinera.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(300)");
 
                     b.Property<int>("FacturaId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Grupo")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("Orden")
                         .HasColumnType("integer");
 
                     b.Property<decimal?>("Porcentaje")
@@ -395,6 +431,10 @@ namespace Itinera.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal?>("CotizacionEmision")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
 
                     b.Property<int>("EmpresaId")
                         .HasColumnType("integer");
@@ -428,9 +468,6 @@ namespace Itinera.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("EstadoFacturaId");
 
-                    b.HasIndex("Numero")
-                        .IsUnique();
-
                     b.HasIndex("PropuestaId");
 
                     b.HasIndex("EmpresaId", "Numero")
@@ -447,6 +484,10 @@ namespace Itinera.Infrastructure.Persistence.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<decimal?>("CotizacionAplicada")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
                     b.Property<int>("FacturaId")
                         .HasColumnType("integer");
 
@@ -457,10 +498,17 @@ namespace Itinera.Infrastructure.Persistence.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
 
+                    b.Property<decimal>("ImporteRecibido")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
                     b.Property<string>("MedioPago")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
+
+                    b.Property<int>("Moneda")
+                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 
@@ -998,6 +1046,15 @@ namespace Itinera.Infrastructure.Persistence.Migrations
                 });
 
             modelBuilder.Entity("Itinera.Domain.Facturacion.ConceptoFactura", b =>
+                {
+                    b.HasOne("Itinera.Domain.Empresa.Empresa", null)
+                        .WithMany()
+                        .HasForeignKey("EmpresaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Itinera.Domain.Facturacion.Cotizacion", b =>
                 {
                     b.HasOne("Itinera.Domain.Empresa.Empresa", null)
                         .WithMany()

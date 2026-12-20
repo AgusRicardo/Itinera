@@ -1,0 +1,2 @@
+# Domingos a las 3:00, hora de Argentina (TZ del contenedor).
+0 3 * * 0 /usr/local/bin/resguardar > /proc/1/fd/1 2>&1

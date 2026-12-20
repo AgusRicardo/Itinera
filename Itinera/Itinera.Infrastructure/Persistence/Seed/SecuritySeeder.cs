@@ -13,10 +13,16 @@ public sealed class SecuritySeeder(
 {
     public async Task SembrarAsync(CancellationToken cancellationToken = default)
     {
+        // Todo o nada: si se corta a la mitad, los permisos nuevos quedarían sin asignar a sus roles.
+        await using var transaccion = await context.Database.BeginTransactionAsync(cancellationToken);
+
+        var existentes = await context.Permisos.Select(p => p.Codigo).ToListAsync(cancellationToken);
         var permisos = await SembrarPermisosAsync(cancellationToken);
-        await EliminarPermisosFueraDelCatalogoAsync(cancellationToken);
-        var roles = await SembrarRolesAsync(permisos, cancellationToken);
+        await EliminarPermisosFueraDelCatalogoAsync(permisos, cancellationToken);
+        var roles = await SembrarRolesAsync(permisos, existentes.ToHashSet(), cancellationToken);
         await SembrarAdministradorPlataformaAsync(roles, cancellationToken);
+
+        await transaccion.CommitAsync(cancellationToken);
     }
 
     private async Task<Dictionary<string, Permiso>> SembrarPermisosAsync(CancellationToken cancellationToken)
@@ -38,7 +44,9 @@ public sealed class SecuritySeeder(
         return porCodigo;
     }
 
-    private async Task EliminarPermisosFueraDelCatalogoAsync(CancellationToken cancellationToken)
+    private async Task EliminarPermisosFueraDelCatalogoAsync(
+        Dictionary<string, Permiso> permisos,
+        CancellationToken cancellationToken)
     {
         var codigosCatalogo = Permisos.Catalogo.Select(p => p.Codigo).ToList();
 
@@ -55,6 +63,9 @@ public sealed class SecuritySeeder(
 
         foreach (var rol in roles)
         {
+            foreach (var codigo in EquivalenciasPermisos.Convertir(rol.Permisos.Select(p => p.Codigo)))
+                rol.AgregarPermiso(permisos[codigo]);
+
             foreach (var permiso in obsoletos)
                 rol.QuitarPermiso(permiso);
         }
@@ -69,6 +80,7 @@ public sealed class SecuritySeeder(
 
     private async Task<Dictionary<string, Rol>> SembrarRolesAsync(
         Dictionary<string, Permiso> permisos,
+        HashSet<string> codigosExistentes,
         CancellationToken cancellationToken)
     {
         var roles = await context.Roles
@@ -78,7 +90,7 @@ public sealed class SecuritySeeder(
         var porNombre = roles.ToDictionary(rol => rol.Nombre);
 
         var administrador = ObtenerOCrearRol(
-            porNombre, Roles.Administrador, "Administrador de la empresa: opera como agente y gestiona clientes");
+            porNombre, Roles.Administrador, "Administrador de la empresa: opera como agente y administra clientes, conceptos y facturas");
 
         var administradorItinera = ObtenerOCrearRol(
             porNombre, Roles.AdministradorItinera, "Administrador de la plataforma: empresas, usuarios, roles y grupos");
@@ -91,8 +103,8 @@ public sealed class SecuritySeeder(
         var delAdministradorItinera = ResolverPermisos(permisos, Roles.PermisosDelAdministradorItinera);
 
         SincronizarPermisos(administradorItinera, delAdministradorItinera);
-        SincronizarPermisos(administrador, delAdministrador);
-        SincronizarPermisos(agente, delAgente);
+        AgregarPermisosNuevos(administrador, delAdministrador, codigosExistentes);
+        AgregarPermisosNuevos(agente, delAgente, codigosExistentes);
 
         await context.SaveChangesAsync(cancellationToken);
         return porNombre;
@@ -166,8 +178,7 @@ public sealed class SecuritySeeder(
         var gruposConPermisosOperativos = asignaciones
             .Where(asignacion =>
                 asignacion.UsuarioComponentId != usuarioId
-                && asignacion.Rol.Permisos.Any(permiso => !Roles.EsDePlataforma(permiso.Codigo)
-                    && permiso.Codigo != Permisos.SeguridadGestionar))
+                && asignacion.Rol.Permisos.Any(permiso => !Roles.EsDePlataforma(permiso.Codigo)))
             .Select(asignacion => asignacion.UsuarioComponentId)
             .ToHashSet();
 
@@ -222,6 +233,21 @@ public sealed class SecuritySeeder(
         context.Roles.Add(rol);
         roles[nombre] = rol;
         return rol;
+    }
+
+    /// <summary>
+    /// Un rol que ya existe solo recibe los permisos que aparecieron en esta versión,
+    /// para no deshacer los cambios que el administrador haya hecho desde la aplicación.
+    /// </summary>
+    private static void AgregarPermisosNuevos(
+        Rol rol,
+        IEnumerable<Permiso> deseados,
+        HashSet<string> codigosExistentes)
+    {
+        var esNuevo = rol.Id == 0;
+
+        foreach (var permiso in deseados.Where(p => esNuevo || !codigosExistentes.Contains(p.Codigo)))
+            rol.AgregarPermiso(permiso);
     }
 
     private static void SincronizarPermisos(Rol rol, IEnumerable<Permiso> deseados)

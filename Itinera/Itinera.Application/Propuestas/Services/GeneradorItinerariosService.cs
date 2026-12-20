@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Itinera.Application.Actividades.Interfaces;
+using Itinera.Application.Common.Auditoria;
 using Itinera.Application.Common.Exceptions;
 using Itinera.Application.Common.Interfaces;
 using Itinera.Application.Destinos.Interfaces;
@@ -23,9 +24,11 @@ public sealed class GeneradorItinerariosService(
     ValidadorItinerarioGenerado validador,
     ArmadorItinerario armador,
     PropuestaMapper mapper,
-    IAuditoriaService auditoriaService) : IGeneradorItinerariosService
+    IAuditoriaService auditoriaService,
+    IUnidadDeTrabajo unidadDeTrabajo) : IGeneradorItinerariosService
 {
     private const int LargoMaximoTexto = 500;
+    private const int LargoMaximoNombre = 150;
 
     public async Task<List<AlternativaItinerarioResponse>> GenerarAlternativasAsync(
         int propuestaId,
@@ -52,15 +55,16 @@ public sealed class GeneradorItinerariosService(
         CancellationToken cancellationToken = default)
     {
         var propuesta = await ObtenerPropuestaEditable(propuestaId);
-        var actividades = await armador.ConstruirAsync(
-            propuesta,
-            destinoId,
-            request.Alternativa.Actividades.Select(ToRequest));
+        return await Aplicar(propuesta, AccionAuditoria.AplicarItinerarioIA, async () =>
+        {
+            var elegidas = await GuardarElegidas(
+                ObtenerEstadia(propuesta, destinoId).Destino,
+                propuesta.ObtenerActividadesPedidas(destinoId),
+                request.Alternativa.Actividades);
+            var actividades = await armador.ConstruirAsync(propuesta, destinoId, elegidas);
 
-        ValidarPedidas(propuesta.ObtenerActividadesPedidas(destinoId), actividades);
-        propuesta.GuardarItinerario(destinoId, Recortar(request.Alternativa.Nombre, 150), actividades);
-
-        return await Guardar(propuesta, AccionAuditoria.AplicarItinerarioIA);
+            propuesta.GuardarItinerario(destinoId, Recortar(request.Alternativa.Nombre, LargoMaximoNombre), actividades);
+        });
     }
 
     public async Task<List<AlternativaItinerarioResponse>> GenerarCambioDestinoAsync(
@@ -92,16 +96,17 @@ public sealed class GeneradorItinerariosService(
         ObtenerEstadia(propuesta, destinoId);
         ValidarNuevoDestino(propuesta, request.NuevoDestinoId);
 
-        propuesta.CambiarDestino(destinoId, await ObtenerDestinoById(request.NuevoDestinoId));
-        propuesta.GuardarItinerario(
-            request.NuevoDestinoId,
-            Recortar(request.Alternativa.Nombre, 150),
-            await armador.ConstruirAsync(
-                propuesta,
-                request.NuevoDestinoId,
-                request.Alternativa.Actividades.Select(ToRequest)));
+        return await Aplicar(propuesta, AccionAuditoria.CambiarDestinoPropuesta, async () =>
+        {
+            var nuevoDestino = await ObtenerDestinoById(request.NuevoDestinoId);
+            var elegidas = await GuardarElegidas(nuevoDestino, [], request.Alternativa.Actividades);
 
-        return await Guardar(propuesta, AccionAuditoria.CambiarDestinoPropuesta);
+            propuesta.CambiarDestino(destinoId, nuevoDestino);
+            propuesta.GuardarItinerario(
+                request.NuevoDestinoId,
+                Recortar(request.Alternativa.Nombre, LargoMaximoNombre),
+                await armador.ConstruirAsync(propuesta, request.NuevoDestinoId, elegidas));
+        });
     }
 
     public async Task<List<AlternativaDiaResponse>> GenerarAlternativasDiaAsync(
@@ -159,15 +164,13 @@ public sealed class GeneradorItinerariosService(
                 || !validador.EsValido(normalizado, restricciones))
                 continue;
 
-            var guardado = ItinerarioGeneradoMapper.ToResponse(
-                await GuardarRecomendaciones(normalizado, catalogo),
-                restricciones);
+            var opcion = ItinerarioGeneradoMapper.ToResponse(normalizado, restricciones);
             respuesta.Add(new AlternativaDiaResponse
             {
                 Fecha = alternativa.Fecha,
-                Descripcion = DescribirDia(guardado.Actividades),
-                CostoEstimado = guardado.CostoEstimado,
-                Actividades = guardado.Actividades
+                Descripcion = DescribirDia(opcion.Actividades),
+                CostoEstimado = opcion.CostoEstimado,
+                Actividades = opcion.Actividades
             });
         }
 
@@ -182,29 +185,33 @@ public sealed class GeneradorItinerariosService(
     {
         var propuesta = await ObtenerPropuestaEditable(propuestaId);
         var fecha = request.Alternativa.Fecha;
-        var itinerario = ObtenerItinerario(propuesta, ObtenerEstadia(propuesta, destinoId), fecha);
-        var solicitadas = request.Alternativa.Actividades.Select(ToRequest).ToList();
+        var estadia = ObtenerEstadia(propuesta, destinoId);
+        var itinerario = ObtenerItinerario(propuesta, estadia, fecha);
 
-        if (solicitadas.Any(item => DateOnly.FromDateTime(item.FechaHoraInicio) != fecha))
+        if (request.Alternativa.Actividades.Any(item => DateOnly.FromDateTime(item.FechaHoraInicio) != fecha))
             throw new ArgumentException("La modificación solo puede incluir actividades del día indicado.");
 
-        var actividades = await armador.ConstruirAsync(
-            propuesta,
-            destinoId,
-            itinerario.Actividades
-                .Where(item => item.Fecha != fecha)
-                .Select(item => new ActividadItinerarioRequest
-                {
-                    ActividadId = item.ActividadId,
-                    FechaHoraInicio = item.FechaHoraInicio,
-                    Observaciones = item.Observaciones
-                })
-                .Concat(solicitadas));
+        return await Aplicar(propuesta, AccionAuditoria.AplicarItinerarioIA, async () =>
+        {
+            var elegidas = await GuardarElegidas(
+                estadia.Destino,
+                ObtenerPedidasDelDia(propuesta, itinerario, fecha),
+                request.Alternativa.Actividades);
+            var actividades = await armador.ConstruirAsync(
+                propuesta,
+                destinoId,
+                itinerario.Actividades
+                    .Where(item => item.Fecha != fecha)
+                    .Select(item => new ActividadItinerarioRequest
+                    {
+                        ActividadId = item.ActividadId,
+                        FechaHoraInicio = item.FechaHoraInicio,
+                        Observaciones = item.Observaciones
+                    })
+                    .Concat(elegidas));
 
-        ValidarPedidas(ObtenerPedidasDelDia(propuesta, itinerario, fecha), actividades);
-        propuesta.GuardarItinerario(destinoId, string.Empty, actividades);
-
-        return await Guardar(propuesta, AccionAuditoria.AplicarItinerarioIA);
+            propuesta.GuardarItinerario(destinoId, string.Empty, actividades);
+        });
     }
 
     private async Task<List<AlternativaItinerarioResponse>> Generar(
@@ -237,15 +244,9 @@ public sealed class GeneradorItinerariosService(
         if (!validas.Any(alternativa => ajustador.EsAceptable(alternativa, solicitud)))
             validas.AddRange(await GenerarValidas(estadia, destino, solicitud, catalogo, cancellationToken));
 
-        var respuesta = new List<AlternativaItinerarioResponse>();
-        foreach (var alternativa in ajustador.Elegir(validas, solicitud))
-        {
-            respuesta.Add(ItinerarioGeneradoMapper.ToResponse(
-                await GuardarRecomendaciones(alternativa, catalogo),
-                solicitud));
-        }
-
-        return respuesta;
+        return ajustador.Elegir(validas, solicitud)
+            .Select(alternativa => ItinerarioGeneradoMapper.ToResponse(alternativa, solicitud))
+            .ToList();
     }
 
     private async Task<List<ItinerarioGenerado>> GenerarValidas(
@@ -330,13 +331,24 @@ public sealed class GeneradorItinerariosService(
         return catalogo.Count > 0 ? catalogo : [destino];
     }
 
-    private async Task<PropuestaResponse> Guardar(Propuesta propuesta, AccionAuditoria accion)
-    {
-        await propuestaRepository.UpdateAsync(propuesta);
-        await auditoriaService.RegistrarAsync(accion, nameof(Propuesta), propuesta.Id);
+    /// <summary>
+    /// Aplica el cambio en una sola transacción, así no quedan actividades nuevas en el catálogo
+    /// si después falla el guardado de la propuesta.
+    /// </summary>
+    private Task<PropuestaResponse> Aplicar(Propuesta propuesta, AccionAuditoria accion, Func<Task> cambio)
+        => unidadDeTrabajo.EjecutarAsync(async () =>
+        {
+            var antes = FotoAuditoria.De(propuesta);
+            await cambio();
+            await propuestaRepository.UpdateAsync(propuesta);
+            await auditoriaService.RegistrarAsync(
+                accion,
+                nameof(Propuesta),
+                propuesta.Id,
+                antes.DescribirCambiosHasta(FotoAuditoria.De(propuesta)));
 
-        return mapper.ToResponse(propuesta);
-    }
+            return mapper.ToResponse(propuesta);
+        });
 
     private static void ValidarNuevoDestino(Propuesta propuesta, int nuevoDestinoId)
     {
@@ -346,9 +358,9 @@ public sealed class GeneradorItinerariosService(
 
     private static void ValidarPedidas(
         IEnumerable<Actividad> pedidas,
-        List<ActividadItinerario> actividades)
+        List<int?> elegidas)
     {
-        if (pedidas.Any(pedida => actividades.All(item => item.ActividadId != pedida.Id)))
+        if (pedidas.Any(pedida => !elegidas.Contains(pedida.Id)))
             throw new ArgumentException(
                 "La alternativa debe incluir todas las actividades pedidas por el cliente.");
     }
@@ -374,15 +386,6 @@ public sealed class GeneradorItinerariosService(
             _ => $"Incluye {string.Join(", ", nombres[..^1])} y {nombres[^1]}."
         };
     }
-
-    private static ActividadItinerarioRequest ToRequest(ActividadAlternativaResponse actividad)
-        => new()
-        {
-            ActividadId = actividad.ActividadId,
-            FechaHoraInicio = actividad.FechaHoraInicio,
-            Observaciones = Recortar(actividad.Observaciones),
-            RecomendadaPorIA = !actividad.PedidaPorCliente
-        };
 
     private static List<string> ObtenerNombresEtiquetas(Propuesta propuesta)
         => propuesta.Etiquetas
@@ -513,41 +516,48 @@ public sealed class GeneradorItinerariosService(
             ? string.Empty
             : texto.Length <= largoMaximo ? texto : texto[..largoMaximo];
 
-    private async Task<ItinerarioGenerado> GuardarRecomendaciones(
-        ItinerarioGenerado itinerario,
-        List<Destino> catalogo)
+    /// <summary>
+    /// Convierte la alternativa elegida en un pedido de itinerario. Recién acá se guardan en el catálogo
+    /// las actividades nuevas que recomendó la IA: las de las alternativas descartadas no se guardan.
+    /// </summary>
+    private async Task<List<ActividadItinerarioRequest>> GuardarElegidas(
+        Destino destino,
+        IEnumerable<Actividad> pedidas,
+        List<ActividadAlternativaResponse> elegidas)
     {
-        var destinos = new List<DestinoPlanificado>();
-        foreach (var destino in itinerario.Destinos)
-        {
-            var actividades = new List<ActividadPlanificada>();
-            foreach (var actividad in destino.Actividades)
-            {
-                actividades.Add(actividad.ActividadId is null
-                    ? actividad with { ActividadId = await GuardarRecomendacion(actividad, destino.DestinoId, catalogo) }
-                    : actividad);
-            }
+        ValidarPedidas(pedidas, elegidas.Select(elegida => elegida.ActividadId).ToList());
 
-            destinos.Add(destino with { Actividades = actividades });
+        var catalogo = await ObtenerCatalogo(destino);
+        var solicitadas = new List<ActividadItinerarioRequest>();
+        foreach (var elegida in elegidas)
+        {
+            solicitadas.Add(new ActividadItinerarioRequest
+            {
+                ActividadId = elegida.ActividadId ?? await GuardarRecomendacion(elegida, destino.Id, catalogo),
+                FechaHoraInicio = elegida.FechaHoraInicio,
+                Observaciones = Recortar(elegida.Observaciones),
+                RecomendadaPorIA = !elegida.PedidaPorCliente
+            });
         }
 
-        return itinerario with { Destinos = destinos };
+        return solicitadas;
     }
 
     private async Task<int> GuardarRecomendacion(
-        ActividadPlanificada recomendada,
+        ActividadAlternativaResponse recomendada,
         int destinoId,
         List<Destino> catalogo)
     {
-        var existente = BuscarPorNombre(catalogo, destinoId, recomendada.Nombre);
+        var nombre = Recortar(recomendada.Nombre.Trim(), LargoMaximoNombre);
+        var existente = BuscarPorNombre(catalogo, destinoId, nombre);
         if (existente is not null)
             return existente.Id;
 
         var destino = catalogo.FirstOrDefault(item => item.Id == destinoId)
             ?? throw new DestinoNoEncontradoException(destinoId);
         var actividad = new Actividad(
-            recomendada.Nombre,
-            recomendada.Descripcion,
+            nombre,
+            Recortar(recomendada.Descripcion),
             recomendada.CostoBase,
             recomendada.DuracionEstimada,
             destino,

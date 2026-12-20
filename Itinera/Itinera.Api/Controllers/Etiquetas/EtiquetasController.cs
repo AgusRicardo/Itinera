@@ -22,7 +22,7 @@ public sealed class EtiquetasController(IEtiquetaService etiquetaService) : ApiC
         => Ok(await _etiquetaService.ObtenerPorIdAsync(id));
 
     [HttpPost]
-    [Authorize(Policy = Permisos.EtiquetasGestionar)]
+    [Authorize(Policy = Permisos.EtiquetasCrear)]
     public async Task<ActionResult<EtiquetaResponse>> Crear(CrearEtiquetaRequest request)
     {
         var response = await _etiquetaService.CrearAsync(request);
@@ -34,14 +34,14 @@ public sealed class EtiquetasController(IEtiquetaService etiquetaService) : ApiC
     }
 
     [HttpPut("{id:int}")]
-    [Authorize(Policy = Permisos.EtiquetasGestionar)]
+    [Authorize(Policy = Permisos.EtiquetasModificar)]
     public async Task<ActionResult<EtiquetaResponse>> Actualizar(
         int id,
         ActualizarEtiquetaRequest request)
         => Ok(await _etiquetaService.ActualizarAsync(id, request));
 
     [HttpDelete("{id:int}")]
-    [Authorize(Policy = Permisos.EtiquetasGestionar)]
+    [Authorize(Policy = Permisos.EtiquetasEliminar)]
     public async Task<IActionResult> Eliminar(int id)
     {
         await _etiquetaService.EliminarAsync(id);

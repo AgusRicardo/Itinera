@@ -6,4 +6,5 @@ public sealed class ConceptoFacturaResponse
     public string Descripcion { get; set; } = string.Empty;
     public decimal Precio { get; set; }
     public decimal? Porcentaje { get; set; }
+    public bool EsDescuento { get; set; }
 }

@@ -115,7 +115,7 @@
                         <p class="text-sm font-semibold">{{ opcion.nombre }}</p>
                         <p class="mt-1 text-xs text-itinera-muted">
                           {{ opcion.duracionEstimada }} min · {{ opcion.costoBase * propuestaActual.cantidadViajeros | moneda }}
-                          @if (esPedida(opcion.id)) { · Pedida por el cliente }
+                          @if (esPedida(opcion.id)) { · Pedida por el cliente } @else if (opcion.generadoPorIA) { · Sugerida por la IA en otro viaje }
                         </p>
                       </div>
                       <button
@@ -127,9 +127,14 @@
                       </button>
                     </div>
                   } @empty {
-                    <p class="text-sm text-itinera-muted">No quedan actividades que coincidan en el catálogo de este destino.</p>
+                    <p class="text-sm text-itinera-muted">No hay actividades que coincidan en el catálogo de este destino.</p>
                   }
                   </div>
+                  @if (sugeridas().length) {
+                    <button type="button" class="text-sm text-itinera-muted underline underline-offset-4 hover:text-itinera-foreground" (click)="conSugeridas.set(!conSugeridas())">
+                      {{ conSugeridas() ? 'Ocultar las sugeridas por la IA' : 'Ver también las sugeridas por la IA (' + sugeridas().length + ')' }}
+                    </button>
+                  }
                 </div>
               }
             </section>

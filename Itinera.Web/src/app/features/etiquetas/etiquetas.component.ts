@@ -9,12 +9,13 @@ import { MenuPrincipalComponent } from '../../shared/components/menu-principal/m
 import { ConfirmacionService } from '../../core/services/confirmacion.service';
 import { ToastrService } from '../../core/services/toastr.service';
 import { EncabezadoComponent } from '../../shared/components/encabezado/encabezado.component';
-import { AutenticacionService } from '../../core/services/autenticacion.service';
 import { textoRequerido } from '../../core/utils/validadores';
+import { ConPermisoDirective } from '../../shared/directives/con-permiso.directive';
 
 @Component({
   selector: 'app-etiquetas',
   imports: [
+    ConPermisoDirective,
     ReactiveFormsModule,
     MenuAccionesComponent,
     MenuPrincipalComponent,
@@ -35,8 +36,6 @@ export class EtiquetasComponent {
   protected readonly guardando = signal(false);
   protected readonly error = signal<string | null>(null);
 
-  protected readonly puedeGestionar = inject(AutenticacionService).tienePermiso('etiquetas.gestionar');
-
   protected readonly formulario = this.formularioConstructor.nonNullable.group({
     nombre: ['', [textoRequerido, Validators.maxLength(80)]]
   });
@@ -47,8 +46,8 @@ export class EtiquetasComponent {
 
   protected acciones(etiqueta: Etiqueta): AccionMenu[] {
     return [
-      { texto: 'Editar', ejecutar: () => this.abrirModal(etiqueta) },
-      { texto: 'Eliminar', peligro: true, ejecutar: () => this.eliminar(etiqueta) }
+      { texto: 'Editar', permiso: 'etiquetas.modificar', ejecutar: () => this.abrirModal(etiqueta) },
+      { texto: 'Eliminar', permiso: 'etiquetas.eliminar', peligro: true, ejecutar: () => this.eliminar(etiqueta) }
     ];
   }
 

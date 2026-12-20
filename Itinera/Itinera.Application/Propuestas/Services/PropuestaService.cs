@@ -1,4 +1,5 @@
-﻿using Itinera.Application.Common.Services;
+﻿using Itinera.Application.Common.Auditoria;
+using Itinera.Application.Common.Services;
 using Itinera.Application.Common.Paginacion;
 using Itinera.Application.Clientes.Interfaces;
 using Itinera.Application.Common.Exceptions;
@@ -25,7 +26,8 @@ public class PropuestaService(
     ArmadorItinerario armador,
     PropuestaMapper mapper,
     IAuditoriaService auditoriaService,
-    ITenantContext tenantContext)
+    ITenantContext tenantContext,
+    IUnidadDeTrabajo unidadDeTrabajo)
     : PaginadoService<Propuesta, PropuestaResponse, ListadoComercialRequest>(propuestaRepository), IPropuestaService
 {
     private readonly IPropuestaRepository _propuestaRepository = propuestaRepository;
@@ -37,6 +39,7 @@ public class PropuestaService(
     private readonly PropuestaMapper _mapper = mapper;
     private readonly IAuditoriaService _auditoriaService = auditoriaService;
     private readonly ITenantContext _tenantContext = tenantContext;
+    private readonly IUnidadDeTrabajo _unidadDeTrabajo = unidadDeTrabajo;
 
     public async Task<PropuestaResponse> CrearAsync(CrearPropuestaRequest request, bool puedeAsignarOtroEmpleado)
     {
@@ -61,19 +64,24 @@ public class PropuestaService(
         cliente.AsociarPropuesta(propuesta);
         empleado.AsociarPropuesta(propuesta);
 
-        await _propuestaRepository.AddAsync(propuesta);
-        await _auditoriaService.RegistrarAsync(
-            AccionAuditoria.CrearPropuesta,
-            nameof(Propuesta),
-            propuesta.Id);
+        return await _unidadDeTrabajo.EjecutarAsync(async () =>
+        {
+            await _propuestaRepository.AddAsync(propuesta);
+            await _auditoriaService.RegistrarAsync(
+                AccionAuditoria.CrearPropuesta,
+                nameof(Propuesta),
+                propuesta.Id,
+                FotoAuditoria.De(propuesta).Describir());
 
-        return _mapper.ToResponse(propuesta);
+            return _mapper.ToResponse(propuesta);
+        });
     }
 
     public async Task<PropuestaResponse> ActualizarAsync(int id, ActualizarPropuestaRequest request)
     {
         ValidarFechas(request.FechaInicio, request.FechaFin);
         var propuesta = await ObtenerPropuestaById(id);
+        var antes = FotoAuditoria.De(propuesta);
 
         propuesta.Actualizar(
             request.Presupuesto,
@@ -84,7 +92,7 @@ public class PropuestaService(
             request.FechaFin);
         await AplicarConfiguracion(propuesta, request);
 
-        return await Guardar(propuesta, AccionAuditoria.ModificarPropuesta);
+        return await Guardar(propuesta, antes, AccionAuditoria.ModificarPropuesta);
     }
 
     public async Task<PropuestaResponse> GuardarItinerarioAsync(
@@ -93,11 +101,12 @@ public class PropuestaService(
         GuardarItinerarioRequest request)
     {
         var propuesta = await ObtenerPropuestaById(id);
+        var antes = FotoAuditoria.De(propuesta);
         var actividades = await _armador.ConstruirAsync(propuesta, destinoId, request.Actividades);
 
         propuesta.GuardarItinerario(destinoId, string.Empty, actividades);
 
-        return await Guardar(propuesta, AccionAuditoria.ModificarItinerario);
+        return await Guardar(propuesta, antes, AccionAuditoria.ModificarItinerario);
     }
 
     private async Task AplicarConfiguracion(Propuesta propuesta, ConfiguracionPropuestaRequest request)
@@ -141,17 +150,30 @@ public class PropuestaService(
     protected override List<PropuestaResponse> Convertir(IEnumerable<Propuesta> entidades)
         => _mapper.ToResponse(entidades);
 
-    private async Task<PropuestaResponse> Guardar(Propuesta propuesta, AccionAuditoria accion)
-    {
-        await _propuestaRepository.UpdateAsync(propuesta);
-        await _auditoriaService.RegistrarAsync(accion, nameof(Propuesta), propuesta.Id);
+    private Task<PropuestaResponse> Guardar(Propuesta propuesta, FotoAuditoria antes, AccionAuditoria accion)
+        => _unidadDeTrabajo.EjecutarAsync(async () =>
+        {
+            await _propuestaRepository.UpdateAsync(propuesta);
+            await _auditoriaService.RegistrarAsync(
+                accion,
+                nameof(Propuesta),
+                propuesta.Id,
+                antes.DescribirCambiosHasta(FotoAuditoria.De(propuesta)));
 
-        return _mapper.ToResponse(propuesta);
-    }
+            return _mapper.ToResponse(propuesta);
+        });
 
     public async Task<PropuestaResponse> ObtenerPorIdAsync(int id)
     {
         var propuesta = await ObtenerPropuestaById(id);
+
+        return _mapper.ToResponse(propuesta);
+    }
+
+    public async Task<PropuestaResponse> ObtenerParaClienteAsync(int id)
+    {
+        var propuesta = await ObtenerPropuestaById(id);
+        propuesta.AsegurarItinerariosCompletos();
 
         return _mapper.ToResponse(propuesta);
     }
@@ -177,20 +199,16 @@ public class PropuestaService(
     {
         var propuesta = await ObtenerPropuestaById(id);
 
+        var antes = FotoAuditoria.De(propuesta);
         propuesta.Presentar();
 
-        await _propuestaRepository.UpdateAsync(propuesta);
-        await _auditoriaService.RegistrarAsync(
-            AccionAuditoria.PresentarPropuesta,
-            nameof(Propuesta),
-            propuesta.Id);
-
-        return _mapper.ToResponse(propuesta);
+        return await Guardar(propuesta, antes, AccionAuditoria.PresentarPropuesta);
     }
 
     public async Task<PropuestaResponse> RegistrarRespuestaAsync(int id, RegistrarRespuestaRequest request)
     {
         var propuesta = await ObtenerPropuestaById(id);
+        var antes = FotoAuditoria.De(propuesta);
 
         switch (request.Respuesta)
         {
@@ -207,27 +225,17 @@ public class PropuestaService(
                 throw new ArgumentException("Respuesta del cliente inválida.", nameof(request));
         }
 
-        await _propuestaRepository.UpdateAsync(propuesta);
-        await _auditoriaService.RegistrarAsync(
-            AccionAuditoria.RegistrarRespuestaPropuesta,
-            nameof(Propuesta),
-            propuesta.Id,
-            request.Respuesta.ToString());
-
-        return _mapper.ToResponse(propuesta);
+        return await Guardar(propuesta, antes, AccionAuditoria.RegistrarRespuestaPropuesta);
     }
 
     public async Task EliminarAsync(int id)
     {
         var propuesta = await ObtenerPropuestaById(id);
 
+        var antes = FotoAuditoria.De(propuesta);
         propuesta.Eliminar();
 
-        await _propuestaRepository.UpdateAsync(propuesta);
-        await _auditoriaService.RegistrarAsync(
-            AccionAuditoria.EliminarPropuesta,
-            nameof(Propuesta),
-            propuesta.Id);
+        await Guardar(propuesta, antes, AccionAuditoria.EliminarPropuesta);
     }
 
     private static void ValidarFechas(DateOnly fechaInicio, DateOnly fechaFin)

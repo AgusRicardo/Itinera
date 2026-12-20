@@ -19,21 +19,20 @@ public sealed class RolesScopeTests
     }
 
     [Fact]
-    public void Administrador_del_tenant_no_gestiona_seguridad_ni_plataforma()
+    public void Administrador_del_tenant_no_administra_la_plataforma()
     {
-        Assert.DoesNotContain(Permisos.SeguridadGestionar, Roles.PermisosDelAdministrador);
         Assert.DoesNotContain(
             Roles.PermisosDelAdministrador,
             permiso => Roles.EsDePlataforma(permiso));
     }
 
     [Fact]
-    public void Administrador_del_tenant_opera_como_agente_y_gestiona_clientes()
+    public void Administrador_del_tenant_opera_como_agente_y_cambia_el_estado_de_clientes()
     {
         foreach (var permiso in Roles.PermisosDelAgente)
             Assert.Contains(permiso, Roles.PermisosDelAdministrador);
 
-        Assert.Contains(Permisos.ClientesGestionar, Roles.PermisosDelAdministrador);
+        Assert.Contains(Permisos.ClientesCambiarEstado, Roles.PermisosDelAdministrador);
         Assert.Contains(Permisos.PropuestasEliminar, Roles.PermisosDelAdministrador);
         Assert.Contains(Permisos.FacturacionAnular, Roles.PermisosDelAdministrador);
     }
@@ -43,22 +42,29 @@ public sealed class RolesScopeTests
     {
         Assert.DoesNotContain(Permisos.PropuestasEliminar, Roles.PermisosDelAgente);
         Assert.DoesNotContain(Permisos.FacturacionAnular, Roles.PermisosDelAgente);
-        Assert.DoesNotContain(Permisos.ClientesGestionar, Roles.PermisosDelAgente);
+    }
+
+    [Fact]
+    public void Agente_registra_clientes_pero_no_los_desactiva()
+    {
+        Assert.Contains(Permisos.ClientesCrear, Roles.PermisosDelAgente);
+        Assert.Contains(Permisos.ClientesModificar, Roles.PermisosDelAgente);
+        Assert.DoesNotContain(Permisos.ClientesCambiarEstado, Roles.PermisosDelAgente);
     }
 
     [Fact]
     public void Los_permisos_de_plataforma_se_identifican_por_prefijo()
     {
-        Assert.True(Roles.EsDePlataforma(Permisos.PlataformaGestionarEmpresas));
-        Assert.True(Roles.EsDePlataforma(Permisos.PlataformaGestionarUsuarios));
-        Assert.False(Roles.EsDePlataforma(Permisos.ClientesGestionar));
+        Assert.True(Roles.EsDePlataforma(Permisos.PlataformaEmpresasVer));
+        Assert.True(Roles.EsDePlataforma(Permisos.PlataformaUsuariosCrear));
+        Assert.False(Roles.EsDePlataforma(Permisos.ClientesCrear));
     }
 
     [Fact]
-    public void Agente_solo_lee_conceptos_y_el_administrador_los_gestiona()
+    public void Agente_solo_lee_conceptos_y_el_administrador_los_modifica()
     {
         Assert.Contains(Permisos.ConceptosVer, Roles.PermisosDelAgente);
-        Assert.DoesNotContain(Permisos.ConceptosGestionar, Roles.PermisosDelAgente);
-        Assert.Contains(Permisos.ConceptosGestionar, Roles.PermisosDelAdministrador);
+        Assert.DoesNotContain(Permisos.ConceptosModificar, Roles.PermisosDelAgente);
+        Assert.Contains(Permisos.ConceptosModificar, Roles.PermisosDelAdministrador);
     }
 }

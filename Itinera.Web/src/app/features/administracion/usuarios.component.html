@@ -4,6 +4,7 @@
   <section class="mx-auto w-full max-w-7xl px-4 py-7 sm:px-6 lg:px-10 lg:py-10">
     <app-encabezado seccion="Administración" titulo="Usuarios" descripcion="Gestioná usuarios, empresas y roles.">
       <button
+        *appConPermiso="'plataforma.usuarios.crear'"
         type="button"
         class="rounded-lg bg-itinera-foreground px-4 py-2.5 text-sm font-semibold text-itinera-background"
         (click)="abrirModal()"
@@ -42,7 +43,7 @@
                 @for (rol of usuario.roles; track rol) {
                   <span class="inline-flex items-center gap-2 rounded-full bg-itinera-secondary px-2.5 py-1 text-xs">
                     {{ rol }}
-                    <button type="button" class="text-red-700" [attr.aria-label]="'Quitar el rol ' + rol" (click)="quitarRol(usuario, rol)">✕</button>
+                    <button *appConPermiso="'plataforma.usuarios.quitar-rol'" type="button" class="text-red-700" [attr.aria-label]="'Quitar el rol ' + rol" (click)="quitarRol(usuario, rol)">✕</button>
                   </span>
                 }
               </div>
@@ -120,6 +121,7 @@
             <app-selector descripcion="Cargo" placeholder="Seleccioná un cargo" [formControl]="cargoElegido" [opciones]="opcionesCargos()" />
           </div>
           <button
+            *appConPermiso="'plataforma.usuarios.asignar-empresa'"
             type="button"
             class="rounded-lg bg-itinera-foreground px-4 py-2.5 text-sm font-semibold text-itinera-background disabled:opacity-50"
             [disabled]="!empresaElegida.value || !cargoElegido.value"
@@ -130,7 +132,7 @@
           <app-selector descripcion="Rol" placeholder="Seleccioná un rol para asignar" [formControl]="rolElegido" [opciones]="roles()" />
           <div class="flex justify-end gap-2 border-t pt-4">
             <button type="button" class="rounded-lg border px-4 py-2.5 text-sm" (click)="cerrarAcciones()">Cerrar</button>
-            <button type="button" class="rounded-lg bg-itinera-foreground px-4 py-2.5 text-sm font-semibold text-itinera-background disabled:opacity-50" [disabled]="!rolElegido.value" (click)="asignarRol()">Asignar rol</button>
+            <button *appConPermiso="'plataforma.usuarios.asignar-rol'" type="button" class="rounded-lg bg-itinera-foreground px-4 py-2.5 text-sm font-semibold text-itinera-background disabled:opacity-50" [disabled]="!rolElegido.value" (click)="asignarRol()">Asignar rol</button>
           </div>
         </div>
       </section>

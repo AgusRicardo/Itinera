@@ -27,4 +27,12 @@ export class RolesService {
   }): Observable<RolAdministracion> {
     return this.http.post<RolAdministracion>(this.rutasApi.roles, request);
   }
+
+  asignarPermiso(rolId: number, permisoId: number): Observable<void> {
+    return this.http.post<void>(`${this.rutasApi.roles}/${rolId}/permisos`, { permisoId });
+  }
+
+  quitarPermiso(rolId: number, permisoId: number): Observable<void> {
+    return this.http.delete<void>(`${this.rutasApi.roles}/${rolId}/permisos/${permisoId}`);
+  }
 }

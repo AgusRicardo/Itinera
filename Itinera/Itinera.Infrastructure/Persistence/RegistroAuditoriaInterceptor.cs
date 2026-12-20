@@ -9,13 +9,15 @@ using Itinera.Security.Domain;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.EntityFrameworkCore.Storage;
 using EmpresaEntidad = Itinera.Domain.Empresa.Empresa;
 
 namespace Itinera.Infrastructure.Persistence;
 
 /// <summary>
 /// Registra los cambios de catálogos, personas y seguridad. Propuestas, itinerarios y facturas
-/// se registran en sus servicios, con la acción de negocio.
+/// se registran en sus servicios, con la acción de negocio. El cambio y su registro van en la misma
+/// transacción: si falla uno, no se guarda ninguno.
 /// </summary>
 public sealed class RegistroAuditoriaInterceptor(ICurrentUserService currentUserService) : SaveChangesInterceptor
 {
@@ -23,7 +25,7 @@ public sealed class RegistroAuditoriaInterceptor(ICurrentUserService currentUser
     [
         typeof(Cliente), typeof(Empleado), typeof(EmpresaEntidad), typeof(Cargo),
         typeof(Pais), typeof(Ciudad), typeof(Destino), typeof(Actividad),
-        typeof(Etiqueta), typeof(ConceptoFactura),
+        typeof(Etiqueta), typeof(ConceptoFactura), typeof(Cotizacion),
         typeof(Usuario), typeof(Rol), typeof(GrupoUsuarios),
         typeof(GrupoMiembro), typeof(UsuarioComponentRol), typeof(UsuarioEmpleado)
     ];
@@ -33,8 +35,9 @@ public sealed class RegistroAuditoriaInterceptor(ICurrentUserService currentUser
         ["FechaRegistracion", "UsuarioRegistracionId", "FechaModificacion", "UsuarioModificacionId"];
 
     private List<Cambio> _pendientes = [];
+    private IDbContextTransaction? _transaccion;
 
-    public override ValueTask<InterceptionResult<int>> SavingChangesAsync(
+    public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(
         DbContextEventData eventData,
         InterceptionResult<int> result,
         CancellationToken cancellationToken = default)
@@ -47,9 +50,12 @@ public sealed class RegistroAuditoriaInterceptor(ICurrentUserService currentUser
                 .Select(CrearCambio)
                 .OfType<Cambio>()
                 .ToList();
+
+            if (_pendientes.Count > 0 && context.Database.CurrentTransaction is null)
+                _transaccion = await context.Database.BeginTransactionAsync(cancellationToken);
         }
 
-        return base.SavingChangesAsync(eventData, result, cancellationToken);
+        return await base.SavingChangesAsync(eventData, result, cancellationToken);
     }
 
     public override async ValueTask<int> SavedChangesAsync(
@@ -70,18 +76,35 @@ public sealed class RegistroAuditoriaInterceptor(ICurrentUserService currentUser
                 cambio.EntidadId ?? ObtenerClave(cambio.Entrada),
                 cambio.Detalle)));
             await context.SaveChangesAsync(cancellationToken);
+
+            if (_transaccion is not null)
+            {
+                await _transaccion.CommitAsync(cancellationToken);
+                await CerrarTransaccionAsync();
+            }
         }
 
         return await base.SavedChangesAsync(eventData, result, cancellationToken);
     }
 
-    public override Task SaveChangesFailedAsync(
+    public override async Task SaveChangesFailedAsync(
         DbContextErrorEventData eventData,
         CancellationToken cancellationToken = default)
     {
         _pendientes = [];
+        await CerrarTransaccionAsync();
 
-        return base.SaveChangesFailedAsync(eventData, cancellationToken);
+        await base.SaveChangesFailedAsync(eventData, cancellationToken);
+    }
+
+    /// <summary>Cerrarla sin haberla confirmado deshace los cambios.</summary>
+    private async Task CerrarTransaccionAsync()
+    {
+        if (_transaccion is null)
+            return;
+
+        await _transaccion.DisposeAsync();
+        _transaccion = null;
     }
 
     private static bool EsAuditada(EntityEntry entrada)
@@ -94,7 +117,16 @@ public sealed class RegistroAuditoriaInterceptor(ICurrentUserService currentUser
         switch (entrada.State)
         {
             case EntityState.Added:
-                return new Cambio(entrada, AccionAuditoria.Crear, entidad, null, null);
+                return new Cambio(
+                    entrada,
+                    AccionAuditoria.Crear,
+                    entidad,
+                    null,
+                    DetalleAuditoria.DescribirValores(entrada.Properties
+                        .Where(campo => !CamposTecnicos.Contains(campo.Metadata.Name)
+                            && !campo.Metadata.IsPrimaryKey()
+                            && campo.CurrentValue is not null and not "")
+                        .Select(campo => (campo.Metadata.Name, campo.CurrentValue))));
             case EntityState.Deleted:
                 return new Cambio(
                     entrada,

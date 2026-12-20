@@ -1,4 +1,4 @@
-using Itinera.Infrastructure.Persistence;
+using Itinera.Domain.Common;
 using Xunit;
 
 namespace Itinera.UnitTests.Common;

@@ -109,6 +109,7 @@ public class PropuestaRepository(AppDbContext context)
         => _context.Propuestas
             .Include(propuesta => propuesta.Cliente)
             .Include(propuesta => propuesta.Empleado)
+                .ThenInclude(empleado => empleado.Empresa)
             .Include(propuesta => propuesta.Etiquetas)
                 .ThenInclude(item => item.Etiqueta)
             .Include(propuesta => propuesta.Destinos)
@@ -122,6 +123,11 @@ public class PropuestaRepository(AppDbContext context)
             .Include(propuesta => propuesta.Itinerarios)
                 .ThenInclude(itinerario => itinerario.Actividades)
                     .ThenInclude(item => item.Actividad)
-            .IgnoreQueryFilters([AppDbContext.FiltroPersonaActiva, AppDbContext.FiltroCatalogoActivo])
+            .Include(propuesta => propuesta.Facturas)
+            .IgnoreQueryFilters([
+                AppDbContext.FiltroPersonaActiva,
+                AppDbContext.FiltroCatalogoActivo,
+                AppDbContext.FiltroEmpresaActiva
+            ])
             .AsSplitQuery();
 }

@@ -54,9 +54,9 @@
 
       <article class="overflow-hidden rounded-2xl border bg-itinera-card shadow-sm">
         <div class="border-b px-6 py-5">
-          <h2 class="text-sm font-semibold">Conceptos</h2>
+          <h2 class="text-sm font-semibold">Detalle</h2>
         </div>
-        <div class="max-h-[65vh] overflow-auto">
+        <div class="overflow-x-auto">
           <table class="tabla min-w-[620px]">
             <thead>
               <tr>
@@ -67,18 +67,26 @@
               </tr>
             </thead>
             <tbody>
-              @for (detalle of facturaActual.detalles; track detalle.id) {
-                <tr>
-                  <td>
-                    {{ detalle.descripcion }}
-                    @if (detalle.porcentaje != null) {
-                      <span class="block text-xs text-itinera-muted">{{ detalle.porcentaje.toLocaleString('es-AR') }}% del costo del viaje</span>
-                    }
-                  </td>
-                  <td class="numero">{{ detalle.cantidad }}</td>
-                  <td class="numero">{{ detalle.precioUnitario | moneda:2 }}</td>
-                  <td class="numero font-medium">{{ detalle.subTotal | moneda:2 }}</td>
-                </tr>
+              @for (grupo of grupos(); track grupo.nombre) {
+                @if (grupos().length > 1 || grupo.nombre !== 'Conceptos') {
+                  <tr class="bg-itinera-secondary/50">
+                    <td colspan="3" class="font-semibold">{{ grupo.nombre }}</td>
+                    <td class="numero font-semibold">{{ grupo.subtotal | moneda:2 }}</td>
+                  </tr>
+                }
+                @for (detalle of grupo.detalles; track detalle.id) {
+                  <tr>
+                    <td class="pl-10!">
+                      {{ detalle.descripcion }}
+                      @if (detalle.porcentaje != null) {
+                        <span class="block text-xs text-itinera-muted">{{ detalle.porcentaje.toLocaleString('es-AR') }}% del {{ detalle.esDescuento ? 'subtotal' : 'costo del viaje' }}</span>
+                      }
+                    </td>
+                    <td class="numero">{{ detalle.cantidad }}</td>
+                    <td class="numero">{{ detalle.precioUnitario | moneda:2 }}</td>
+                    <td class="numero">{{ detalle.subTotal | moneda:2 }}</td>
+                  </tr>
+                }
               }
             </tbody>
           </table>
@@ -93,6 +101,11 @@
               <dt class="text-itinera-muted">Saldo pendiente</dt>
               <dd class="font-semibold">{{ facturaActual.saldoPendiente | moneda:2 }}</dd>
             </div>
+            @if (facturaActual.cotizacionEmision; as cotizacion) {
+              <p class="border-t pt-2 text-xs text-itinera-muted">
+                El total equivale a {{ facturaActual.importeTotal * cotizacion | moneda:2:'ARS' }}, a {{ cotizacion | moneda:2:'ARS' }} por dólar al emitirla.
+              </p>
+            }
           </dl>
         </div>
       </article>
@@ -116,7 +129,12 @@
                   <p class="font-medium">{{ pago.medioPago }}</p>
                   <p class="text-xs text-itinera-muted">{{ pago.fecha | date:'dd/MM/yyyy':'UTC' }}</p>
                 </div>
-                <span class="font-semibold">{{ pago.importe | moneda:2 }}</span>
+                <div class="text-right">
+                  <p class="font-semibold">{{ pago.importe | moneda:2 }}</p>
+                  @if (pago.cotizacionAplicada; as cotizacion) {
+                    <p class="text-xs text-itinera-muted">{{ pago.importeRecibido | moneda:2:'ARS' }} a {{ cotizacion | moneda:2:'ARS' }}</p>
+                  }
+                </div>
               </div>
             }
           </div>
@@ -145,9 +163,39 @@
           <button type="button" class="p-2 text-itinera-muted" [disabled]="procesando()" (click)="cerrarModalPago()">✕</button>
         </header>
         <form class="space-y-5 p-6" [formGroup]="formularioPago" (ngSubmit)="registrarPago()">
+          <fieldset>
+            <legend class="mb-1.5 text-sm font-medium">Moneda del pago</legend>
+            <div class="grid grid-cols-2 gap-3">
+              @for (opcion of [{ valor: Moneda.USD, texto: 'Dólares' }, { valor: Moneda.ARS, texto: 'Pesos' }]; track opcion.valor) {
+                <label class="relative cursor-pointer rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors hover:border-itinera-accent has-checked:border-itinera-accent has-checked:bg-itinera-accent/15 has-focus-visible:ring-2 has-focus-visible:ring-itinera-accent/30">
+                  <input type="radio" class="sr-only" formControlName="moneda" [value]="opcion.valor" />
+                  {{ opcion.texto }}
+                </label>
+              }
+            </div>
+          </fieldset>
           <div>
-            <label for="importe" class="mb-1.5 block text-sm font-medium">Importe <span class="text-red-600">*</span></label>
-            <app-input-moneda idCampo="importe" formControlName="importe" />
+            <div class="mb-1.5 flex items-center justify-between gap-3">
+              <label for="importe" class="text-sm font-medium">Importe <span class="text-red-600">*</span></label>
+              @if (!enPesos() || cotizacion()) {
+                <button type="button" class="text-xs text-itinera-muted underline underline-offset-4 hover:text-itinera-foreground" (click)="usarSaldoCompleto()">
+                  Saldo completo: {{ saldoEnMoneda() | moneda:2:(enPesos() ? 'ARS' : 'USD') }}
+                </button>
+              }
+            </div>
+            <app-input-moneda idCampo="importe" [prefijo]="enPesos() ? 'ARS' : 'USD'" formControlName="importe" />
+            @if (enPesos()) {
+              @if (cotizacion(); as actual) {
+                <p class="mt-1.5 text-xs text-itinera-muted">
+                  Equivale a <strong class="text-itinera-foreground">{{ equivalente() | moneda:2 }}</strong>, a {{ actual.valor | moneda:2:'ARS' }} por dólar (cotización del {{ actual.fecha | date:'dd/MM/yyyy' }}).
+                </p>
+              } @else if (cotizacionCargada()) {
+                <p class="mt-1.5 text-xs text-red-700">No hay una cotización cargada para esa fecha. La carga el administrador de la agencia.</p>
+              }
+            }
+            @if (superaElSaldo()) {
+              <p class="mt-1.5 text-xs text-red-700">Supera el saldo pendiente.</p>
+            }
           </div>
           <div>
             <label for="fechaPago" class="mb-1.5 block text-sm font-medium">Fecha <span class="text-red-600">*</span></label>
@@ -162,7 +210,7 @@
           }
           <div class="flex justify-end gap-2 border-t pt-5">
             <button type="button" class="rounded-lg border px-4 py-2.5 text-sm" [disabled]="procesando()" (click)="cerrarModalPago()">Cancelar</button>
-            <button type="submit" class="rounded-lg bg-itinera-foreground px-4 py-2.5 text-sm font-semibold text-itinera-background disabled:opacity-50" [disabled]="formularioPago.invalid || procesando()">
+            <button type="submit" class="rounded-lg bg-itinera-foreground px-4 py-2.5 text-sm font-semibold text-itinera-background disabled:opacity-50" [disabled]="!puedeGuardarPago()">
               {{ procesando() ? 'Guardando…' : 'Registrar pago' }}
             </button>
           </div>

@@ -1,8 +1,10 @@
+using Itinera.Application.Common.Auditoria;
 using Itinera.Application.Common.Services;
 using Itinera.Application.Common.Paginacion;
 using Itinera.Application.Common.Exceptions;
 using Itinera.Application.Common.Interfaces;
 using Itinera.Application.Conceptos.Interfaces;
+using Itinera.Application.Cotizaciones.Interfaces;
 using Itinera.Application.Facturacion.Dtos;
 using Itinera.Application.Facturacion.Interfaces;
 using Itinera.Application.Facturacion.Mappers;
@@ -17,19 +19,19 @@ public sealed class FacturaService(
     IFacturaRepository facturaRepository,
     IPropuestaRepository propuestaRepository,
     IConceptoFacturaRepository conceptoRepository,
-    IAuditoriaService auditoriaService)
+    ICotizacionRepository cotizacionRepository,
+    IAuditoriaService auditoriaService,
+    IUnidadDeTrabajo unidadDeTrabajo)
     : PaginadoService<Factura, FacturaResponse, ListadoComercialRequest>(facturaRepository), IFacturaService
 {
     private readonly IFacturaRepository _facturaRepository = facturaRepository;
     private readonly IPropuestaRepository _propuestaRepository = propuestaRepository;
     private readonly IConceptoFacturaRepository _conceptoRepository = conceptoRepository;
     private readonly IAuditoriaService _auditoriaService = auditoriaService;
+    private readonly IUnidadDeTrabajo _unidadDeTrabajo = unidadDeTrabajo;
 
     public async Task<FacturaResponse> CrearAsync(CrearFacturaRequest request)
     {
-        if (request.Detalles is null || request.Detalles.Count == 0)
-            throw new ArgumentException("La factura debe tener al menos un concepto.", nameof(request));
-
         Propuesta propuesta = await ObtenerPropuestaAsync(request.PropuestaId);
 
         if (propuesta.Estado != EstadoPropuesta.Aceptada)
@@ -51,6 +53,7 @@ public sealed class FacturaService(
             .GetSiguienteNumeroAsync(propuesta.EmpresaId);
         var constructor = ConstructorFactura
             .Para(propuesta, $"FAC-{numeroSecuencial:000000}", fechaVencimiento)
+            .ConCotizacion(await cotizacionRepository.GetVigenteAsync(DateOnly.FromDateTime(FechaComercial.Hoy())))
             .ConCostoDelViaje();
 
         var conceptos = (await _conceptoRepository.GetAllAsync())
@@ -70,13 +73,17 @@ public sealed class FacturaService(
 
         var factura = constructor.Construir();
 
-        await _facturaRepository.AddAsync(factura);
-        await _auditoriaService.RegistrarAsync(
-            AccionAuditoria.CrearFactura,
-            nameof(Factura),
-            factura.Id);
+        return await _unidadDeTrabajo.EjecutarAsync(async () =>
+        {
+            await _facturaRepository.AddAsync(factura);
+            await _auditoriaService.RegistrarAsync(
+                AccionAuditoria.CrearFactura,
+                nameof(Factura),
+                factura.Id,
+                FotoAuditoria.De(factura).Describir());
 
-        return FacturaMapper.ToResponse(factura);
+            return FacturaMapper.ToResponse(factura);
+        });
     }
 
     public async Task<FacturaResponse> ObtenerPorIdAsync(int id)
@@ -100,32 +107,67 @@ public sealed class FacturaService(
             throw new ArgumentException(
                 "El importe del pago debe ser mayor a cero.",
                 nameof(request));
-        factura.RegistrarPago(new Pago(
-            request.Importe,
-            FechaUtc(request.Fecha),
-            request.MedioPago));
 
-        await _facturaRepository.UpdateAsync(factura);
-        await _auditoriaService.RegistrarAsync(
-            AccionAuditoria.RegistrarPagoFactura,
-            nameof(Factura),
-            factura.Id,
-            request.Importe.ToString("F2"));
+        var antes = FotoAuditoria.De(factura);
+        var pago = await CrearPagoAsync(request);
+        factura.RegistrarPago(pago);
 
-        return FacturaMapper.ToResponse(factura);
+        return await GuardarAsync(
+            factura, antes, AccionAuditoria.RegistrarPagoFactura, $"{Describir(pago)}; ");
     }
+
+    private async Task<Pago> CrearPagoAsync(RegistrarPagoRequest request)
+    {
+        var fecha = FechaUtc(request.Fecha);
+        if (request.Moneda == Moneda.USD)
+            return new Pago(request.Importe, fecha, request.MedioPago);
+
+        var dia = DateOnly.FromDateTime(request.Fecha);
+        var cotizacion = await cotizacionRepository.GetVigenteAsync(dia)
+            ?? throw new InvalidOperationException($"No hay una cotización cargada para el {dia:dd/MM/yyyy}.");
+
+        if (request.Cotizacion != cotizacion.Valor)
+            throw new InvalidOperationException("La cotización cambió. Revisá el importe y volvé a registrar el pago.");
+
+        return Pago.EnPesos(request.Importe, cotizacion, fecha, request.MedioPago);
+    }
+
+    private static string Describir(Pago pago)
+        => DetalleAuditoria.DescribirValores(pago.CotizacionAplicada is decimal cotizacion
+            ?
+            [
+                ("Pago en ARS", pago.ImporteRecibido),
+                ("Cotización", cotizacion),
+                ("Equivale a USD", pago.Importe),
+                ("Medio de pago", pago.MedioPago)
+            ]
+            : [("Pago en USD", pago.Importe), ("Medio de pago", pago.MedioPago)]);
 
     public async Task AnularAsync(int id)
     {
         var factura = await ObtenerFacturaAsync(id);
+        var antes = FotoAuditoria.De(factura);
         factura.Anular();
 
-        await _facturaRepository.UpdateAsync(factura);
-        await _auditoriaService.RegistrarAsync(
-            AccionAuditoria.AnularFactura,
-            nameof(Factura),
-            factura.Id);
+        await GuardarAsync(factura, antes, AccionAuditoria.AnularFactura);
     }
+
+    private Task<FacturaResponse> GuardarAsync(
+        Factura factura,
+        FotoAuditoria antes,
+        AccionAuditoria accion,
+        string detalleInicial = "")
+        => _unidadDeTrabajo.EjecutarAsync(async () =>
+        {
+            await _facturaRepository.UpdateAsync(factura);
+            await _auditoriaService.RegistrarAsync(
+                accion,
+                nameof(Factura),
+                factura.Id,
+                detalleInicial + antes.DescribirCambiosHasta(FotoAuditoria.De(factura)));
+
+            return FacturaMapper.ToResponse(factura);
+        });
 
     protected override List<FacturaResponse> Convertir(IEnumerable<Factura> entidades)
         => FacturaMapper.ToResponse(entidades);

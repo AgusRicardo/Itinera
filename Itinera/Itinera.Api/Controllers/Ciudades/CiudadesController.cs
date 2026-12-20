@@ -14,7 +14,7 @@ public class CiudadesController(ICiudadService ciudadService)
     private readonly ICiudadService _ciudadService = ciudadService;
 
     [HttpPost]
-    [Authorize(Policy = Permisos.CatalogosOperativosGestionar)]
+    [Authorize(Policy = Permisos.CiudadesCrear)]
     [ProducesResponseType(typeof(CiudadResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -48,7 +48,7 @@ public class CiudadesController(ICiudadService ciudadService)
     }
 
     [HttpPut("{id:int}")]
-    [Authorize(Policy = Permisos.CatalogosOperativosGestionar)]
+    [Authorize(Policy = Permisos.CiudadesModificar)]
     [ProducesResponseType(typeof(CiudadResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -60,7 +60,7 @@ public class CiudadesController(ICiudadService ciudadService)
     }
 
     [HttpDelete("{id:int}")]
-    [Authorize(Policy = Permisos.CatalogosOperativosGestionar)]
+    [Authorize(Policy = Permisos.CiudadesEliminar)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Eliminar(int id)

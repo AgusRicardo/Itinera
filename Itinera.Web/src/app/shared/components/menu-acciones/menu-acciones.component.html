@@ -1,16 +1,18 @@
-<button
-  type="button"
-  aria-label="Abrir acciones"
-  [attr.aria-expanded]="abierto()"
-  class="rounded-md p-2 text-itinera-muted transition-colors hover:bg-itinera-secondary hover:text-itinera-foreground"
-  (click)="alternar($event)"
->
-  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-    <circle cx="5" cy="12" r="1.5" />
-    <circle cx="12" cy="12" r="1.5" />
-    <circle cx="19" cy="12" r="1.5" />
-  </svg>
-</button>
+@if (permitidas().length) {
+  <button
+    type="button"
+    aria-label="Abrir acciones"
+    [attr.aria-expanded]="abierto()"
+    class="rounded-md p-2 text-itinera-muted transition-colors hover:bg-itinera-secondary hover:text-itinera-foreground"
+    (click)="alternar($event)"
+  >
+    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <circle cx="5" cy="12" r="1.5" />
+      <circle cx="12" cy="12" r="1.5" />
+      <circle cx="19" cy="12" r="1.5" />
+    </svg>
+  </button>
+}
 
 @if (abierto()) {
   <div
@@ -18,7 +20,7 @@
     [style.top]="posicion().top"
     [style.left]="posicion().left"
   >
-    @for (accion of acciones(); track accion.texto) {
+    @for (accion of permitidas(); track accion.texto) {
       @if (accion.ruta) {
         <a
           [routerLink]="accion.ruta"

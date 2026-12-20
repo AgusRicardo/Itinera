@@ -28,6 +28,7 @@ public static class ItinerarioGeneradoMapper
                     ActividadId = actividad.ActividadId,
                     Nombre = actividad.Nombre,
                     Descripcion = actividad.Descripcion,
+                    CostoBase = actividad.CostoBase,
                     CostoFinal = actividad.CostoFinal,
                     DuracionEstimada = actividad.DuracionEstimada,
                     FechaHoraInicio = actividad.FechaHoraInicio,

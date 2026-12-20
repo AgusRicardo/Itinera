@@ -14,12 +14,12 @@ public class FacturaConfiguration : IEntityTypeConfiguration<Factura>
         builder.Property(x => x.Numero)
                .IsRequired()
                .HasMaxLength(50);
-        builder.HasIndex(x => x.Numero)
-               .IsUnique();
 
         builder.Property(x => x.ImporteTotal)
                .HasPrecision(18, 2);
         builder.Property(x => x.SaldoPendiente)
+               .HasPrecision(18, 2);
+        builder.Property(x => x.CotizacionEmision)
                .HasPrecision(18, 2);
         builder.HasIndex(x => new { x.EmpresaId, x.Numero })
                .IsUnique();

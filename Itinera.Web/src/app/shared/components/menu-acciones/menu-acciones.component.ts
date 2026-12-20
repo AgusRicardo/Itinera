@@ -1,5 +1,6 @@
-import { Component, ElementRef, inject, input, signal } from '@angular/core';
+import { Component, ElementRef, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { AutenticacionService } from '../../../core/services/autenticacion.service';
 import { AccionMenu } from './accion-menu';
 
 @Component({
@@ -16,14 +17,19 @@ import { AccionMenu } from './accion-menu';
 export class MenuAccionesComponent {
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
 
+  private readonly autenticacion = inject(AutenticacionService);
+
   readonly acciones = input.required<AccionMenu[]>();
+
+  protected readonly permitidas = computed(() =>
+    this.acciones().filter(accion => !accion.permiso || this.autenticacion.tienePermiso(accion.permiso)));
 
   protected readonly abierto = signal(false);
   protected readonly posicion = signal({ top: '0px', left: '0px' });
 
   protected alternar(event: MouseEvent): void {
     const rectangulo = (event.currentTarget as HTMLElement).getBoundingClientRect();
-    const alto = this.acciones().length * 36 + 14;
+    const alto = this.permitidas().length * 36 + 14;
     const entraAbajo = rectangulo.bottom + 4 + alto <= window.innerHeight;
     this.posicion.set({
       top: `${entraAbajo ? rectangulo.bottom + 4 : rectangulo.top - 4 - alto}px`,

@@ -42,9 +42,9 @@ public sealed class ConceptoFacturaRepository(AppDbContext context)
         var ordenada = filtro.Orden switch
         {
             "precio" => consulta.OrderBy(concepto => concepto.Porcentaje != null)
-                .ThenBy(concepto => concepto.Precio * (filtro.Descendente ? -1 : 1)),
+                .ThenBy(concepto => concepto.Precio * (concepto.EsDescuento ? -1 : 1) * (filtro.Descendente ? -1 : 1)),
             "porcentaje" => consulta.OrderBy(concepto => concepto.Porcentaje == null)
-                .ThenBy(concepto => concepto.Porcentaje * (filtro.Descendente ? -1 : 1)),
+                .ThenBy(concepto => concepto.Porcentaje * (concepto.EsDescuento ? -1 : 1) * (filtro.Descendente ? -1 : 1)),
             _ => consulta.OrdenarPor(concepto => concepto.Descripcion, filtro.Descendente)
         };
 

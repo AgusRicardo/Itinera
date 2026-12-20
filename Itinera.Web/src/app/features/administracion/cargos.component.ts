@@ -10,10 +10,12 @@ import { ConfirmacionService } from '../../core/services/confirmacion.service';
 import { ToastrService } from '../../core/services/toastr.service';
 import { textoRequerido } from '../../core/utils/validadores';
 import { EncabezadoComponent } from '../../shared/components/encabezado/encabezado.component';
+import { ConPermisoDirective } from '../../shared/directives/con-permiso.directive';
 
 @Component({
   selector: 'app-cargos',
   imports: [
+    ConPermisoDirective,
     ReactiveFormsModule,
     MenuAccionesComponent,
     MenuPrincipalComponent,
@@ -44,8 +46,8 @@ export class CargosComponent {
 
   protected acciones(cargo: Cargo): AccionMenu[] {
     return [
-      { texto: 'Editar', ejecutar: () => this.abrirModal(cargo) },
-      { texto: 'Eliminar', peligro: true, ejecutar: () => this.eliminar(cargo) }
+      { texto: 'Editar', permiso: 'cargos.modificar', ejecutar: () => this.abrirModal(cargo) },
+      { texto: 'Eliminar', permiso: 'cargos.eliminar', peligro: true, ejecutar: () => this.eliminar(cargo) }
     ];
   }
 

@@ -52,6 +52,7 @@ export class ArmarItinerarioComponent {
   protected readonly diaAbierto = signal<string | null>(null);
   protected readonly diaElegido = signal<string | null>(null);
   protected readonly busqueda = signal('');
+  protected readonly conSugeridas = signal(false);
   protected readonly horaNueva = signal('10:00');
   protected readonly guardando = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -137,12 +138,23 @@ export class ArmarItinerarioComponent {
     }));
   });
 
-  protected readonly opciones = computed(() => {
+  private readonly disponibles = computed(() => {
     const texto = sinTildes(this.busqueda().trim());
 
     return this.catalogo().filter(actividad =>
       sinTildes(actividad.nombre).includes(texto)
       && !this.actividades().some(item => item.actividadId === actividad.id));
+  });
+
+  /** Las que recomendó la IA en otros viajes se muestran aparte: no las cargó la agencia. */
+  protected readonly sugeridas = computed(() =>
+    this.disponibles().filter(actividad => actividad.generadoPorIA && !this.esPedida(actividad.id)));
+
+  protected readonly opciones = computed(() => {
+    const sugeridas = this.sugeridas();
+    const propias = this.disponibles().filter(actividad => !sugeridas.includes(actividad));
+
+    return this.conSugeridas() ? [...propias, ...sugeridas] : propias;
   });
 
   constructor() {

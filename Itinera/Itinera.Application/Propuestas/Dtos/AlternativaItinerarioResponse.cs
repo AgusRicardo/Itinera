@@ -10,9 +10,11 @@ public sealed class AlternativaItinerarioResponse
 
 public sealed class ActividadAlternativaResponse
 {
+    /// <summary>Vacío si la recomendó la IA y todavía no está en el catálogo: se guarda al elegir la alternativa.</summary>
     public int? ActividadId { get; set; }
     public string Nombre { get; set; } = string.Empty;
     public string Descripcion { get; set; } = string.Empty;
+    public decimal CostoBase { get; set; }
     public decimal CostoFinal { get; set; }
     public int DuracionEstimada { get; set; }
     public DateTime FechaHoraInicio { get; set; }

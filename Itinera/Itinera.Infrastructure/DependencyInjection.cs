@@ -1,3 +1,6 @@
+using Itinera.Application.Auditoria.Interfaces;
+using Itinera.Application.Cobranzas.Interfaces;
+using Itinera.Application.Cotizaciones.Interfaces;
 using Itinera.Application.Rendimiento.Interfaces;
 ﻿using Itinera.Application.Common.Paginacion;
 using Itinera.Security.Application.Dtos;
@@ -40,6 +43,7 @@ public static class DependencyInjection
     {
         services.AddScoped<IPropuestaRepository, PropuestaRepository>();
         services.AddScoped<IRendimientoRepository, RendimientoRepository>();
+        services.AddScoped<IAuditoriaRepository, AuditoriaRepository>();
         services.AddScoped<IClienteRepository, ClienteRepository>();
         services.AddScoped<IEmpresaClienteRepository, EmpresaClienteRepository>();
         services.AddScoped<IEmpleadoRepository, EmpleadoRepository>();
@@ -52,6 +56,8 @@ public static class DependencyInjection
         services.AddScoped<IEstadoPropuestaRepository, EstadoPropuestaRepository>();
         services.AddScoped<IEstadoFacturaRepository, EstadoFacturaRepository>();
         services.AddScoped<IFacturaRepository, FacturaRepository>();
+        services.AddScoped<ICotizacionRepository, CotizacionRepository>();
+        services.AddScoped<ICobranzasRepository, CobranzasRepository>();
         services.AddScoped<IConceptoFacturaRepository, ConceptoFacturaRepository>();
         services.AddScoped<IEtiquetaRepository, EtiquetaRepository>();
 
@@ -81,6 +87,7 @@ public static class DependencyInjection
         services.AddSingleton(planificacion);
         services.AddSingleton<PerfilIntensidadResolver>();
         services.AddScoped<IAuditoriaService, AuditoriaService>();
+        services.AddScoped<IUnidadDeTrabajo, UnidadDeTrabajo>();
         services.AddScoped<IRegistroAccesos, RegistroAccesos>();
 
         services.AddScoped<IOnboardingService, OnboardingService>();

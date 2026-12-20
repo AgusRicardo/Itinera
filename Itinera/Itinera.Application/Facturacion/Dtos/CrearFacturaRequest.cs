@@ -10,8 +10,8 @@ public sealed class CrearFacturaRequest
     [Required]
     public DateTime FechaVencimiento { get; set; }
 
+    /// <summary>Cargos y descuentos que se aplican al costo del viaje. Puede ir vacío para facturar solo el viaje.</summary>
     [Required]
-    [MinLength(1)]
     public List<CrearDetalleFacturaRequest> Detalles { get; set; } = [];
 }
 
