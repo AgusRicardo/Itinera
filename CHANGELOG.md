@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.8.0](https://github.com/AgusRicardo/Itinera/compare/v1.7.0...v1.8.0) (2026-12-20)
+
+
+### Features
+
+* sistema bi-monetario, desglose de gastos en la factura, pantall… ([3f7ba7a](https://github.com/AgusRicardo/Itinera/commit/3f7ba7a80e2666218cd72403842d031dba36748d))
+* sistema bi-monetario, desglose de gastos en la factura, pantalla auditorio y correcciones ([806ee3a](https://github.com/AgusRicardo/Itinera/commit/806ee3a89dc92d6b7f432acce393b752256273a7))
+
 ## [1.7.0](https://github.com/AgusRicardo/Itinera/compare/v1.6.1...v1.7.0) (2026-11-29)
 
 
