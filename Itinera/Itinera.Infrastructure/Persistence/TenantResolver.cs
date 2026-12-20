@@ -12,7 +12,7 @@ public sealed class TenantResolver(
     public void Resolver()
     {
         tenantContext.EsAdministradorPlataforma =
-            currentUserService.TienePermiso(Permisos.PlataformaGestionarEmpresas);
+            currentUserService.TienePermiso(Permisos.PlataformaEmpresasVer);
 
         var usuarioId = currentUserService.UsuarioId;
         if (usuarioId is null)

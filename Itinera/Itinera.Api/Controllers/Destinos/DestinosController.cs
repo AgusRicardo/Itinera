@@ -14,7 +14,7 @@ public class DestinosController(IDestinoService destinoService)
     private readonly IDestinoService _destinoService = destinoService;
 
     [HttpPost]
-    [Authorize(Policy = Permisos.CatalogosOperativosGestionar)]
+    [Authorize(Policy = Permisos.DestinosCrear)]
     [ProducesResponseType(typeof(DestinoResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -48,7 +48,7 @@ public class DestinosController(IDestinoService destinoService)
     }
 
     [HttpPut("{id:int}")]
-    [Authorize(Policy = Permisos.CatalogosOperativosGestionar)]
+    [Authorize(Policy = Permisos.DestinosModificar)]
     [ProducesResponseType(typeof(DestinoResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -60,7 +60,7 @@ public class DestinosController(IDestinoService destinoService)
     }
 
     [HttpDelete("{id:int}")]
-    [Authorize(Policy = Permisos.CatalogosOperativosGestionar)]
+    [Authorize(Policy = Permisos.DestinosEliminar)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Eliminar(int id)

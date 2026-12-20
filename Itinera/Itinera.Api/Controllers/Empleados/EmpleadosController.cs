@@ -12,7 +12,7 @@ public class EmpleadosController(IEmpleadoService empleadoService) : ApiControll
     private readonly IEmpleadoService _empleadoService = empleadoService;
 
     [HttpPost]
-    [Authorize(Policy = Permisos.EmpleadosGestionar)]
+    [Authorize(Policy = Permisos.EmpleadosCrear)]
     [ProducesResponseType(typeof(EmpleadoResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -46,7 +46,7 @@ public class EmpleadosController(IEmpleadoService empleadoService) : ApiControll
     }
 
     [HttpPut("{id:int}")]
-    [Authorize(Policy = Permisos.EmpleadosGestionar)]
+    [Authorize(Policy = Permisos.EmpleadosModificar)]
     [ProducesResponseType(typeof(EmpleadoResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -58,7 +58,7 @@ public class EmpleadosController(IEmpleadoService empleadoService) : ApiControll
     }
 
     [HttpDelete("{id:int}")]
-    [Authorize(Policy = Permisos.EmpleadosGestionar)]
+    [Authorize(Policy = Permisos.EmpleadosDesactivar)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Eliminar(int id)

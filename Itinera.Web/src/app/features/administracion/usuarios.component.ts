@@ -27,10 +27,12 @@ import { CambiarPasswordComponent } from '../../shared/components/cambiar-passwo
 import { UsuarioPassword } from '../../shared/components/cambiar-password/usuario-password';
 import { telefonoValido, textoRequerido } from '../../core/utils/validadores';
 import { EstadoRegistro } from '../../core/enums/estados-vista';
+import { ConPermisoDirective } from '../../shared/directives/con-permiso.directive';
 
 @Component({
   selector: 'app-usuarios',
   imports: [
+    ConPermisoDirective,
     CambiarPasswordComponent,
     ReactiveFormsModule,
     MenuAccionesComponent,
@@ -138,9 +140,10 @@ export class UsuariosComponent {
   protected acciones(usuario: UsuarioAdministracion): AccionMenu[] {
     return [
       { texto: 'Roles y empresa', ejecutar: () => this.seleccionarUsuario(usuario) },
-      { texto: 'Restablecer contraseña', ejecutar: () => this.usuarioPassword.set(usuario) },
+      { texto: 'Restablecer contraseña', permiso: 'plataforma.usuarios.restablecer-clave', ejecutar: () => this.usuarioPassword.set(usuario) },
       {
         texto: usuario.activo ? 'Desactivar' : 'Activar',
+        permiso: usuario.activo ? 'plataforma.usuarios.desactivar' : 'plataforma.usuarios.activar',
         peligro: usuario.activo,
         deshabilitada: this.esUsuarioActual(usuario),
         ejecutar: () => this.cambiarEstado(usuario)

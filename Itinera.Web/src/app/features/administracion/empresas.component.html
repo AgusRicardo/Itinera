@@ -4,6 +4,7 @@
   <section class="mx-auto w-full max-w-7xl px-4 py-7 sm:px-6 lg:px-10 lg:py-10">
     <app-encabezado seccion="Administración" titulo="Empresas" descripcion="Gestioná las agencias y sus administradores iniciales.">
       <button
+        *appConPermiso="'plataforma.empresas.crear'"
         type="button"
         class="rounded-lg bg-itinera-foreground px-4 py-2.5 text-sm font-semibold text-itinera-background"
         (click)="abrirModal()"

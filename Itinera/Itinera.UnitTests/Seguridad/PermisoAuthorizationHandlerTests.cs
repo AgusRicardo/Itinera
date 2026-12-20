@@ -22,7 +22,7 @@ public class PermisoAuthorizationHandlerTests
     [Fact]
     public async Task NoConcedeCuandoElUsuarioNoTieneElPermiso()
     {
-        var contexto = CrearContexto(Permisos.ClientesVer, Permisos.SeguridadGestionar);
+        var contexto = CrearContexto(Permisos.ClientesVer, Permisos.ClientesModificar);
         var handler = new PermisoAuthorizationHandler();
 
         await handler.HandleAsync(contexto);

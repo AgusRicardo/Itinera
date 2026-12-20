@@ -23,10 +23,12 @@ import { FiltrosGrilla } from '../../core/models/pagina';
 import { telefonoValido, textoRequerido } from '../../core/utils/validadores';
 import { ClienteVista } from './cliente-vista';
 import { EstadoRegistro } from '../../core/enums/estados-vista';
+import { ConPermisoDirective } from '../../shared/directives/con-permiso.directive';
 
 @Component({
   selector: 'app-clientes',
   imports: [
+    ConPermisoDirective,
     ReactiveFormsModule,
     DatePipe,
     ColumnaOrdenableComponent,
@@ -90,16 +92,15 @@ export class ClientesComponent {
     });
   }
 
-  protected puedeGestionarClientes(): boolean {
-    return this.autenticacion.tienePermiso('clientes.gestionar');
-  }
+  protected readonly tieneAcciones = ['clientes.modificar', 'clientes.cambiar-estado']
+    .some(permiso => this.autenticacion.tienePermiso(permiso));
 
   protected acciones(cliente: ClienteVista): AccionMenu[] {
     return [
-      { texto: 'Editar', ejecutar: () => this.abrirEdicion(cliente) },
+      { texto: 'Editar', permiso: 'clientes.modificar', ejecutar: () => this.abrirEdicion(cliente) },
       cliente.estado === EstadoRegistro.Activo
-        ? { texto: 'Desactivar', peligro: true, ejecutar: () => this.desactivar(cliente) }
-        : { texto: 'Activar', ejecutar: () => this.activar(cliente) }
+        ? { texto: 'Desactivar', permiso: 'clientes.cambiar-estado', peligro: true, ejecutar: () => this.desactivar(cliente) }
+        : { texto: 'Activar', permiso: 'clientes.cambiar-estado', ejecutar: () => this.activar(cliente) }
     ];
   }
 

@@ -123,6 +123,14 @@ public sealed class AccesosYPasswordTests
         Assert.DoesNotContain(Permisos.RendimientoVer, Roles.PermisosDelAdministradorItinera);
     }
 
+    [Fact]
+    public void Solo_el_administrador_de_la_empresa_ve_la_auditoria()
+    {
+        Assert.Contains(Permisos.AuditoriaVer, Roles.PermisosDelAdministrador);
+        Assert.DoesNotContain(Permisos.AuditoriaVer, Roles.PermisosDelAgente);
+        Assert.DoesNotContain(Permisos.AuditoriaVer, Roles.PermisosDelAdministradorItinera);
+    }
+
     private ClaimsPrincipal Logueado()
         => new(new ClaimsIdentity([new Claim(JwtRegisteredClaimNames.Sub, _usuario.Id.ToString())], "Bearer"));
 

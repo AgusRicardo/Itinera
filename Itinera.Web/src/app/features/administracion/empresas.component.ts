@@ -17,10 +17,12 @@ import { FiltrosGrilla } from '../../core/models/pagina';
 import { GrillaPaginada } from '../../core/utils/grilla-paginada';
 import { cuitValido, telefonoValido, textoRequerido } from '../../core/utils/validadores';
 import { EstadoRegistro } from '../../core/enums/estados-vista';
+import { ConPermisoDirective } from '../../shared/directives/con-permiso.directive';
 
 @Component({
   selector: 'app-empresas',
   imports: [
+    ConPermisoDirective,
     ReactiveFormsModule,
     MenuAccionesComponent,
     EstadoComponent,
@@ -86,10 +88,10 @@ export class EmpresasComponent {
   }
 
   protected acciones(empresa: Empresa): AccionMenu[] {
-    const acciones: AccionMenu[] = [{ texto: 'Editar', ejecutar: () => this.abrirEdicion(empresa) }];
+    const acciones: AccionMenu[] = [{ texto: 'Editar', permiso: 'plataforma.empresas.modificar', ejecutar: () => this.abrirEdicion(empresa) }];
 
     if (empresa.activo) {
-      acciones.push({ texto: 'Desactivar', peligro: true, ejecutar: () => this.desactivar(empresa) });
+      acciones.push({ texto: 'Desactivar', permiso: 'plataforma.empresas.desactivar', peligro: true, ejecutar: () => this.desactivar(empresa) });
     }
 
     return acciones;

@@ -69,12 +69,16 @@ public class RolAdminService(ISecurityRepository repository) : IRolAdminService
 
         ValidarPermisosDePlataforma(usuario, new[] { permiso });
 
+        if (rol.Nombre == Roles.AdministradorItinera)
+            throw new InvalidOperationException(
+                "No se pueden quitar permisos al administrador de la plataforma: nadie más podría administrar la seguridad.");
+
         rol.QuitarPermiso(permiso);
         await repository.SaveAsync();
     }
 
     private static bool EsAdministradorPlataforma(ClaimsPrincipal usuario)
-        => usuario.HasClaim(Permisos.ClaimType, Permisos.PlataformaGestionarEmpresas);
+        => usuario.HasClaim(Permisos.ClaimType, Permisos.PlataformaEmpresasVer);
 
     private static void ValidarPermisosDePlataforma(ClaimsPrincipal usuario, IEnumerable<Permiso> permisos)
     {

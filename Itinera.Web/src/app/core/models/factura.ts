@@ -1,3 +1,5 @@
+import { Moneda } from '../enums/moneda';
+
 export interface Factura {
   id: number;
   numero: string;
@@ -5,6 +7,7 @@ export interface Factura {
   fechaVencimiento: string;
   importeTotal: number;
   saldoPendiente: number;
+  cotizacionEmision: number | null;
   estado: string;
   propuestaId: number;
   empresaId: number;
@@ -21,12 +24,17 @@ export interface DetalleFactura {
   precioUnitario: number;
   porcentaje: number | null;
   subTotal: number;
+  esDescuento: boolean;
+  grupo: string | null;
 }
 
 export interface PagoFactura {
   id: number;
   fecha: string;
   importe: number;
+  moneda: Moneda;
+  importeRecibido: number;
+  cotizacionAplicada: number | null;
   medioPago: string;
 }
 
@@ -41,6 +49,8 @@ export interface CrearFacturaRequest {
 
 export interface RegistrarPagoRequest {
   importe: number;
+  moneda: Moneda;
+  cotizacion: number | null;
   fecha: string;
   medioPago: string;
 }

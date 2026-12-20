@@ -98,6 +98,26 @@ export class RutasApiService {
     return `${this.apiUrl}/rendimiento`;
   }
 
+  get cotizaciones(): string {
+    return `${this.apiUrl}/cotizaciones`;
+  }
+
+  get cotizacionVigente(): string {
+    return `${this.cotizaciones}/vigente`;
+  }
+
+  get cobranzas(): string {
+    return `${this.apiUrl}/cobranzas`;
+  }
+
+  get auditoria(): string {
+    return `${this.apiUrl}/auditoria`;
+  }
+
+  get usuariosAuditoria(): string {
+    return `${this.auditoria}/usuarios`;
+  }
+
   exportar(ruta: string): string {
     return `${ruta}/exportar`;
   }
@@ -188,6 +208,10 @@ export class RutasApiService {
 
   presentarPropuesta(id: number): string {
     return `${this.propuestaPorId(id)}/presentar`;
+  }
+
+  pdfPropuesta(id: number): string {
+    return `${this.propuestaPorId(id)}/pdf`;
   }
 
   registrarRespuesta(id: number): string {

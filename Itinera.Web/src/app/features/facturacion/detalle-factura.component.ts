@@ -1,10 +1,15 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
+import { catchError, merge, of, startWith, switchMap } from 'rxjs';
 
-import { Factura } from '../../core/models/factura';
+import { Moneda } from '../../core/enums/moneda';
+import { Cotizacion } from '../../core/models/cotizacion';
+import { DetalleFactura, Factura } from '../../core/models/factura';
 import { AutenticacionService } from '../../core/services/autenticacion.service';
+import { CotizacionesService } from '../../core/services/cotizaciones.service';
 import { FacturasService } from '../../core/services/facturas.service';
 import { ToastrService } from '../../core/services/toastr.service';
 import { fechaLocalIso } from '../../core/utils/fechas';
@@ -33,8 +38,10 @@ import { EstadoFactura, estadosConSaldo } from '../../core/enums/estado-factura'
 })
 export class DetalleFacturaComponent {
   protected readonly EstadoFactura = EstadoFactura;
+  protected readonly Moneda = Moneda;
   private readonly ruta = inject(ActivatedRoute);
   private readonly facturasService = inject(FacturasService);
+  private readonly cotizacionesService = inject(CotizacionesService);
   private readonly autenticacion = inject(AutenticacionService);
   private readonly formularioConstructor = inject(FormBuilder);
   private readonly confirmacion = inject(ConfirmacionService);
@@ -47,13 +54,82 @@ export class DetalleFacturaComponent {
   protected readonly error = signal<string | null>(null);
 
   protected readonly formularioPago = this.formularioConstructor.nonNullable.group({
+    moneda: [Moneda.USD],
     importe: [0, [Validators.required, Validators.min(0.01)]],
     fecha: [this.fechaHoy(), Validators.required],
     medioPago: ['', [textoRequerido, Validators.maxLength(100)]]
   });
 
+  private readonly pago = toSignal(
+    this.formularioPago.valueChanges.pipe(startWith(null)),
+    { initialValue: null });
+  protected readonly cotizacion = signal<Cotizacion | null>(null);
+  protected readonly cotizacionCargada = signal(false);
+  protected readonly enPesos = computed(() => this.pago()?.moneda === Moneda.ARS);
+
+  /** Lo que se va a descontar del saldo, en dólares. */
+  protected readonly equivalente = computed(() => {
+    const importe = this.pago()?.importe ?? 0;
+
+    return this.enPesos() ? this.redondear(importe / (this.cotizacion()?.valor ?? Infinity)) : importe;
+  });
+
+  protected readonly superaElSaldo = computed(() =>
+    this.equivalente() > (this.factura()?.saldoPendiente ?? 0));
+
+  /** El saldo en la moneda elegida. */
+  protected readonly saldoEnMoneda = computed(() => {
+    const saldo = this.factura()?.saldoPendiente ?? 0;
+
+    return this.enPesos() ? this.redondear(saldo * (this.cotizacion()?.valor ?? 0)) : saldo;
+  });
+
+  /** Actividades agrupadas por destino y, al final, los conceptos. */
+  protected readonly grupos = computed(() => {
+    const grupos = new Map<string, DetalleFactura[]>();
+    for (const detalle of this.factura()?.detalles ?? []) {
+      const nombre = detalle.grupo ?? (detalle.esDescuento ? 'Descuentos' : 'Conceptos');
+      grupos.set(nombre, [...(grupos.get(nombre) ?? []), detalle]);
+    }
+
+    return Array.from(grupos, ([nombre, detalles]) => ({
+      nombre,
+      detalles,
+      subtotal: detalles.reduce((suma, detalle) => suma + detalle.subTotal, 0)
+    }));
+  });
+
   constructor() {
     this.cargarFactura();
+
+    const { moneda, fecha } = this.formularioPago.controls;
+    merge(moneda.valueChanges, fecha.valueChanges).pipe(
+      switchMap(() => {
+        this.cotizacion.set(null);
+        this.cotizacionCargada.set(false);
+
+        return moneda.value === Moneda.ARS && fecha.value
+          ? this.cotizacionesService.obtenerVigente(fecha.value).pipe(catchError(() => of(null)))
+          : of(null);
+      }),
+      takeUntilDestroyed()
+    ).subscribe(cotizacion => {
+      this.cotizacion.set(cotizacion);
+      this.cotizacionCargada.set(true);
+    });
+
+    moneda.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.formularioPago.controls.importe.setValue(0));
+  }
+
+  protected usarSaldoCompleto(): void {
+    this.formularioPago.controls.importe.setValue(this.saldoEnMoneda());
+  }
+
+  protected puedeGuardarPago(): boolean {
+    return this.formularioPago.valid
+      && !this.procesando()
+      && !this.superaElSaldo()
+      && this.equivalente() > 0;
   }
 
   protected puedeRegistrarPago(): boolean {
@@ -71,6 +147,7 @@ export class DetalleFacturaComponent {
 
   protected abrirModalPago(): void {
     this.formularioPago.reset({
+      moneda: Moneda.USD,
       importe: 0,
       fecha: this.fechaHoy(),
       medioPago: ''
@@ -86,13 +163,16 @@ export class DetalleFacturaComponent {
 
   protected registrarPago(): void {
     const actual = this.factura();
-    if (!actual || this.formularioPago.invalid) {
+    if (!actual || !this.puedeGuardarPago()) {
       this.formularioPago.markAllAsTouched();
       return;
     }
 
     this.procesando.set(true);
-    this.facturasService.registrarPago(actual.id, this.formularioPago.getRawValue()).subscribe({
+    this.facturasService.registrarPago(actual.id, {
+      ...this.formularioPago.getRawValue(),
+      cotizacion: this.cotizacion()?.valor ?? null
+    }).subscribe({
       next: factura => {
         this.factura.set(factura);
         this.procesando.set(false);
@@ -155,6 +235,10 @@ export class DetalleFacturaComponent {
         this.cargando.set(false);
       }
     });
+  }
+
+  private redondear(importe: number): number {
+    return Math.round((importe + Number.EPSILON) * 100) / 100;
   }
 
   protected fechaHoy(): string {

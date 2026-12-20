@@ -18,10 +18,12 @@ import { ModalComponent } from '../../shared/components/modal/modal.component';
 import { SelectorComponent } from '../../shared/components/selector/selector.component';
 import { OpcionSelector } from '../../shared/components/selector/opcion-selector';
 import { TablaComponent } from '../../shared/components/tabla/tabla.component';
+import { ConPermisoDirective } from '../../shared/directives/con-permiso.directive';
 
 @Component({
   selector: 'app-destinos',
   imports: [
+    ConPermisoDirective,
     ReactiveFormsModule,
     ColumnaOrdenableComponent,
     EncabezadoComponent,
@@ -62,8 +64,8 @@ export class DestinosComponent {
 
   protected acciones(destino: DestinoApi): AccionMenu[] {
     return [
-      { texto: 'Editar', ejecutar: () => this.abrir(destino) },
-      { texto: 'Eliminar', peligro: true, ejecutar: () => this.eliminar(destino) }
+      { texto: 'Editar', permiso: 'destinos.modificar', ejecutar: () => this.abrir(destino) },
+      { texto: 'Eliminar', permiso: 'destinos.eliminar', peligro: true, ejecutar: () => this.eliminar(destino) }
     ];
   }
 

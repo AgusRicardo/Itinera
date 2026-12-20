@@ -10,7 +10,8 @@ public static class ConceptoFacturaMapper
         Id = concepto.Id,
         Descripcion = concepto.Descripcion,
         Precio = concepto.Precio,
-        Porcentaje = concepto.Porcentaje
+        Porcentaje = concepto.Porcentaje,
+        EsDescuento = concepto.EsDescuento
     };
 
     public static List<ConceptoFacturaResponse> ToResponse(IEnumerable<ConceptoFactura> conceptos)

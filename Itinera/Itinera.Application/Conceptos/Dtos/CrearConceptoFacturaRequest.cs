@@ -13,4 +13,6 @@ public sealed class CrearConceptoFacturaRequest
 
     [Range(0.01, 100)]
     public decimal? Porcentaje { get; set; }
+
+    public bool EsDescuento { get; set; }
 }

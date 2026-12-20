@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Itinera.Infrastructure.Persistence;
+namespace Itinera.Domain.Common;
 
 /// <summary>
 /// Arma el texto que se guarda en el detalle de la auditoría: qué valor tenía cada campo y cuál tiene ahora.
@@ -20,6 +20,9 @@ public static class DetalleAuditoria
     public static string DescribirValores(IEnumerable<(string Campo, object? Valor)> valores)
         => Recortar(string.Join("; ", valores.Select(valor => $"{valor.Campo}: {Mostrar(valor.Campo, valor.Valor)}")));
 
+    public static string FormatearImporte(decimal importe)
+        => importe.ToString("0.##", CultureInfo.InvariantCulture);
+
     private static string Mostrar(string campo, object? valor)
     {
         if (CamposSensibles.Contains(campo))
@@ -30,6 +33,7 @@ public static class DetalleAuditoria
             null => null,
             DateTime fecha => fecha.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture),
             DateOnly fecha => fecha.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture),
+            decimal importe => FormatearImporte(importe),
             bool logico => logico ? "Sí" : "No",
             IFormattable formateable => formateable.ToString(null, CultureInfo.InvariantCulture),
             _ => valor.ToString()

@@ -14,7 +14,7 @@ public class PaisesController(IPaisService paisService)
     private readonly IPaisService _paisService = paisService;
 
     [HttpPost]
-    [Authorize(Policy = Permisos.CatalogosOperativosGestionar)]
+    [Authorize(Policy = Permisos.PaisesCrear)]
     [ProducesResponseType(typeof(PaisResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<PaisResponse>> Crear(CrearPaisRequest request)
@@ -47,7 +47,7 @@ public class PaisesController(IPaisService paisService)
     }
 
     [HttpPut("{id:int}")]
-    [Authorize(Policy = Permisos.CatalogosOperativosGestionar)]
+    [Authorize(Policy = Permisos.PaisesModificar)]
     [ProducesResponseType(typeof(PaisResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -59,7 +59,7 @@ public class PaisesController(IPaisService paisService)
     }
 
     [HttpDelete("{id:int}")]
-    [Authorize(Policy = Permisos.CatalogosOperativosGestionar)]
+    [Authorize(Policy = Permisos.PaisesEliminar)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Eliminar(int id)

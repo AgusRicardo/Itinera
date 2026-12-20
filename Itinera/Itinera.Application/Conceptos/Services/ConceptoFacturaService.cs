@@ -30,7 +30,8 @@ public sealed class ConceptoFacturaService(
             ?? throw new InvalidOperationException("No se pudo determinar la empresa del usuario.");
         await ValidarDescripcionAsync(request.Descripcion, null);
 
-        var concepto = new ConceptoFactura(request.Descripcion, request.Precio, empresaId, request.Porcentaje);
+        var concepto = new ConceptoFactura(
+            request.Descripcion, request.Precio, empresaId, request.Porcentaje, request.EsDescuento);
         await _conceptoRepository.AddAsync(concepto);
 
         return ConceptoFacturaMapper.ToResponse(concepto);
@@ -41,7 +42,7 @@ public sealed class ConceptoFacturaService(
         var concepto = await ObtenerConceptoById(id);
         await ValidarDescripcionAsync(request.Descripcion, id);
 
-        concepto.Actualizar(request.Descripcion, request.Precio, request.Porcentaje);
+        concepto.Actualizar(request.Descripcion, request.Precio, request.Porcentaje, request.EsDescuento);
         await _conceptoRepository.UpdateAsync(concepto);
 
         return ConceptoFacturaMapper.ToResponse(concepto);

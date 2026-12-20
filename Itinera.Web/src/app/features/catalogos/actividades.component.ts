@@ -22,10 +22,12 @@ import { SelectorComponent } from '../../shared/components/selector/selector.com
 import { OpcionSelector } from '../../shared/components/selector/opcion-selector';
 import { TablaComponent } from '../../shared/components/tabla/tabla.component';
 import { MonedaPipe } from '../../shared/pipes/moneda.pipe';
+import { ConPermisoDirective } from '../../shared/directives/con-permiso.directive';
 
 @Component({
   selector: 'app-actividades',
   imports: [
+    ConPermisoDirective,
     ReactiveFormsModule,
     ColumnaOrdenableComponent,
     EncabezadoComponent,
@@ -90,8 +92,8 @@ export class ActividadesComponent {
 
   protected acciones(actividad: ActividadDisponible): AccionMenu[] {
     return [
-      { texto: 'Editar', ejecutar: () => this.abrir(actividad) },
-      { texto: 'Eliminar', peligro: true, ejecutar: () => this.eliminar(actividad) }
+      { texto: 'Editar', permiso: 'actividades.modificar', ejecutar: () => this.abrir(actividad) },
+      { texto: 'Eliminar', permiso: 'actividades.eliminar', peligro: true, ejecutar: () => this.eliminar(actividad) }
     ];
   }
 

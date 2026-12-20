@@ -314,9 +314,19 @@ public class Propuesta
         CambiarEstado(EstadoPropuesta.Borrador);
     }
 
-    public void Eliminar() => CambiarEstado(EstadoPropuesta.Eliminada);
+    public Factura? ObtenerFacturaActiva()
+        => Facturas.FirstOrDefault(factura => factura.Estado != EstadoFactura.Anulada);
 
-    private void AsegurarItinerariosCompletos()
+    public void Eliminar()
+    {
+        if (ObtenerFacturaActiva() is { } factura)
+            throw new InvalidOperationException(
+                $"No se puede eliminar la propuesta porque tiene la factura {factura.Numero}. Anulala primero.");
+
+        CambiarEstado(EstadoPropuesta.Eliminada);
+    }
+
+    public void AsegurarItinerariosCompletos()
     {
         if (!TieneItinerariosCompletos())
             throw new InvalidOperationException(

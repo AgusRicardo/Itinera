@@ -17,10 +17,12 @@ import { textoRequerido } from '../../core/utils/validadores';
 import { EncabezadoComponent } from '../../shared/components/encabezado/encabezado.component';
 import { FiltrosGrillaComponent } from '../../shared/components/filtros-grilla/filtros-grilla.component';
 import { TablaComponent } from '../../shared/components/tabla/tabla.component';
+import { ConPermisoDirective } from '../../shared/directives/con-permiso.directive';
 
 @Component({
   selector: 'app-conceptos',
   imports: [
+    ConPermisoDirective,
     ReactiveFormsModule,
     ColumnaOrdenableComponent,
     InputMonedaComponent,
@@ -46,10 +48,12 @@ export class ConceptosComponent {
   protected readonly editando = signal<Concepto | null>(null);
   protected readonly modalAbierto = signal(false);
   protected readonly guardando = signal(false);
-  protected readonly puedeGestionar = this.autenticacion.tienePermiso('conceptos.gestionar');
+  protected readonly tieneAcciones = ['conceptos.modificar', 'conceptos.eliminar']
+    .some(permiso => this.autenticacion.tienePermiso(permiso));
 
   protected readonly formulario = this.formularioConstructor.nonNullable.group({
     descripcion: ['', [textoRequerido, Validators.maxLength(300)]],
+    esDescuento: [false],
     esPorcentaje: [false],
     precio: [0, [Validators.required, Validators.min(0)]],
     porcentaje: [10, [Validators.required, Validators.min(0.01), Validators.max(100)]]
@@ -57,8 +61,8 @@ export class ConceptosComponent {
 
   protected acciones(concepto: Concepto): AccionMenu[] {
     return [
-      { texto: 'Editar', ejecutar: () => this.abrir(concepto) },
-      { texto: 'Eliminar', peligro: true, ejecutar: () => this.eliminar(concepto) }
+      { texto: 'Editar', permiso: 'conceptos.modificar', ejecutar: () => this.abrir(concepto) },
+      { texto: 'Eliminar', permiso: 'conceptos.eliminar', peligro: true, ejecutar: () => this.eliminar(concepto) }
     ];
   }
 
@@ -66,11 +70,18 @@ export class ConceptosComponent {
     this.editando.set(concepto ?? null);
     this.formulario.reset({
       descripcion: concepto?.descripcion ?? '',
+      esDescuento: concepto?.esDescuento ?? false,
       esPorcentaje: concepto?.porcentaje != null,
       precio: concepto?.precio ?? 0,
       porcentaje: concepto?.porcentaje ?? 10
     });
     this.modalAbierto.set(true);
+  }
+
+  protected faltaImporteDelDescuento(): boolean {
+    const { esDescuento, esPorcentaje, precio } = this.formulario.getRawValue();
+
+    return esDescuento && !esPorcentaje && !precio;
   }
 
   protected cerrar(): void {
@@ -80,8 +91,8 @@ export class ConceptosComponent {
   }
 
   protected guardar(): void {
-    const { descripcion, esPorcentaje, precio, porcentaje } = this.formulario.getRawValue();
-    if (this.formulario.invalid) {
+    const { descripcion, esDescuento, esPorcentaje, precio, porcentaje } = this.formulario.getRawValue();
+    if (this.formulario.invalid || this.faltaImporteDelDescuento()) {
       this.formulario.markAllAsTouched();
       return;
     }
@@ -91,7 +102,8 @@ export class ConceptosComponent {
     const request = {
       descripcion: descripcion.trim(),
       precio: esPorcentaje ? 0 : precio,
-      porcentaje: esPorcentaje ? porcentaje : null
+      porcentaje: esPorcentaje ? porcentaje : null,
+      esDescuento
     };
     const guardado$ = concepto
       ? this.conceptosService.actualizar(concepto.id, request)

@@ -17,12 +17,16 @@ public class PropuestaResponse
     public string ClienteNombre { get; set; } = string.Empty;
     public int EmpleadoId { get; set; }
     public string EmpleadoNombre { get; set; } = string.Empty;
+    public string EmpleadoEmail { get; set; } = string.Empty;
+    public string EmpresaNombre { get; set; } = string.Empty;
+    public string EmpresaTelefono { get; set; } = string.Empty;
     public List<EtiquetaPropuestaResponse> Etiquetas { get; set; } = new();
     public List<DestinoPropuestaResponse> Destinos { get; set; } = new();
     public List<ActividadPropuestaResponse> Actividades { get; set; } = new();
     public decimal PresupuestoUsado { get; set; }
     public decimal PresupuestoDisponible { get; set; }
     public bool ItinerariosCompletos { get; set; }
+    public int? FacturaActivaId { get; set; }
     public LimitesIntensidadResponse Limites { get; set; } = new();
 }
 

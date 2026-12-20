@@ -35,7 +35,7 @@
       @if (!contraido()) {
         <p class="mb-2 mt-3 px-3 text-[9px] font-semibold uppercase tracking-[0.18em] text-itinera-muted">Administración</p>
       }
-      @if (autenticacion.tienePermiso('plataforma.empresas.gestionar')) {
+      @if (autenticacion.tienePermiso('plataforma.empresas.ver')) {
         <a
           routerLink="/administracion/empresas"
           routerLinkActive="bg-itinera-foreground text-itinera-background shadow-sm"
@@ -83,7 +83,7 @@
           @if (!contraido()) { <span class="font-medium">Grupos</span> }
         </a>
       }
-      @if (autenticacion.tienePermiso('catalogos.gestionar')) {
+      @if (autenticacion.tienePermiso('cargos.crear')) {
         <a
           routerLink="/administracion/cargos"
           routerLinkActive="bg-itinera-foreground text-itinera-background shadow-sm"
@@ -152,6 +152,18 @@
           @if (!contraido()) { <span class="font-medium">Conceptos</span> }
         </a>
       }
+      @if (autenticacion.tienePermiso('cotizaciones.ver')) {
+        <a
+          routerLink="/cotizacion"
+          routerLinkActive="bg-itinera-foreground text-itinera-background shadow-sm"
+          class="mt-1 flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors hover:bg-itinera-secondary hover:text-itinera-foreground"
+          [class.justify-center]="contraido()"
+          [appTooltip]="contraido() ? 'Cotización' : ''"
+        >
+          <span class="text-base">$</span>
+          @if (!contraido()) { <span class="font-medium">Cotización</span> }
+        </a>
+      }
       @if (autenticacion.tienePermiso('etiquetas.ver')) {
         @if (!contraido()) {
           <p class="mb-2 mt-5 px-3 text-[9px] font-semibold uppercase tracking-[0.18em] text-itinera-muted">Catálogos</p>
@@ -167,7 +179,7 @@
           @if (!contraido()) { <span class="font-medium">Etiquetas</span> }
         </a>
       }
-      @if (autenticacion.tienePermiso('catalogos.operativos.gestionar')) {
+      @if (autenticacion.tienePermiso('catalogos.operativos.ver')) {
         @if (!contraido() && !autenticacion.tienePermiso('etiquetas.ver')) {
           <p class="mb-2 mt-5 px-3 text-[9px] font-semibold uppercase tracking-[0.18em] text-itinera-muted">Catálogos</p>
         }
@@ -196,20 +208,46 @@
       }
     }
 
-    @if (autenticacion.tienePermiso('rendimiento.ver')) {
+    @if (autenticacion.tienePermiso('rendimiento.ver') || autenticacion.tienePermiso('cobranzas.ver') || autenticacion.tienePermiso('auditoria.ver')) {
       @if (!contraido()) {
         <p class="mb-2 mt-3 px-3 text-[9px] font-semibold uppercase tracking-[0.18em] text-itinera-muted">Gestión</p>
       }
-      <a
-        routerLink="/rendimiento"
-        routerLinkActive="bg-itinera-foreground text-itinera-background shadow-sm"
-        class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors hover:bg-itinera-secondary hover:text-itinera-foreground"
-        [class.justify-center]="contraido()"
-        [appTooltip]="contraido() ? 'Rendimiento del equipo' : ''"
-      >
-        <span class="text-base">◔</span>
-        @if (!contraido()) { <span class="font-medium">Rendimiento del equipo</span> }
-      </a>
+      @if (autenticacion.tienePermiso('rendimiento.ver')) {
+        <a
+          routerLink="/rendimiento"
+          routerLinkActive="bg-itinera-foreground text-itinera-background shadow-sm"
+          class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors hover:bg-itinera-secondary hover:text-itinera-foreground"
+          [class.justify-center]="contraido()"
+          [appTooltip]="contraido() ? 'Rendimiento del equipo' : ''"
+        >
+          <span class="text-base">◔</span>
+          @if (!contraido()) { <span class="font-medium">Rendimiento del equipo</span> }
+        </a>
+      }
+      @if (autenticacion.tienePermiso('cobranzas.ver')) {
+        <a
+          routerLink="/cobranzas"
+          routerLinkActive="bg-itinera-foreground text-itinera-background shadow-sm"
+          class="mt-1 flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors hover:bg-itinera-secondary hover:text-itinera-foreground"
+          [class.justify-center]="contraido()"
+          [appTooltip]="contraido() ? 'Cobranzas' : ''"
+        >
+          <span class="text-base">◷</span>
+          @if (!contraido()) { <span class="font-medium">Cobranzas</span> }
+        </a>
+      }
+      @if (autenticacion.tienePermiso('auditoria.ver')) {
+        <a
+          routerLink="/auditoria"
+          routerLinkActive="bg-itinera-foreground text-itinera-background shadow-sm"
+          class="mt-1 flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors hover:bg-itinera-secondary hover:text-itinera-foreground"
+          [class.justify-center]="contraido()"
+          [appTooltip]="contraido() ? 'Auditoría' : ''"
+        >
+          <span class="text-base">⌕</span>
+          @if (!contraido()) { <span class="font-medium">Auditoría</span> }
+        </a>
+      }
     }
   </nav>
 

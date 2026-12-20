@@ -11,6 +11,7 @@ using Itinera.Application.Propuestas.Models;
 using Itinera.Application.Propuestas.Planificacion;
 using Itinera.Application.Propuestas.Services;
 using Itinera.Domain.Common;
+using Itinera.UnitTests.Common;
 using Itinera.Domain.Empresa;
 using Itinera.Domain.Propuestas;
 using Itinera.Domain.Usuarios;
@@ -63,9 +64,10 @@ public class GeneradorItinerariosServiceTests
     }
 
     [Fact]
-    public async Task Guarda_las_recomendaciones_nuevas_y_reutiliza_las_del_catalogo()
+    public async Task Solo_guarda_las_recomendaciones_nuevas_de_la_alternativa_elegida()
     {
-        var servicio = CrearServicio(CrearPropuesta(conColiseo: true));
+        var propuesta = CrearPropuesta(conColiseo: true);
+        var servicio = CrearServicio(propuesta);
         _generador.Itinerario = CrearItinerario(
             CrearPlanificada(1, "Nombre inventado", 9),
             CrearPlanificada(99, "vaticano", 12),
@@ -73,13 +75,18 @@ public class GeneradorItinerariosServiceTests
 
         var alternativa = Assert.Single(await servicio.GenerarAlternativasAsync(1, 1, new GenerarAlternativasRequest()));
 
+        Assert.Empty(_actividades.Guardadas);
+        Assert.Equal(new int?[] { 1, 2, null }, alternativa.Actividades.Select(actividad => actividad.ActividadId));
+        Assert.Equal("Coliseo", alternativa.Actividades[0].Nombre);
+
+        await servicio.AplicarAlternativaAsync(1, 1, new AplicarAlternativaRequest { Alternativa = alternativa });
+
         var nueva = Assert.Single(_actividades.Guardadas);
         Assert.True(nueva.GeneradoPorIA);
-        Assert.Equal("Trastevere", nueva.Nombre);
+        Assert.Equal(("Trastevere", 10m, 60), (nueva.Nombre, nueva.CostoBase, nueva.DuracionEstimada));
         Assert.Equal(
-            new int?[] { 1, 2, nueva.Id },
-            alternativa.Actividades.Select(actividad => actividad.ActividadId));
-        Assert.Equal("Coliseo", alternativa.Actividades[0].Nombre);
+            new[] { 1, 2, nueva.Id },
+            Assert.Single(propuesta.Itinerarios).Actividades.Select(actividad => actividad.ActividadId));
     }
 
     [Fact]
@@ -118,7 +125,12 @@ public class GeneradorItinerariosServiceTests
 
         var alternativa = Assert.Single(await servicio.GenerarAlternativasDiaAsync(1, 1, CrearModificacion()));
         Assert.Equal(2, alternativa.Actividades.Count);
-        Assert.Single(_actividades.Guardadas);
+        Assert.Empty(_actividades.Guardadas);
+
+        await servicio.AplicarAlternativaDiaAsync(1, 1, new AplicarModificacionDiaRequest { Alternativa = alternativa });
+
+        Assert.Equal("Trastevere", Assert.Single(_actividades.Guardadas).Nombre);
+        Assert.Equal(2, Assert.Single(propuesta.Itinerarios).Actividades.Count);
     }
 
     [Fact]
@@ -205,7 +217,8 @@ public class GeneradorItinerariosServiceTests
             new ValidadorItinerarioGenerado(opciones),
             new ArmadorItinerario(_actividades),
             new PropuestaMapper(new PerfilIntensidadResolver(opciones), opciones),
-            new AuditoriaFake());
+            new AuditoriaFake(),
+            new UnidadDeTrabajoFake());
     }
 
     private Propuesta CrearPropuesta(bool conColiseo)

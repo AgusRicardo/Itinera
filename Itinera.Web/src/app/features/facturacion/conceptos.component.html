@@ -2,12 +2,10 @@
 
 <main class="min-h-screen bg-itinera-background lg:pl-64">
   <section class="mx-auto w-full max-w-7xl px-4 py-7 sm:px-6 lg:px-10 lg:py-10">
-    <app-encabezado seccion="Facturación" titulo="Conceptos" descripcion="Lo que se puede cobrar en una factura.">
-      @if (puedeGestionar) {
-        <button type="button" class="rounded-lg bg-itinera-foreground px-4 py-2.5 text-sm font-semibold text-itinera-background" (click)="abrir()">
-          + Nuevo concepto
-        </button>
-      }
+    <app-encabezado seccion="Facturación" titulo="Conceptos" descripcion="Los cargos y descuentos que se pueden aplicar en una factura.">
+      <button *appConPermiso="'conceptos.crear'" type="button" class="rounded-lg bg-itinera-foreground px-4 py-2.5 text-sm font-semibold text-itinera-background" (click)="abrir()">
+        + Nuevo concepto
+      </button>
     </app-encabezado>
 
     <app-filtros-grilla [cargando]="grilla.actualizando()" placeholder="Buscar concepto" [conFiltros]="false" (cambio)="grilla.filtrar($event)" />
@@ -16,9 +14,10 @@
       <thead>
         <tr>
           <th appColumnaOrdenable="descripcion" [grilla]="grilla">Concepto</th>
+          <th>Tipo</th>
           <th appColumnaOrdenable="precio" [grilla]="grilla" class="numero">Precio</th>
           <th appColumnaOrdenable="porcentaje" [grilla]="grilla" class="numero">Porcentaje</th>
-          @if (puedeGestionar) {
+          @if (tieneAcciones) {
             <th class="numero">Acciones</th>
           }
         </tr>
@@ -27,9 +26,10 @@
         @for (concepto of grilla.elementos(); track concepto.id) {
           <tr>
             <td class="font-medium">{{ concepto.descripcion }}</td>
-            <td class="numero">{{ concepto.porcentaje == null ? (concepto.precio | moneda:2) : '-' }}</td>
-            <td class="numero">{{ concepto.porcentaje == null ? '-' : concepto.porcentaje.toLocaleString('es-AR') + '%' }}</td>
-            @if (puedeGestionar) {
+            <td>{{ concepto.esDescuento ? 'Descuento' : 'Cargo' }}</td>
+            <td class="numero">{{ concepto.porcentaje == null ? (concepto.precio * (concepto.esDescuento ? -1 : 1) | moneda:2) : '-' }}</td>
+            <td class="numero">{{ concepto.porcentaje == null ? '-' : (concepto.esDescuento ? '-' : '') + concepto.porcentaje.toLocaleString('es-AR') + '%' }}</td>
+            @if (tieneAcciones) {
               <td class="numero"><app-menu-acciones [acciones]="acciones(concepto)" /></td>
             }
           </tr>
@@ -51,7 +51,20 @@
             <input id="descripcionConcepto" formControlName="descripcion" maxlength="300" placeholder="Ej.: Pasajes aéreos" class="w-full rounded-lg border bg-itinera-secondary px-3 py-2.5 text-sm" />
           </div>
           <fieldset>
-            <legend class="mb-1.5 text-sm font-medium">Cómo se cobra</legend>
+            <legend class="mb-1.5 text-sm font-medium">Tipo</legend>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="relative cursor-pointer rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors hover:border-itinera-accent has-checked:border-itinera-accent has-checked:bg-itinera-accent/15 has-focus-visible:ring-2 has-focus-visible:ring-itinera-accent/30">
+                <input type="radio" class="sr-only" formControlName="esDescuento" [value]="false" />
+                Cargo
+              </label>
+              <label class="relative cursor-pointer rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors hover:border-itinera-accent has-checked:border-itinera-accent has-checked:bg-itinera-accent/15 has-focus-visible:ring-2 has-focus-visible:ring-itinera-accent/30">
+                <input type="radio" class="sr-only" formControlName="esDescuento" [value]="true" />
+                Descuento
+              </label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend class="mb-1.5 text-sm font-medium">Cómo se calcula</legend>
             <div class="grid grid-cols-2 gap-3">
               <label class="relative cursor-pointer rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors hover:border-itinera-accent has-checked:border-itinera-accent has-checked:bg-itinera-accent/15 has-focus-visible:ring-2 has-focus-visible:ring-itinera-accent/30">
                 <input type="radio" class="sr-only" formControlName="esPorcentaje" [value]="false" />
@@ -67,18 +80,22 @@
             <div>
               <label for="porcentajeConcepto" class="mb-1.5 block text-sm font-medium">Porcentaje <span class="text-red-600">*</span></label>
               <app-input-moneda idCampo="porcentajeConcepto" prefijo="%" formControlName="porcentaje" />
-              <p class="mt-1 text-xs text-itinera-muted">Se calcula sobre el costo del viaje en las facturas nuevas.</p>
+              <p class="mt-1 text-xs text-itinera-muted">{{ formulario.controls.esDescuento.value
+                ? 'Se descuenta del subtotal de la factura: el viaje más los cargos.'
+                : 'Se calcula sobre el costo del viaje en las facturas nuevas.' }}</p>
             </div>
           } @else {
             <div>
-              <label for="precioConcepto" class="mb-1.5 block text-sm font-medium">Precio <span class="text-red-600">*</span></label>
+              <label for="precioConcepto" class="mb-1.5 block text-sm font-medium">{{ formulario.controls.esDescuento.value ? 'Importe a descontar' : 'Precio' }} <span class="text-red-600">*</span></label>
               <app-input-moneda idCampo="precioConcepto" formControlName="precio" />
-              <p class="mt-1 text-xs text-itinera-muted">Es el precio que se usa en las facturas nuevas.</p>
+              <p class="mt-1 text-xs text-itinera-muted">{{ formulario.controls.esDescuento.value
+                ? 'Se resta una sola vez en cada factura.'
+                : 'Es el precio que se usa en las facturas nuevas.' }}</p>
             </div>
           }
           <div class="flex justify-end gap-2 border-t pt-5">
             <button type="button" class="rounded-lg border px-4 py-2.5 text-sm" [disabled]="guardando()" (click)="cerrar()">Cancelar</button>
-            <button type="submit" class="rounded-lg bg-itinera-foreground px-4 py-2.5 text-sm font-semibold text-itinera-background disabled:opacity-50" [disabled]="formulario.invalid || guardando()">
+            <button type="submit" class="rounded-lg bg-itinera-foreground px-4 py-2.5 text-sm font-semibold text-itinera-background disabled:opacity-50" [disabled]="formulario.invalid || faltaImporteDelDescuento() || guardando()">
               {{ guardando() ? 'Guardando…' : 'Guardar' }}
             </button>
           </div>

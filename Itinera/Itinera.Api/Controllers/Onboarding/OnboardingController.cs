@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Itinera.Api.Controllers.Onboarding;
 
-[Authorize(Policy = Permisos.PlataformaGestionarEmpresas)]
+[Authorize(Policy = Permisos.PlataformaEmpresasCrear)]
 public class OnboardingController(IOnboardingService onboardingService) : ApiController
 {
     [HttpPost("empresas")]

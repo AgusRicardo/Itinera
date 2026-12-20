@@ -47,6 +47,7 @@ export interface Propuesta {
   presupuestoUsado: number;
   presupuestoDisponible: number;
   itinerariosCompletos: boolean;
+  facturaActivaId: number | null;
   limites: LimitesIntensidad;
 }
 

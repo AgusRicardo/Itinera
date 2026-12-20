@@ -83,6 +83,33 @@ export const routes: Routes = [
       )
   },
   {
+    path: 'cotizacion',
+    canActivate: [guardAutenticacion, guardPermiso],
+    data: { permisos: ['cotizaciones.ver'] },
+    loadComponent: () =>
+      import('./features/facturacion/cotizacion.component').then(
+        componente => componente.CotizacionComponent
+      )
+  },
+  {
+    path: 'cobranzas',
+    canActivate: [guardAutenticacion, guardPermiso],
+    data: { permisos: ['cobranzas.ver'] },
+    loadComponent: () =>
+      import('./features/cobranzas/cobranzas.component').then(
+        componente => componente.CobranzasComponent
+      )
+  },
+  {
+    path: 'auditoria',
+    canActivate: [guardAutenticacion, guardPermiso],
+    data: { permisos: ['auditoria.ver'] },
+    loadComponent: () =>
+      import('./features/auditoria/auditoria.component').then(
+        componente => componente.AuditoriaComponent
+      )
+  },
+  {
     path: 'facturacion',
     canActivate: [guardAutenticacion, guardPermiso],
     data: { permisos: ['facturacion.ver'] },
@@ -121,35 +148,35 @@ export const routes: Routes = [
   {
     path: 'catalogos/paises',
     canActivate: [guardAutenticacion, guardPermiso],
-    data: { permisos: ['catalogos.operativos.gestionar'] },
+    data: { permisos: ['catalogos.operativos.ver'] },
     loadComponent: () =>
       import('./features/catalogos/paises.component').then(componente => componente.PaisesComponent)
   },
   {
     path: 'catalogos/ciudades',
     canActivate: [guardAutenticacion, guardPermiso],
-    data: { permisos: ['catalogos.operativos.gestionar'] },
+    data: { permisos: ['catalogos.operativos.ver'] },
     loadComponent: () =>
       import('./features/catalogos/ciudades.component').then(componente => componente.CiudadesComponent)
   },
   {
     path: 'catalogos/destinos',
     canActivate: [guardAutenticacion, guardPermiso],
-    data: { permisos: ['catalogos.operativos.gestionar'] },
+    data: { permisos: ['catalogos.operativos.ver'] },
     loadComponent: () =>
       import('./features/catalogos/destinos.component').then(componente => componente.DestinosComponent)
   },
   {
     path: 'catalogos/actividades',
     canActivate: [guardAutenticacion, guardPermiso],
-    data: { permisos: ['catalogos.operativos.gestionar'] },
+    data: { permisos: ['catalogos.operativos.ver'] },
     loadComponent: () =>
       import('./features/catalogos/actividades.component').then(componente => componente.ActividadesComponent)
   },
   {
     path: 'administracion/empresas',
     canActivate: [guardAutenticacion, guardPermiso],
-    data: { permisos: ['plataforma.empresas.gestionar'] },
+    data: { permisos: ['plataforma.empresas.ver'] },
     loadComponent: () =>
       import('./features/administracion/empresas.component').then(
         componente => componente.EmpresasComponent
@@ -158,7 +185,7 @@ export const routes: Routes = [
   {
     path: 'administracion/usuarios',
     canActivate: [guardAutenticacion, guardPermiso],
-    data: { permisos: ['plataforma.usuarios.gestionar', 'seguridad.gestionar'] },
+    data: { permisos: ['plataforma.usuarios.ver'] },
     loadComponent: () =>
       import('./features/administracion/usuarios.component').then(
         componente => componente.UsuariosComponent
@@ -167,7 +194,7 @@ export const routes: Routes = [
   {
     path: 'administracion/roles',
     canActivate: [guardAutenticacion, guardPermiso],
-    data: { permisos: ['plataforma.roles.gestionar', 'seguridad.gestionar'] },
+    data: { permisos: ['plataforma.roles.ver'] },
     loadComponent: () =>
       import('./features/administracion/roles.component').then(
         componente => componente.RolesComponent
@@ -176,7 +203,7 @@ export const routes: Routes = [
   {
     path: 'administracion/cargos',
     canActivate: [guardAutenticacion, guardPermiso],
-    data: { permisos: ['catalogos.gestionar'] },
+    data: { permisos: ['cargos.crear'] },
     loadComponent: () =>
       import('./features/administracion/cargos.component').then(
         componente => componente.CargosComponent
@@ -185,7 +212,7 @@ export const routes: Routes = [
   {
     path: 'administracion/grupos',
     canActivate: [guardAutenticacion, guardPermiso],
-    data: { permisos: ['plataforma.grupos.gestionar', 'seguridad.gestionar'] },
+    data: { permisos: ['plataforma.grupos.ver'] },
     loadComponent: () =>
       import('./features/administracion/grupos.component').then(
         componente => componente.GruposComponent

@@ -1,0 +1,63 @@
+<app-menu-principal />
+
+<main class="min-h-screen bg-itinera-background lg:pl-64">
+  <section class="mx-auto w-full max-w-7xl px-4 py-7 sm:px-6 lg:px-10 lg:py-10">
+    <app-encabezado seccion="Gestión" titulo="Auditoría" descripcion="Quién hizo cada cambio, cuándo y qué valor tenía antes.">
+      <app-boton-exportar [exportando]="grilla.exportando()" [sinDatos]="!grilla.total()" (exportar)="exportar()" />
+    </app-encabezado>
+
+    <app-filtros-grilla [cargando]="grilla.actualizando()"
+      placeholder="Buscar por usuario, factura o detalle"
+      etiquetaEstados="Tipo de acción"
+      etiquetaOpciones="Usuario"
+      etiquetaFechas="Fecha"
+      [estados]="tipos"
+      [opciones]="usuarios()"
+      (cambio)="filtrar($event)"
+    />
+
+    @if (elemento(); as actual) {
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-itinera-accent bg-itinera-accent/15 px-4 py-3 text-sm">
+        <p>Historia de <strong>{{ actual.elemento }}</strong></p>
+        <button type="button" class="underline underline-offset-4" (click)="verHistoria(null)">Ver toda la auditoría</button>
+      </div>
+    }
+
+    <app-tabla [grilla]="grilla" elementos="registros" [anchoMinimo]="900">
+      <thead>
+        <tr>
+          <th appColumnaOrdenable="fecha" [grilla]="grilla">Fecha</th>
+          <th appColumnaOrdenable="usuario" [grilla]="grilla">Usuario</th>
+          <th>Acción</th>
+          <th>Elemento</th>
+          <th>Detalle</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (registro of grilla.elementos(); track registro.id) {
+          <tr class="align-top">
+            <td class="whitespace-nowrap">{{ registro.fecha | date:'dd/MM/yyyy HH:mm' }}</td>
+            <td class="font-medium">{{ registro.usuario }}</td>
+            <td>{{ registro.accion }}</td>
+            <td>
+              @if (tieneHistoria(registro)) {
+                <button type="button" class="text-left underline underline-offset-4 hover:text-itinera-accent" [attr.aria-label]="'Ver la historia de ' + registro.elemento" (click)="verHistoria(registro)">
+                  {{ registro.elemento }}
+                </button>
+              } @else {
+                {{ registro.elemento }}
+              }
+            </td>
+            <td class="max-w-md text-xs">
+              @for (cambio of cambios(registro); track $index) {
+                <p class="break-words">{{ cambio }}</p>
+              } @empty {
+                <span class="text-itinera-muted">—</span>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </app-tabla>
+  </section>
+</main>
