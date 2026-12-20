@@ -1,21 +1,16 @@
-using System.Globalization;
+using Itinera.Api.Services.Exportacion;
 using Itinera.Domain.Common;
+using Itinera.Domain.Facturacion;
 using Itinera.Application.Facturacion.Dtos;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
+using static Itinera.Api.Services.Exportacion.FormatoPdf;
 
 namespace Itinera.Api.Services.Facturacion;
 
 public sealed class GeneradorPdfFactura
 {
-    // El contenedor puede correr sin datos de cultura, así que el formato no depende del servidor.
-    private static readonly NumberFormatInfo Formato = new()
-    {
-        NumberDecimalSeparator = ",",
-        NumberGroupSeparator = "."
-    };
-
     public byte[] Generar(FacturaResponse factura)
     {
         QuestPDF.Settings.License = LicenseType.Community;
@@ -71,21 +66,26 @@ public sealed class GeneradorPdfFactura
                             encabezado.Cell().Element(EstiloEncabezado).AlignRight().Text("Subtotal");
                         });
 
-                        foreach (var detalle in factura.Detalles)
+                        var grupos = factura.Detalles.GroupBy(NombreDelGrupo).ToList();
+                        var conEncabezados = grupos.Count > 1 || factura.Detalles.Any(detalle => detalle.Grupo is not null);
+
+                        foreach (var grupo in grupos)
                         {
-                            tabla.Cell().Element(EstiloCelda).Text(detalle.Porcentaje is decimal porcentaje
-                                ? $"{detalle.Descripcion} ({porcentaje.ToString("0.##", Formato)}% del costo del viaje)"
-                                : detalle.Descripcion);
-                            tabla.Cell().Element(EstiloCelda).AlignRight().Text(detalle.Cantidad.ToString("N2", Formato));
-                            tabla.Cell().Element(EstiloCelda).AlignRight().Text(Moneda(detalle.PrecioUnitario));
-                            tabla.Cell().Element(EstiloCelda).AlignRight().Text(Moneda(detalle.SubTotal));
+                            if (conEncabezados)
+                                AgregarEncabezadoDeGrupo(tabla, grupo.Key, grupo.Sum(detalle => detalle.SubTotal));
+                            foreach (var detalle in grupo)
+                                AgregarDetalle(tabla, detalle, conEncabezados ? 12 : 0);
                         }
                     });
 
                     columna.Item().AlignRight().Column(totales =>
                     {
-                        totales.Item().Text($"Total: {Moneda(factura.ImporteTotal)}").Bold().FontSize(13);
-                        totales.Item().Text($"Saldo pendiente: {Moneda(factura.SaldoPendiente)}");
+                        totales.Item().AlignRight().Text($"Total: {Moneda(factura.ImporteTotal)}").Bold().FontSize(13);
+                        totales.Item().AlignRight().Text($"Saldo pendiente: {Moneda(factura.SaldoPendiente)}");
+                        if (factura.CotizacionEmision is decimal cotizacion)
+                            totales.Item().AlignRight().PaddingTop(4).Text(
+                                $"Total equivalente: {Moneda(factura.ImporteTotal * cotizacion, "ARS")}, a {Moneda(cotizacion, "ARS")} por dólar al emitirla.")
+                                .FontSize(9).FontColor(Colors.Grey.Darken2);
                     });
 
                     columna.Item().Text("Pagos registrados").Bold().FontSize(12);
@@ -98,7 +98,7 @@ public sealed class GeneradorPdfFactura
                         foreach (var pago in factura.Pagos)
                         {
                             columna.Item().Text(
-                                $"{pago.Fecha:dd/MM/yyyy} · {pago.MedioPago} · {Moneda(pago.Importe)}");
+                                $"{pago.Fecha:dd/MM/yyyy} · {pago.MedioPago} · {DescribirImporte(pago)}");
                         }
                     }
                 });
@@ -108,8 +108,36 @@ public sealed class GeneradorPdfFactura
         }).GeneratePdf();
     }
 
-    public static string Moneda(decimal importe)
-        => $"USD {importe.ToString("N2", Formato)}";
+    private static string NombreDelGrupo(DetalleFacturaResponse detalle)
+        => detalle.Grupo ?? (detalle.EsDescuento ? "Descuentos" : "Conceptos");
+
+    private static string DescribirImporte(PagoResponse pago)
+        => pago.CotizacionAplicada is decimal cotizacion
+            ? $"{Moneda(pago.ImporteRecibido, "ARS")} a {Importe(cotizacion)} = {Moneda(pago.Importe)}"
+            : Moneda(pago.Importe);
+
+    private static void AgregarEncabezadoDeGrupo(TableDescriptor tabla, string nombre, decimal subtotal)
+    {
+        tabla.Cell().ColumnSpan(3).Element(EstiloGrupo).Text(nombre).Bold();
+        tabla.Cell().Element(EstiloGrupo).AlignRight().Text(Moneda(subtotal)).Bold();
+    }
+
+    private static void AgregarDetalle(TableDescriptor tabla, DetalleFacturaResponse detalle, float sangria)
+    {
+        tabla.Cell().Element(EstiloCelda).PaddingLeft(sangria).Text(detalle.Porcentaje is decimal porcentaje
+            ? $"{detalle.Descripcion} ({Cantidad(porcentaje)}% del {(detalle.EsDescuento ? "subtotal" : "costo del viaje")})"
+            : detalle.Descripcion);
+        tabla.Cell().Element(EstiloCelda).AlignRight().Text(Cantidad(detalle.Cantidad));
+        tabla.Cell().Element(EstiloCelda).AlignRight().Text(Moneda(detalle.PrecioUnitario));
+        tabla.Cell().Element(EstiloCelda).AlignRight().Text(Moneda(detalle.SubTotal));
+    }
+
+    private static IContainer EstiloGrupo(IContainer contenedor)
+        => contenedor
+            .Background(Colors.Grey.Lighten4)
+            .BorderBottom(1)
+            .BorderColor(Colors.Grey.Lighten2)
+            .Padding(5);
 
     private static IContainer EstiloEncabezado(IContainer contenedor)
         => contenedor

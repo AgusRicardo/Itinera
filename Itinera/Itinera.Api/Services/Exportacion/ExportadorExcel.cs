@@ -8,6 +8,7 @@ public sealed class ExportadorExcel
 {
     public const string TipoContenido = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
     public const string FormatoFecha = "dd/mm/yyyy";
+    public const string FormatoFechaHora = "dd/mm/yyyy hh:mm";
     public const string FormatoMoneda = "\"USD\" #,##0.00";
 
     public byte[] Generar<T>(string hoja, IReadOnlyList<ColumnaExcel<T>> columnas, IEnumerable<T> filas)

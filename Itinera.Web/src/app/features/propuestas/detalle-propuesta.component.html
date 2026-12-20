@@ -19,7 +19,17 @@
               {{ nombresDestinos() }} · {{ propuestaActual.fechaInicio | date:'dd/MM/yyyy' }} – {{ propuestaActual.fechaFin | date:'dd/MM/yyyy' }}
             </p>
           </div>
-          <div class="flex items-center gap-4">
+          <div class="flex flex-wrap items-center gap-4">
+            @if (propuestaActual.itinerariosCompletos) {
+              <button
+                type="button"
+                [disabled]="descargando()"
+                class="rounded-lg border px-4 py-2 text-sm font-medium disabled:opacity-60"
+                (click)="descargarPdf()"
+              >
+                {{ descargando() ? 'Descargando…' : 'Descargar PDF' }}
+              </button>
+            }
             @if (puedeEditarPropuesta()) {
               <a
                 [routerLink]="['/propuestas', propuestaActual.id, 'editar']"
@@ -198,7 +208,13 @@
         </article>
       }
 
-      @if (puedeCrearFactura() && propuestaActual.estado === EstadoPropuesta.Aceptada) {
+      @if (propuestaActual.facturaActivaId; as facturaId) {
+        <div *appConPermiso="'facturacion.ver'" class="flex justify-end border-t pt-6">
+          <a [routerLink]="['/facturacion', facturaId]" class="rounded-lg border bg-itinera-card px-5 py-3 text-sm font-semibold">
+            Ver factura
+          </a>
+        </div>
+      } @else if (puedeCrearFactura() && propuestaActual.estado === EstadoPropuesta.Aceptada) {
         <div class="flex justify-end border-t pt-6">
           <a
             [routerLink]="['/facturacion']"

@@ -1,0 +1,148 @@
+<app-menu-principal />
+
+<main class="min-h-screen bg-itinera-background lg:pl-64">
+  <section class="mx-auto w-full max-w-7xl px-4 py-7 sm:px-6 lg:px-10 lg:py-10">
+    <app-encabezado seccion="Gestión" titulo="Cobranzas" descripcion="Cuánto falta cobrar, hace cuánto y a quién conviene llamar primero.">
+      <app-selector class="w-52" descripcion="Agente" [formControl]="agente" [opciones]="opcionesAgentes()" />
+      <app-boton-exportar [exportando]="exportando()" [sinDatos]="!datos()?.clientes?.length" (exportar)="exportar()" />
+    </app-encabezado>
+
+    @if (error()) {
+      <div class="rounded-xl border border-red-200 bg-red-50 p-12 text-center">
+        <p class="text-sm text-red-700">{{ error() }}</p>
+      </div>
+    } @else if (datos(); as cobranzas) {
+      <div class="transition-opacity" [class.opacity-50]="cargando()">
+        <section class="mb-6 grid grid-cols-2 border-y bg-itinera-card/40 lg:grid-cols-4">
+          <div class="px-4 py-4 sm:px-6">
+            <p class="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.13em] text-itinera-muted">
+              Por cobrar <app-icono-ayuda texto="Saldo pendiente hoy de todas las facturas, sin contar las anuladas." />
+            </p>
+            <p class="mt-1 text-2xl font-semibold tracking-tight">{{ cobranzas.porCobrar | moneda }}</p>
+            <p class="mt-0.5 text-xs text-itinera-muted">{{ cobranzas.clientes.length }} {{ cobranzas.clientes.length === 1 ? 'cliente' : 'clientes' }}</p>
+          </div>
+          <div class="border-l px-4 py-4 sm:px-6">
+            <p class="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.13em] text-itinera-muted">
+              Vencido <app-icono-ayuda texto="Saldo de las facturas cuya fecha de vencimiento ya pasó." />
+            </p>
+            <p class="mt-1 text-2xl font-semibold tracking-tight">{{ cobranzas.vencido | moneda }}</p>
+            <p class="mt-0.5 text-xs" [class]="cobranzas.facturasVencidas ? 'text-red-700' : 'text-itinera-muted'">
+              {{ cobranzas.facturasVencidas
+                ? porcentajeVencido(cobranzas) + '% de la deuda, ' + cobranzas.facturasVencidas + (cobranzas.facturasVencidas === 1 ? ' factura' : ' facturas')
+                : 'Sin facturas vencidas' }}
+            </p>
+          </div>
+          <div class="border-t px-4 py-4 sm:px-6 lg:border-l lg:border-t-0">
+            <p class="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.13em] text-itinera-muted">
+              Cobrado este mes <app-icono-ayuda texto="Pagos con fecha de este mes. Los pagos en pesos se suman convertidos a dólares, con la cotización de cada pago." />
+            </p>
+            <p class="mt-1 text-2xl font-semibold tracking-tight">{{ cobranzas.cobradoEsteMes | moneda }}</p>
+            <p class="mt-0.5 text-xs text-itinera-muted">Todo el mes anterior: {{ cobranzas.cobradoMesAnterior | moneda }}</p>
+          </div>
+          <div class="border-l border-t px-4 py-4 sm:px-6 lg:border-t-0">
+            <p class="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.13em] text-itinera-muted">
+              Tardan en pagar <app-icono-ayuda texto="Días promedio entre la emisión de la factura y cada pago de los últimos 6 meses. Los pagos más grandes pesan más." />
+            </p>
+            <p class="mt-1 text-2xl font-semibold tracking-tight">
+              {{ cobranzas.diasPromedioDeCobro === null ? '—' : (cobranzas.diasPromedioDeCobro | number:'1.0-0') + ' días' }}
+            </p>
+            <p class="mt-0.5 text-xs text-itinera-muted">Promedio de 6 meses</p>
+          </div>
+        </section>
+
+        <section class="mb-6 grid gap-4 lg:grid-cols-2">
+          <article class="rounded-xl border bg-itinera-card p-5 shadow-sm">
+            <h2 class="flex items-center gap-1.5 text-sm font-semibold">
+              Antigüedad de la deuda <app-icono-ayuda texto="El saldo pendiente según los días que pasaron desde el vencimiento de cada factura." />
+            </h2>
+            <div class="mt-4 space-y-3.5">
+              @for (tramo of cobranzas.antiguedad; track tramo.tramo) {
+                <div [appTooltip]="describirTramo(tramo, cobranzas)">
+                  <div class="mb-1 flex justify-between gap-3 text-xs">
+                    <span>{{ tramo.tramo }}</span>
+                    <span class="font-semibold">{{ tramo.importe | moneda }}</span>
+                  </div>
+                  <div class="h-2.5 rounded-r bg-itinera-secondary">
+                    <div class="h-full rounded-r" [class]="tramo.vencido ? 'bg-red-500' : 'bg-stone-400'" [style.width.%]="anchoTramo(tramo)"></div>
+                  </div>
+                </div>
+              }
+            </div>
+            <div class="mt-4 flex gap-4 text-[11px] text-itinera-muted">
+              <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-sm bg-stone-400"></span>Al día</span>
+              <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-sm bg-red-500"></span>Vencido</span>
+            </div>
+          </article>
+
+          <article class="flex flex-col rounded-xl border bg-itinera-card p-5 shadow-sm">
+            <h2 class="flex items-center gap-1.5 text-sm font-semibold">
+              Cobrado por mes y moneda <app-icono-ayuda texto="Todo en dólares. Los pesos se convierten con la cotización de cada pago." />
+            </h2>
+            <div class="mt-4 grid min-h-44 flex-1 grid-cols-6 gap-2 border-b">
+              @for (mes of cobranzas.meses; track mes.mes) {
+                <div class="flex h-full flex-col items-center justify-end" tabindex="0" [attr.aria-label]="nombreMes(mes.mes) + '. ' + describirMes(mes)" [appTooltip]="describirMes(mes)">
+                  <span class="mb-1 whitespace-nowrap text-[10px] font-semibold">{{ totalMes(mes) ? enMiles(totalMes(mes)) : '' }}</span>
+                  <div class="flex w-6 flex-1 flex-col justify-end gap-0.5">
+                    @if (mes.enPesos) {
+                      <div class="w-full rounded-t bg-serie-pesos" [style.height.%]="altoMes(mes.enPesos)"></div>
+                    }
+                    @if (mes.enDolares) {
+                      <div class="w-full bg-serie-dolares" [class.rounded-t]="!mes.enPesos" [style.height.%]="altoMes(mes.enDolares)"></div>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+            <div class="mt-1.5 grid grid-cols-6 gap-2 text-center text-[11px] text-itinera-muted">
+              @for (mes of cobranzas.meses; track mes.mes) { <span>{{ nombreMes(mes.mes) }}</span> }
+            </div>
+            <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-itinera-muted">
+              <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-sm bg-serie-dolares"></span>Cobrado en dólares</span>
+              <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-sm bg-serie-pesos"></span>Cobrado en pesos (en USD)</span>
+            </div>
+          </article>
+        </section>
+
+        <div class="contenedor-tabla">
+          <table class="tabla [&_td]:whitespace-nowrap" [style.min-width.px]="900">
+            <thead>
+              <tr>
+                <th>Cliente</th>
+                <th>Contacto</th>
+                <th class="numero">Facturas</th>
+                <th class="numero">Saldo</th>
+                <th class="numero">Vencido</th>
+                <th class="numero">Días de atraso</th>
+                <th>Último pago</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (deudor of cobranzas.clientes; track deudor.clienteId) {
+                <tr>
+                  <td class="font-medium">{{ deudor.cliente }}</td>
+                  <td>
+                    <a [href]="'mailto:' + deudor.email" class="block hover:text-itinera-accent">{{ deudor.email }}</a>
+                    <a [href]="'tel:' + deudor.telefono" class="mt-0.5 block text-xs text-itinera-muted hover:text-itinera-accent">{{ deudor.telefono }}</a>
+                  </td>
+                  <td class="numero">{{ deudor.facturas }}</td>
+                  <td class="numero">{{ deudor.saldo | moneda:2 }}</td>
+                  <td class="numero" [class.text-red-700]="deudor.vencido">{{ deudor.vencido ? (deudor.vencido | moneda:2) : '—' }}</td>
+                  <td class="numero">{{ deudor.diasDeAtraso || '—' }}</td>
+                  <td>{{ deudor.ultimoPago ? (deudor.ultimoPago | date:'dd/MM/yyyy':'UTC') : 'Sin pagos' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          @if (!cobranzas.clientes.length) {
+            <div class="py-14 text-center">
+              <p class="text-sm font-medium">No hay saldos pendientes</p>
+              <p class="mt-1 text-xs text-itinera-muted">Todas las facturas están pagadas.</p>
+            </div>
+          }
+        </div>
+      </div>
+    } @else {
+      <p class="rounded-xl border bg-itinera-card p-12 text-center text-sm text-itinera-muted">Cargando cobranzas…</p>
+    }
+  </section>
+</main>

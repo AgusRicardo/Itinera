@@ -11,6 +11,9 @@ public class Factura
     public DateTime FechaVencimiento { get; private set; }
     public decimal ImporteTotal { get; private set; }
     public decimal SaldoPendiente { get; private set; }
+
+    /// <summary>Pesos por dólar al emitirla, para informar el equivalente. Vacía si no había cotización.</summary>
+    public decimal? CotizacionEmision { get; private set; }
     public EstadoFactura Estado => (EstadoFactura)EstadoFacturaId;
     public int EstadoFacturaId { get; private set; }
     public int EmpresaId { get; private set; }
@@ -47,9 +50,12 @@ public class Factura
         if (Estado is EstadoFactura.Anulada or EstadoFactura.Pagada)
             throw new InvalidOperationException("La factura no admite nuevos detalles en su estado actual.");
 
+        detalle.Ubicar(Detalles.Count + 1);
         Detalles.Add(detalle);
         CalcularTotal();
     }
+
+    public void InformarCotizacion(Cotizacion cotizacion) => CotizacionEmision = cotizacion.Valor;
 
     public void RegistrarPago(Pago pago)
     {

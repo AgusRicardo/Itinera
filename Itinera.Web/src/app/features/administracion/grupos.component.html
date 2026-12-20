@@ -3,7 +3,7 @@
 <main class="min-h-screen bg-itinera-background lg:pl-64">
   <section class="mx-auto w-full max-w-7xl px-4 py-7 sm:px-6 lg:px-10 lg:py-10">
     <app-encabezado seccion="Administración" titulo="Grupos" descripcion="Organizá usuarios y roles por grupos.">
-      <button type="button" class="rounded-lg bg-itinera-foreground px-4 py-2.5 text-sm font-semibold text-itinera-background" (click)="abrirModal()">
+      <button *appConPermiso="'plataforma.grupos.crear'" type="button" class="rounded-lg bg-itinera-foreground px-4 py-2.5 text-sm font-semibold text-itinera-background" (click)="abrirModal()">
         + Nuevo grupo
       </button>
     </app-encabezado>
@@ -52,14 +52,12 @@
                 <p class="text-sm font-semibold">{{ grupo.nombre }}</p>
                 <p class="text-xs text-itinera-muted">Agregar un usuario al grupo</p>
               </div>
-              <button type="button" class="rounded-lg border px-3 py-1.5 text-xs font-medium hover:bg-itinera-secondary" (click)="abrirModal(grupo)">
+              <button *appConPermiso="'plataforma.grupos.modificar'" type="button" class="rounded-lg border px-3 py-1.5 text-xs font-medium hover:bg-itinera-secondary" (click)="abrirModal(grupo)">
                 Renombrar
               </button>
-              @if (puedeEliminar) {
-                <button type="button" class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50" (click)="eliminar(grupo)">
-                  Eliminar grupo
-                </button>
-              }
+              <button *appConPermiso="'plataforma.grupos.eliminar'" type="button" class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50" (click)="eliminar(grupo)">
+                Eliminar grupo
+              </button>
             </div>
             <div class="flex flex-wrap gap-2">
               @if (cargandoOpciones()) {
@@ -74,7 +72,7 @@
                   />
                 </div>
               }
-              <button type="button" class="rounded-lg bg-itinera-foreground px-3 py-2 text-sm text-itinera-background disabled:opacity-50" [disabled]="!formulario.controls.miembroId.value || yaEsMiembro()" (click)="agregarMiembro()">
+              <button *appConPermiso="'plataforma.grupos.agregar-miembro'" type="button" class="rounded-lg bg-itinera-foreground px-3 py-2 text-sm text-itinera-background disabled:opacity-50" [disabled]="!formulario.controls.miembroId.value || yaEsMiembro()" (click)="agregarMiembro()">
                 Agregar
               </button>
             </div>
@@ -85,7 +83,7 @@
               @for (miembro of grupo.miembros; track miembro.id) {
                 <span class="inline-flex items-center gap-2 rounded-full bg-itinera-secondary px-3 py-1.5 text-xs">
                   {{ miembro.nombre }}
-                  <button type="button" class="text-red-700" [attr.aria-label]="'Quitar a ' + miembro.nombre" (click)="quitarMiembro(miembro.id)">✕</button>
+                  <button *appConPermiso="'plataforma.grupos.quitar-miembro'" type="button" class="text-red-700" [attr.aria-label]="'Quitar a ' + miembro.nombre" (click)="quitarMiembro(miembro.id)">✕</button>
                 </span>
               }
               @if (!grupo.miembros.length) {
@@ -99,13 +97,13 @@
               @for (rol of grupo.roles; track rol) {
                 <span class="inline-flex items-center gap-2 rounded-full bg-itinera-secondary px-3 py-1.5 text-xs">
                   {{ rol }}
-                  <button type="button" class="text-red-700" (click)="quitarRol(rol)">✕</button>
+                  <button *appConPermiso="'plataforma.grupos.quitar-rol'" type="button" class="text-red-700" (click)="quitarRol(rol)">✕</button>
                 </span>
               }
             </div>
             <div class="mt-3 flex gap-2">
               <app-selector class="w-72" descripcion="Rol" placeholder="Seleccioná un rol" [formControl]="formulario.controls.rolId" [opciones]="roles()" />
-              <button type="button" class="rounded-lg bg-itinera-foreground px-3 py-2 text-sm text-itinera-background disabled:opacity-50" [disabled]="!formulario.controls.rolId.value" (click)="asignarRol()">
+              <button *appConPermiso="'plataforma.grupos.asignar-rol'" type="button" class="rounded-lg bg-itinera-foreground px-3 py-2 text-sm text-itinera-background disabled:opacity-50" [disabled]="!formulario.controls.rolId.value" (click)="asignarRol()">
                 Asignar rol
               </button>
             </div>

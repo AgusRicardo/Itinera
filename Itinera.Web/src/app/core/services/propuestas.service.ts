@@ -51,6 +51,10 @@ export class PropuestasService {
     return this.http.post<Propuesta>(this.rutasApi.registrarRespuesta(id), { respuesta });
   }
 
+  descargarPdf(id: number): Observable<Blob> {
+    return this.http.get(this.rutasApi.pdfPropuesta(id), { responseType: 'blob' });
+  }
+
   eliminar(id: number): Observable<void> {
     return this.http.delete<void>(this.rutasApi.eliminarPropuesta(id));
   }

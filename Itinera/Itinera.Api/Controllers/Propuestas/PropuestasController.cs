@@ -1,4 +1,5 @@
 ﻿using Itinera.Api.Services.Exportacion;
+using Itinera.Api.Services.Propuestas;
 using Itinera.Application.Common.Paginacion;
 using Itinera.Application.Propuestas.Dtos;
 using Itinera.Application.Propuestas.Interfaces;
@@ -12,11 +13,13 @@ namespace Itinera.Api.Controllers.Propuestas;
 public class PropuestasController(
     IPropuestaService propuestaService,
     IGeneradorItinerariosService generadorItinerariosService,
+    GeneradorPdfPropuesta generadorPdfPropuesta,
     ExportadorExcel exportadorExcel)
     : PaginadoController<PropuestaResponse, ListadoComercialRequest>(propuestaService)
 {
     private readonly IPropuestaService _propuestaService = propuestaService;
     private readonly IGeneradorItinerariosService _generadorItinerariosService = generadorItinerariosService;
+    private readonly GeneradorPdfPropuesta _generadorPdfPropuesta = generadorPdfPropuesta;
     private readonly ExportadorExcel _exportadorExcel = exportadorExcel;
 
     private static readonly ColumnaExcel<PropuestaResponse>[] ColumnasExportacion =
@@ -75,6 +78,18 @@ public class PropuestasController(
         var response = await _propuestaService.ObtenerPorIdAsync(id);
 
         return Ok(response);
+    }
+
+    [HttpGet("{id:int}/pdf")]
+    [Produces("application/pdf")]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> DescargarPdf(int id)
+    {
+        var propuesta = await _propuestaService.ObtenerParaClienteAsync(id);
+        var contenido = _generadorPdfPropuesta.Generar(propuesta);
+
+        return File(contenido, "application/pdf", $"propuesta-{propuesta.Id}.pdf");
     }
 
     [HttpGet]

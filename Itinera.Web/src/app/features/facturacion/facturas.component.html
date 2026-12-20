@@ -79,7 +79,7 @@
           </div>
 
           <div formArrayName="detalles" class="space-y-3">
-            <label for="buscarConcepto" class="block text-sm font-semibold">Conceptos <span class="text-red-600">*</span></label>
+            <label for="buscarConcepto" class="block text-sm font-semibold">Conceptos <span class="font-normal text-itinera-muted">(opcional: cargos o descuentos sobre el costo del viaje)</span></label>
             @if (conceptos().length) {
               <app-buscador-opciones
                 idCampo="buscarConcepto"
@@ -91,7 +91,7 @@
             }
             @if (!conceptos().length) {
               <p class="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
-                @if (puedeGestionarConceptos()) {
+                @if (puedeCrearConceptos()) {
                   No hay conceptos cargados. <a routerLink="/conceptos" class="font-semibold underline">Creá el primero</a>.
                 } @else {
                   No hay conceptos cargados. Pedile a un supervisor que los cree.
@@ -102,7 +102,7 @@
                 <div [formGroupName]="indice" class="grid items-center gap-3 rounded-lg border bg-itinera-secondary/40 p-3 sm:grid-cols-[1fr_100px_130px_130px_auto]">
                 @if (conceptoDe(indice); as concepto) {
                   <div>
-                    <p class="mb-1 text-xs font-medium">Concepto</p>
+                    <p class="mb-1 text-xs font-medium">{{ concepto.esDescuento ? 'Descuento' : 'Concepto' }}</p>
                     <p class="py-2 text-sm font-semibold">{{ concepto.descripcion }}</p>
                   </div>
                   @if (concepto.porcentaje != null) {
@@ -111,6 +111,9 @@
                       <p class="mb-1 text-xs font-medium">Porcentaje</p>
                       <p class="py-2 text-sm">{{ concepto.porcentaje.toLocaleString('es-AR') }}%</p>
                     </div>
+                  } @else if (concepto.esDescuento) {
+                    <div></div>
+                    <div></div>
                   } @else {
                     <div>
                       <label class="mb-1 block text-xs font-medium" [for]="'cantidad-' + indice">Cantidad <span class="text-red-600">*</span></label>
@@ -123,7 +126,7 @@
                   }
                   <div>
                     <p class="mb-1 text-xs font-medium">Importe</p>
-                    <p class="py-2 text-sm font-semibold">{{ subtotal(indice) | moneda:2 }}</p>
+                    <p class="py-2 text-sm font-semibold">{{ subtotal(indice) * (concepto.esDescuento ? -1 : 1) | moneda:2 }}</p>
                   </div>
                   <button type="button" class="rounded-lg px-2 text-sm text-red-700 hover:bg-red-50" [attr.aria-label]="'Quitar ' + concepto.descripcion" (click)="quitarDetalle(indice)">✕</button>
                 }
@@ -138,18 +141,26 @@
             </div>
             <div class="flex justify-between gap-3">
               <dt class="text-itinera-muted">Conceptos</dt>
-              <dd>{{ totalConceptos() | moneda:2 }}</dd>
+              <dd>{{ totalCargos() | moneda:2 }}</dd>
             </div>
+            @if (totalDescuentos()) {
+              <div class="flex justify-between gap-3">
+                <dt class="text-itinera-muted">Descuentos</dt>
+                <dd>{{ -totalDescuentos() | moneda:2 }}</dd>
+              </div>
+            }
             <div class="flex justify-between gap-3 border-t pt-2 text-base font-semibold">
               <dt>Total</dt>
               <dd>{{ total() | moneda:2 }}</dd>
             </div>
+            @if (totalDescuentos() && total() <= 0) {
+              <p class="text-xs text-red-700">Los descuentos no pueden cubrir el total de la factura.</p>
+            }
           </dl>
-
 
           <div class="flex justify-end gap-2 border-t pt-5">
             <button type="button" class="rounded-lg border px-4 py-2.5 text-sm" [disabled]="guardando()" (click)="cerrarModal()">Cancelar</button>
-            <button type="submit" class="rounded-lg bg-itinera-foreground px-4 py-2.5 text-sm font-semibold text-itinera-background disabled:opacity-50" [disabled]="formulario.invalid || !obtenerDetalles().length || guardando()">
+            <button type="submit" class="rounded-lg bg-itinera-foreground px-4 py-2.5 text-sm font-semibold text-itinera-background disabled:opacity-50" [disabled]="formulario.invalid || total() <= 0 || guardando()">
               {{ guardando() ? 'Generando…' : 'Generar factura' }}
             </button>
           </div>

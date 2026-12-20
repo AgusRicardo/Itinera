@@ -75,7 +75,7 @@ export class PropuestasComponent {
       acciones.push({ texto: 'Editar', ruta: [...ruta, 'editar'] });
     }
 
-    if (this.autenticacion.tienePermiso('propuestas.eliminar')) {
+    if (this.autenticacion.tienePermiso('propuestas.eliminar') && !propuesta.facturaActivaId) {
       acciones.push({
         texto: 'Eliminar',
         peligro: true,

@@ -24,7 +24,7 @@ public sealed class ConceptosController(IConceptoFacturaService conceptoService)
         => Ok(await _conceptoService.ObtenerPorIdAsync(id));
 
     [HttpPost]
-    [Authorize(Policy = Permisos.ConceptosGestionar)]
+    [Authorize(Policy = Permisos.ConceptosCrear)]
     public async Task<ActionResult<ConceptoFacturaResponse>> Crear(CrearConceptoFacturaRequest request)
     {
         var response = await _conceptoService.CrearAsync(request);
@@ -36,12 +36,12 @@ public sealed class ConceptosController(IConceptoFacturaService conceptoService)
     }
 
     [HttpPut("{id:int}")]
-    [Authorize(Policy = Permisos.ConceptosGestionar)]
+    [Authorize(Policy = Permisos.ConceptosModificar)]
     public async Task<ActionResult<ConceptoFacturaResponse>> Actualizar(int id, ActualizarConceptoFacturaRequest request)
         => Ok(await _conceptoService.ActualizarAsync(id, request));
 
     [HttpDelete("{id:int}")]
-    [Authorize(Policy = Permisos.ConceptosGestionar)]
+    [Authorize(Policy = Permisos.ConceptosEliminar)]
     public async Task<IActionResult> Eliminar(int id)
     {
         await _conceptoService.EliminarAsync(id);

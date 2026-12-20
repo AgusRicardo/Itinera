@@ -1,4 +1,5 @@
-using Itinera.Api.Services.Facturacion;
+using Itinera.Api.Services.Exportacion;
+using Itinera.Application.Common.Auditoria;
 using Itinera.Domain.Common;
 using Itinera.Domain.Empresa;
 using Itinera.Domain.Facturacion;
@@ -71,7 +72,7 @@ public class FacturaTests
 
     [Fact]
     public void El_pdf_muestra_los_importes_en_dolares()
-        => Assert.Equal("USD 1.234,50", GeneradorPdfFactura.Moneda(1234.5m));
+        => Assert.Equal("USD 1.234,50", FormatoPdf.Moneda(1234.5m));
 
     // Ruta básica de Factura.RegistrarPago: una prueba por cada camino independiente.
     [Fact]
@@ -139,6 +140,123 @@ public class FacturaTests
     }
 
     [Fact]
+    public void La_auditoria_de_un_pago_guarda_el_saldo_y_el_estado_anteriores()
+    {
+        var factura = FacturarSoloElViaje(CrearPropuestaAceptada(costoDelViaje: 1000));
+        var antes = FotoAuditoria.De(factura);
+
+        factura.RegistrarPago(new Pago(400, DateTime.UtcNow, "Efectivo"));
+
+        Assert.Equal(
+            "Estado: Pendiente → Parcialmente pagada; Saldo pendiente: 1000 → 600",
+            antes.DescribirCambiosHasta(FotoAuditoria.De(factura)));
+    }
+
+    [Fact]
+    public void El_viaje_se_factura_por_actividad_y_agrupado_por_destino()
+    {
+        var propuesta = CrearPropuestaAceptada(costoDelViaje: 250);
+        var detalle = Assert.Single(FacturarSoloElViaje(propuesta).Detalles);
+
+        Assert.Equal(("Visita", 1m, 250m, 250m), (detalle.Descripcion, detalle.Cantidad, detalle.PrecioUnitario, detalle.SubTotal));
+        Assert.StartsWith("Roma (", detalle.Grupo);
+    }
+
+    [Theory]
+    [InlineData(3, 135, 3, 45)]
+    [InlineData(3, 100, 1, 100)]
+    public void La_suma_de_una_actividad_siempre_coincide_con_su_costo(
+        int viajeros, decimal costo, decimal cantidad, decimal precio)
+    {
+        var detalle = DetalleFactura.DeActividad("Roma", "Coliseo", viajeros, costo);
+
+        Assert.Equal((cantidad, precio, costo), (detalle.Cantidad, detalle.PrecioUnitario, detalle.SubTotal));
+    }
+
+    [Fact]
+    public void Un_pago_en_pesos_descuenta_su_equivalente_en_dolares()
+    {
+        var factura = CrearFactura();
+        var cotizacion = CrearCotizacion(1450);
+
+        factura.RegistrarPago(Pago.EnPesos(580_000, cotizacion, DateTime.UtcNow, "Transferencia"));
+        cotizacion.Actualizar(2000);
+
+        var pago = Assert.Single(factura.Pagos);
+        Assert.Equal((400m, 580_000m, 1450m, Moneda.ARS), (pago.Importe, pago.ImporteRecibido, pago.CotizacionAplicada, pago.Moneda));
+        Assert.Equal(600, factura.SaldoPendiente);
+    }
+
+    [Theory]
+    [InlineData("1000", "1450")]
+    [InlineData("333.33", "1437.77")]
+    [InlineData("0.01", "999.99")]
+    public void Pagar_el_saldo_convertido_a_pesos_deja_la_factura_pagada(string saldo, string valor)
+    {
+        var dolares = decimal.Parse(saldo, System.Globalization.CultureInfo.InvariantCulture);
+        var cotizacion = CrearCotizacion(decimal.Parse(valor, System.Globalization.CultureInfo.InvariantCulture));
+        var factura = new Factura("FAC-000001", DateTime.UtcNow.AddDays(30), CrearPropuestaAceptada());
+        factura.AgregarDetalle(new DetalleFactura("Viaje", 1, dolares));
+
+        factura.RegistrarPago(Pago.EnPesos(
+            Math.Round(dolares * cotizacion.Valor, 2), cotizacion, DateTime.UtcNow, "Efectivo"));
+
+        Assert.Equal((0m, EstadoFactura.Pagada), (factura.SaldoPendiente, factura.Estado));
+    }
+
+    [Fact]
+    public void No_se_aceptan_pesos_que_superen_el_saldo_ni_que_no_lleguen_a_un_centavo()
+    {
+        var factura = CrearFactura();
+        var cotizacion = CrearCotizacion(1450);
+
+        Assert.Throws<InvalidOperationException>(() =>
+            factura.RegistrarPago(Pago.EnPesos(1_450_100, cotizacion, DateTime.UtcNow, "Efectivo")));
+        Assert.Throws<ArgumentException>(() => Pago.EnPesos(5, cotizacion, DateTime.UtcNow, "Efectivo"));
+    }
+
+    [Fact]
+    public void La_cotizacion_no_puede_ser_futura_ni_cero()
+    {
+        var hoy = DateOnly.FromDateTime(FechaComercial.Hoy());
+
+        Assert.Throws<ArgumentException>(() => new Cotizacion(1, hoy.AddDays(1), 1450));
+        Assert.Throws<ArgumentException>(() => new Cotizacion(1, hoy, 0.001m));
+    }
+
+    private static Cotizacion CrearCotizacion(decimal valor)
+        => new(1, DateOnly.FromDateTime(FechaComercial.Hoy()), valor);
+
+    [Fact]
+    public void Se_puede_facturar_solo_el_viaje()
+    {
+        var propuesta = CrearPropuestaAceptada(costoDelViaje: 250);
+
+        Assert.Equal(250, FacturarSoloElViaje(propuesta).ImporteTotal);
+    }
+
+    [Fact]
+    public void No_se_elimina_una_propuesta_con_una_factura_activa()
+    {
+        var propuesta = CrearPropuestaAceptada(costoDelViaje: 250);
+        var factura = FacturarSoloElViaje(propuesta);
+        propuesta.Facturas.Add(factura);
+
+        Assert.Contains("FAC-000001", Assert.Throws<InvalidOperationException>(propuesta.Eliminar).Message);
+
+        factura.Anular();
+        propuesta.Eliminar();
+
+        Assert.Equal(EstadoPropuesta.Eliminada, propuesta.Estado);
+    }
+
+    private static Factura FacturarSoloElViaje(Propuesta propuesta)
+        => ConstructorFactura
+            .Para(propuesta, "FAC-000001", DateTime.UtcNow.AddDays(30))
+            .ConCostoDelViaje()
+            .Construir();
+
+    [Fact]
     public void El_constructor_arma_la_factura_con_el_viaje_y_los_conceptos()
     {
         var propuesta = CrearPropuestaAceptada();
@@ -151,6 +269,48 @@ public class FacturaTests
 
         Assert.Equal((1, 200m), (factura.Detalles.Count, factura.ImporteTotal));
     }
+
+    [Fact]
+    public void Los_descuentos_se_calculan_sobre_el_subtotal_sin_importar_el_orden()
+    {
+        var factura = CrearConstructor(costoDelViaje: 1000)
+            .ConConcepto(new ConceptoFactura("Efectivo", 0, 1, 10, esDescuento: true), 1)
+            .ConConcepto(new ConceptoFactura("Luna de miel", 50, 1, esDescuento: true), 1)
+            .ConConcepto(new ConceptoFactura("Seguro", 100, 1), 2)
+            .Construir();
+
+        Assert.Equal([1000m, 200m, -120m, -50m], factura.Detalles.OrderBy(detalle => detalle.Orden).Select(detalle => detalle.SubTotal));
+        Assert.Equal((1030m, 1030m), (factura.ImporteTotal, factura.SaldoPendiente));
+        Assert.Contains("Descuentos: Efectivo (-120), Luna de miel (-50)", FotoAuditoria.De(factura).Describir());
+    }
+
+    [Theory]
+    [InlineData(0, 100)]
+    [InlineData(1000, null)]
+    public void Un_descuento_no_puede_dejar_la_factura_en_cero(int importe, int? porcentaje)
+    {
+        var descuento = new ConceptoFactura("Promoción", importe, 1, porcentaje, esDescuento: true);
+
+        Assert.Throws<ArgumentException>(() => CrearConstructor(1000).ConConcepto(descuento, 1).Construir());
+    }
+
+    [Fact]
+    public void Un_descuento_se_aplica_una_sola_vez()
+    {
+        var descuento = new ConceptoFactura("Promoción", 100, 1, esDescuento: true);
+
+        Assert.Throws<ArgumentException>(() => CrearConstructor(1000).ConConcepto(descuento, 2));
+        Assert.Throws<ArgumentException>(() => CrearConstructor(1000).ConConcepto(descuento, 1).ConConcepto(descuento, 1));
+    }
+
+    [Fact]
+    public void Un_descuento_fijo_debe_tener_importe()
+        => Assert.Throws<ArgumentException>(() => new ConceptoFactura("Promoción", 0, 1, esDescuento: true));
+
+    private static ConstructorFactura CrearConstructor(decimal costoDelViaje)
+        => ConstructorFactura
+            .Para(CrearPropuestaAceptada(costoDelViaje), "FAC-000001", DateTime.UtcNow.AddDays(30))
+            .ConCostoDelViaje();
 
     [Fact]
     public void No_debe_crearse_con_vencimiento_anterior_a_hoy()
@@ -181,7 +341,7 @@ public class FacturaTests
         return factura;
     }
 
-    private static Propuesta CrearPropuestaAceptada()
+    private static Propuesta CrearPropuestaAceptada(decimal costoDelViaje = 0)
     {
         var cliente = new Cliente("Ana", "Gomez", "ana@correo.com", "111");
         var empleado = new Empleado(
@@ -192,18 +352,18 @@ public class FacturaTests
             new Cargo("Agente de viajes"),
             new EmpresaEntidad("Viajes SA", "30-12345678-9", "1122334455"));
         var propuesta = new Propuesta(cliente, empleado, 1000);
-        AgregarActividadAlItinerario(propuesta);
+        AgregarActividadAlItinerario(propuesta, costoDelViaje);
         propuesta.Presentar();
         propuesta.Aceptar();
         return propuesta;
     }
 
-    private static void AgregarActividadAlItinerario(Propuesta propuesta)
+    private static void AgregarActividadAlItinerario(Propuesta propuesta, decimal costo = 0)
     {
         var pais = new Pais("Italia");
         var ciudad = new Ciudad("Roma", pais);
         var destino = new Destino(ciudad);
-        var actividad = new Actividad("Visita", "Visita", 0, 60, destino);
+        var actividad = new Actividad("Visita", "Visita", costo, 60, destino);
 
         propuesta.DefinirDestinos([new Estadia(destino, propuesta.FechaInicio, propuesta.FechaFin)]);
         propuesta.GuardarItinerario(

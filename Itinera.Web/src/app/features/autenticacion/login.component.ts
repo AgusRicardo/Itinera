@@ -46,7 +46,7 @@ export class LoginComponent {
   }
 
   private obtenerRutaInicial(): string {
-    if (this.autenticacion.tienePermiso('plataforma.empresas.gestionar')) {
+    if (this.autenticacion.tienePermiso('plataforma.empresas.ver')) {
       return '/administracion/empresas';
     }
 
@@ -58,7 +58,7 @@ export class LoginComponent {
       return '/clientes';
     }
 
-    if (this.autenticacion.tienePermiso('catalogos.gestionar')) {
+    if (this.autenticacion.tienePermiso('cargos.crear')) {
       return '/administracion/cargos';
     }
 

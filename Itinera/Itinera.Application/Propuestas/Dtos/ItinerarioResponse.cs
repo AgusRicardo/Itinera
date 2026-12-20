@@ -13,6 +13,7 @@ public sealed class ActividadItinerarioResponse
     public int Id { get; set; }
     public int ActividadId { get; set; }
     public string Nombre { get; set; } = string.Empty;
+    public string Descripcion { get; set; } = string.Empty;
     public int DuracionEstimada { get; set; }
     public DateTime FechaHoraInicio { get; set; }
     public decimal CostoFinal { get; set; }

@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Itinera.Api.Controllers.Seguridad;
 
-[Authorize(Policy = Permisos.SeguridadGestionar)]
+[Authorize(Policy = Permisos.PlataformaUsuariosVer)]
 public class UsuariosController(
     IUsuarioAdminService usuarioAdminService,
     IPaginadoService<UsuarioAdminResponse, ListadoActivableRequest> usuarioPaginadoService,
@@ -31,6 +31,7 @@ public class UsuariosController(
     }
 
     [HttpPost("{id:guid}/roles")]
+    [Authorize(Policy = Permisos.PlataformaUsuariosAsignarRol)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> AsignarRol(Guid id, AsignarRolRequest request)
@@ -41,6 +42,7 @@ public class UsuariosController(
     }
 
     [HttpDelete("{id:guid}/roles/{rolId:int}")]
+    [Authorize(Policy = Permisos.PlataformaUsuariosQuitarRol)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> QuitarRol(Guid id, int rolId)
     {
@@ -50,7 +52,7 @@ public class UsuariosController(
     }
 
     [HttpPost("{id:guid}/password")]
-    [Authorize(Policy = Permisos.PlataformaGestionarUsuarios)]
+    [Authorize(Policy = Permisos.PlataformaUsuariosRestablecerClave)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> RestablecerPassword(Guid id, RestablecerPasswordRequest request)
@@ -61,6 +63,7 @@ public class UsuariosController(
     }
 
     [HttpPost("{id:guid}/activar")]
+    [Authorize(Policy = Permisos.PlataformaUsuariosActivar)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Activar(Guid id)
@@ -71,6 +74,7 @@ public class UsuariosController(
     }
 
     [HttpPost("{id:guid}/desactivar")]
+    [Authorize(Policy = Permisos.PlataformaUsuariosDesactivar)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Desactivar(Guid id)

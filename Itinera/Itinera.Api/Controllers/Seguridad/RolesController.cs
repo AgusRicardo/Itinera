@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Itinera.Api.Controllers.Seguridad;
 
-[Authorize(Policy = Permisos.SeguridadGestionar)]
+[Authorize(Policy = Permisos.PlataformaRolesVer)]
 public class RolesController(IRolAdminService rolAdminService) : ApiController
 {
     private readonly IRolAdminService _rolAdminService = rolAdminService;
@@ -30,6 +30,7 @@ public class RolesController(IRolAdminService rolAdminService) : ApiController
     }
 
     [HttpPost]
+    [Authorize(Policy = Permisos.PlataformaRolesCrear)]
     [ProducesResponseType(typeof(RolAdminResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<RolAdminResponse>> Crear(CrearRolRequest request)
@@ -40,6 +41,7 @@ public class RolesController(IRolAdminService rolAdminService) : ApiController
     }
 
     [HttpPost("{id:int}/permisos")]
+    [Authorize(Policy = Permisos.PlataformaRolesAsignarPermiso)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> AsignarPermiso(int id, AsignarPermisoRequest request)
@@ -50,6 +52,7 @@ public class RolesController(IRolAdminService rolAdminService) : ApiController
     }
 
     [HttpDelete("{id:int}/permisos/{permisoId:int}")]
+    [Authorize(Policy = Permisos.PlataformaRolesQuitarPermiso)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> QuitarPermiso(int id, int permisoId)
     {

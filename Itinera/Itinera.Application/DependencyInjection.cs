@@ -1,3 +1,9 @@
+using Itinera.Application.Auditoria.Interfaces;
+using Itinera.Application.Auditoria.Services;
+using Itinera.Application.Cobranzas.Interfaces;
+using Itinera.Application.Cobranzas.Services;
+using Itinera.Application.Cotizaciones.Interfaces;
+using Itinera.Application.Cotizaciones.Services;
 using Itinera.Application.Rendimiento.Interfaces;
 using Itinera.Application.Rendimiento.Services;
 ﻿using Itinera.Application.Actividades.Interfaces;
@@ -40,6 +46,7 @@ public static class DependencyInjection
     {
         services.AddScoped<IPropuestaService, PropuestaService>();
         services.AddScoped<IRendimientoService, RendimientoService>();
+        services.AddScoped<IConsultaAuditoriaService, ConsultaAuditoriaService>();
         services.AddScoped<ArmadorItinerario>();
         services.AddSingleton<PropuestaMapper>();
         services.AddScoped<IGeneradorItinerariosService, GeneradorItinerariosService>();
@@ -56,6 +63,8 @@ public static class DependencyInjection
         services.AddScoped<IEstadoPropuestaService, EstadoPropuestaService>();
         services.AddScoped<IEstadoFacturaService, EstadoFacturaService>();
         services.AddScoped<IFacturaService, FacturaService>();
+        services.AddScoped<ICotizacionService, CotizacionService>();
+        services.AddScoped<ICobranzasService, CobranzasService>();
         services.AddScoped<IConceptoFacturaService, ConceptoFacturaService>();
         services.AddScoped<IEtiquetaService, EtiquetaService>();
 

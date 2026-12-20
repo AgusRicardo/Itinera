@@ -11,6 +11,7 @@ public interface IPropuestaService
     Task<PropuestaResponse> CrearAsync(CrearPropuestaRequest request, bool puedeAsignarOtroEmpleado);
     Task<PropuestaResponse> ActualizarAsync(int id, ActualizarPropuestaRequest request);
     Task<PropuestaResponse> ObtenerPorIdAsync(int id);
+    Task<PropuestaResponse> ObtenerParaClienteAsync(int id);
     Task<List<PropuestaResponse>> ObtenerTodosAsync();
     Task<ResumenPropuestasResponse> ObtenerResumenAsync();
     Task<List<PropuestaResponse>> ObtenerPorClienteAsync(int clienteId);

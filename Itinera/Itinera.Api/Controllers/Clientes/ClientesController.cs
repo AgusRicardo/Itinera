@@ -14,7 +14,7 @@ public class ClientesController(IClienteService clienteService)
     private readonly IClienteService _clienteService = clienteService;
 
     [HttpPost]
-    [Authorize(Policy = Permisos.ClientesGestionar)]
+    [Authorize(Policy = Permisos.ClientesCrear)]
     [ProducesResponseType(typeof(ClienteResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<ClienteResponse>> Crear(CrearClienteRequest request)
@@ -52,19 +52,23 @@ public class ClientesController(IClienteService clienteService)
     }
 
     [HttpPut("{id:int}")]
-    [Authorize(Policy = Permisos.ClientesGestionar)]
+    [Authorize(Policy = Permisos.ClientesModificar)]
     [ProducesResponseType(typeof(ClienteResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ClienteResponse>> Actualizar(int id, ActualizarClienteRequest request)
     {
+        if (request.Activo is not null && !User.HasClaim(Permisos.ClaimType, Permisos.ClientesCambiarEstado))
+            return Forbid();
+
         var response = await _clienteService.ActualizarAsync(id, request);
 
         return Ok(response);
     }
 
     [HttpDelete("{id:int}")]
-    [Authorize(Policy = Permisos.ClientesGestionar)]
+    [Authorize(Policy = Permisos.ClientesCambiarEstado)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Eliminar(int id)

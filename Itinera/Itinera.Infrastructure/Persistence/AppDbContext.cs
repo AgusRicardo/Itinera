@@ -50,6 +50,7 @@ public class AppDbContext : DbContext
     public DbSet<DetalleFactura> DetallesFactura => Set<DetalleFactura>();
     public DbSet<ConceptoFactura> ConceptosFactura => Set<ConceptoFactura>();
     public DbSet<Pago> Pagos => Set<Pago>();
+    public DbSet<Cotizacion> Cotizaciones => Set<Cotizacion>();
     public DbSet<Etiqueta> Etiquetas => Set<Etiqueta>();
     public DbSet<PropuestaDestino> PropuestasDestinos => Set<PropuestaDestino>();
     public DbSet<PropuestaActividad> PropuestasActividades => Set<PropuestaActividad>();
@@ -124,6 +125,9 @@ public class AppDbContext : DbContext
 
         modelBuilder.Entity<ConceptoFactura>()
             .HasQueryFilter(concepto => concepto.EmpresaId == _tenantContext.EmpresaId);
+
+        modelBuilder.Entity<Cotizacion>()
+            .HasQueryFilter(cotizacion => cotizacion.EmpresaId == _tenantContext.EmpresaId);
 
         modelBuilder.Entity<EmpresaCliente>()
             .HasQueryFilter(ec => _tenantContext.EsAdministradorPlataforma || ec.EmpresaId == _tenantContext.EmpresaId);

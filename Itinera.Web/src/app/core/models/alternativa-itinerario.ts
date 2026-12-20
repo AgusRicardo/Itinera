@@ -2,6 +2,7 @@ export interface ActividadAlternativa {
   actividadId: number | null;
   nombre: string;
   descripcion: string;
+  costoBase: number;
   costoFinal: number;
   duracionEstimada: number;
   fechaHoraInicio: string;

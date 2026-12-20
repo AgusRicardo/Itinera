@@ -300,7 +300,8 @@ public class PropuestaPersistenciaTests
             new ArmadorItinerario(new ActividadRepository(contexto)),
             CrearMapper(),
             CrearAuditoria(contexto, empresaId),
-            new TenantContextFake { EmpresaId = empresaId });
+            new TenantContextFake { EmpresaId = empresaId },
+            new UnidadDeTrabajo(contexto));
 
     private static GeneradorItinerariosService CrearGenerador(AppDbContext contexto, int empresaId)
     {
@@ -316,7 +317,8 @@ public class PropuestaPersistenciaTests
             new ValidadorItinerarioGenerado(opciones),
             new ArmadorItinerario(new ActividadRepository(contexto)),
             CrearMapper(),
-            CrearAuditoria(contexto, empresaId));
+            CrearAuditoria(contexto, empresaId),
+            new UnidadDeTrabajo(contexto));
     }
 
     private static PropuestaMapper CrearMapper()

@@ -14,7 +14,7 @@ public class ActividadesController(IActividadService actividadService)
     private readonly IActividadService _actividadService = actividadService;
 
     [HttpPost]
-    [Authorize(Policy = Permisos.CatalogosOperativosGestionar)]
+    [Authorize(Policy = Permisos.ActividadesCrear)]
     [ProducesResponseType(typeof(ActividadResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -48,7 +48,7 @@ public class ActividadesController(IActividadService actividadService)
     }
 
     [HttpPut("{id:int}")]
-    [Authorize(Policy = Permisos.CatalogosOperativosGestionar)]
+    [Authorize(Policy = Permisos.ActividadesModificar)]
     [ProducesResponseType(typeof(ActividadResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -60,7 +60,7 @@ public class ActividadesController(IActividadService actividadService)
     }
 
     [HttpDelete("{id:int}")]
-    [Authorize(Policy = Permisos.CatalogosOperativosGestionar)]
+    [Authorize(Policy = Permisos.ActividadesEliminar)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Eliminar(int id)

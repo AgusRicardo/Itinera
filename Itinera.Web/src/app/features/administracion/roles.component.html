@@ -4,6 +4,7 @@
   <section class="mx-auto w-full max-w-7xl px-4 py-7 sm:px-6 lg:px-10 lg:py-10">
     <app-encabezado seccion="Administración" titulo="Roles y permisos" descripcion="Configurá el acceso de cada perfil.">
       <button
+        *appConPermiso="'plataforma.roles.crear'"
         type="button"
         class="rounded-lg bg-itinera-foreground px-4 py-2.5 text-sm font-semibold text-itinera-background"
         (click)="abrirModal()"
@@ -24,20 +25,53 @@
       <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         @for (rol of roles(); track rol.id) {
           <article class="rounded-xl border bg-itinera-card p-5 shadow-sm">
-            <h2 class="text-base font-semibold">{{ rol.nombre }}</h2>
-            <p class="mt-1 text-sm text-itinera-muted">{{ rol.descripcion }}</p>
-            <div class="mt-4 flex flex-wrap gap-1.5">
-              @for (permiso of rol.permisos; track permiso) {
-                <span class="rounded-full bg-itinera-secondary px-2.5 py-1 text-[11px]">
-                  {{ permiso }}
-                </span>
+            <div class="flex items-start justify-between gap-3">
+              <h2 class="text-base font-semibold">{{ rol.nombre }}</h2>
+              @if (esEditable(rol)) {
+                <button type="button" class="shrink-0 rounded-lg border px-3 py-1.5 text-xs font-medium hover:bg-itinera-secondary" (click)="rolEditando.set(rol)">
+                  Editar permisos
+                </button>
               }
             </div>
+            <p class="mt-1 text-sm text-itinera-muted">{{ rol.descripcion }}</p>
+            <dl class="mt-4 space-y-1.5 text-xs">
+              @for (grupo of resumen(rol); track grupo.recurso) {
+                <div class="flex gap-3 border-t pt-1.5">
+                  <dt class="w-36 shrink-0 font-semibold">{{ grupo.recurso }}</dt>
+                  <dd class="min-w-0 text-itinera-muted">{{ grupo.acciones }}</dd>
+                </div>
+              }
+            </dl>
           </article>
         }
       </div>
     }
   </section>
+
+  @if (rolEditando(); as rol) {
+    <div class="fixed inset-0 z-40 flex items-center justify-center bg-itinera-sombra/30 p-4 backdrop-blur-[2px]" (click)="rolEditando.set(null)">
+      <section class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border bg-itinera-card shadow-xl" (click)="$event.stopPropagation()">
+        <header class="flex items-start justify-between border-b px-6 py-5">
+          <div>
+            <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-itinera-accent">Permisos del rol</p>
+            <h2 class="mt-1 font-itinera-display text-xl">{{ rol.nombre }}</h2>
+            <p class="mt-1 text-xs text-itinera-muted">Cada cambio se guarda al momento. Quien tiene el rol lo recibe en su próximo inicio de sesión.</p>
+          </div>
+          <button type="button" aria-label="Cerrar" class="p-2 text-itinera-muted" (click)="rolEditando.set(null)">✕</button>
+        </header>
+        <div class="grid gap-2 p-6 sm:grid-cols-2">
+          @for (grupo of permisosAgrupados(); track grupo[0]) {
+            <div class="rounded-lg border p-3">
+              <p class="mb-2 text-xs font-semibold uppercase text-itinera-muted">{{ grupo[0] }}</p>
+              @for (permiso of grupo[1]; track permiso.codigo) {
+                <app-casilla [marcada]="rol.permisos.includes(permiso.codigo)" (cambio)="alternarPermisoDelRol(permiso)">{{ permiso.descripcion }}</app-casilla>
+              }
+            </div>
+          }
+        </div>
+      </section>
+    </div>
+  }
 
   @if (modalAbierto()) {
     <div class="fixed inset-0 z-40 flex items-center justify-center bg-itinera-sombra/30 p-4 backdrop-blur-[2px]" (click)="cerrarModal()">

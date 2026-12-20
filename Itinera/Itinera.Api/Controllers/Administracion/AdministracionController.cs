@@ -6,11 +6,12 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Itinera.Api.Controllers.Administracion;
 
-[Authorize(Policy = Permisos.PlataformaGestionarUsuarios)]
+[Authorize(Policy = Permisos.PlataformaUsuariosVer)]
 public class AdministracionController(
     IAdministracionPlataformaService administracionPlataformaService) : ApiController
 {
     [HttpPost("usuarios")]
+    [Authorize(Policy = Permisos.PlataformaUsuariosCrear)]
     [ProducesResponseType(typeof(UsuarioEmpresaResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -25,6 +26,7 @@ public class AdministracionController(
     }
 
     [HttpPut("usuarios/{usuarioId:guid}/empresa")]
+    [Authorize(Policy = Permisos.PlataformaUsuariosAsignarEmpresa)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> AsignarUsuarioEmpresa(

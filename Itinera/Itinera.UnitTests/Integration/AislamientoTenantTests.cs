@@ -156,6 +156,7 @@ public class AislamientoTenantTests
         var factura = new Factura("F-ELIM-1", DateTime.UtcNow.AddDays(30), propuesta);
         contexto.Facturas.Add(factura);
         await contexto.SaveChangesAsync();
+        factura.Anular();
         propuesta.Eliminar();
         await contexto.SaveChangesAsync();
 

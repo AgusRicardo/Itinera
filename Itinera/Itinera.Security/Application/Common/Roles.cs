@@ -20,10 +20,25 @@ public static class Roles
     {
         Permisos.CatalogosVer,
         Permisos.CatalogosOperativosVer,
-        Permisos.CatalogosOperativosGestionar,
+        Permisos.PaisesCrear,
+        Permisos.PaisesModificar,
+        Permisos.PaisesEliminar,
+        Permisos.CiudadesCrear,
+        Permisos.CiudadesModificar,
+        Permisos.CiudadesEliminar,
+        Permisos.DestinosCrear,
+        Permisos.DestinosModificar,
+        Permisos.DestinosEliminar,
+        Permisos.ActividadesCrear,
+        Permisos.ActividadesModificar,
+        Permisos.ActividadesEliminar,
         Permisos.EtiquetasVer,
-        Permisos.EtiquetasGestionar,
+        Permisos.EtiquetasCrear,
+        Permisos.EtiquetasModificar,
+        Permisos.EtiquetasEliminar,
         Permisos.ClientesVer,
+        Permisos.ClientesCrear,
+        Permisos.ClientesModificar,
         Permisos.EmpleadosVer,
         Permisos.PropuestasVer,
         Permisos.PropuestasCrear,
@@ -35,24 +50,30 @@ public static class Roles
         Permisos.FacturacionVer,
         Permisos.FacturacionCrear,
         Permisos.FacturacionRegistrarPago,
-        Permisos.ConceptosVer
+        Permisos.ConceptosVer,
+        Permisos.CotizacionesVer
     };
 
     /// <summary>
-    /// El administrador del tenant opera como agente y además gestiona los clientes de su empresa,
+    /// El administrador del tenant opera como agente y además activa y desactiva los clientes de su empresa,
     /// puede eliminar propuestas, asignarlas a otro empleado, anular facturas, administrar los conceptos de facturación
-    /// y ver el rendimiento de su equipo.
+    /// ver el rendimiento de su equipo y la auditoría de la agencia.
     /// No administra usuarios, roles ni grupos: eso es exclusivo de la plataforma.
     /// </summary>
     public static readonly IReadOnlyList<string> PermisosDelAdministrador = PermisosDelAgente
         .Concat(new[]
         {
-            Permisos.ClientesGestionar,
+            Permisos.ClientesCambiarEstado,
             Permisos.PropuestasEliminar,
             Permisos.PropuestasAsignarEmpleado,
             Permisos.FacturacionAnular,
-            Permisos.ConceptosGestionar,
-            Permisos.RendimientoVer
+            Permisos.ConceptosCrear,
+            Permisos.ConceptosModificar,
+            Permisos.ConceptosEliminar,
+            Permisos.CotizacionesRegistrar,
+            Permisos.CobranzasVer,
+            Permisos.RendimientoVer,
+            Permisos.AuditoriaVer
         })
         .ToList();
 
@@ -63,12 +84,32 @@ public static class Roles
     public static readonly IReadOnlyList<string> PermisosDelAdministradorItinera = new List<string>
     {
         Permisos.CatalogosVer,
-        Permisos.CatalogosGestionar,
-        Permisos.PlataformaGestionarEmpresas,
-        Permisos.PlataformaGestionarUsuarios,
-        Permisos.PlataformaGestionarRoles,
-        Permisos.PlataformaGestionarGrupos,
-        Permisos.PlataformaEliminarGrupos,
-        Permisos.SeguridadGestionar
+        Permisos.CargosCrear,
+        Permisos.CargosModificar,
+        Permisos.CargosEliminar,
+        Permisos.PlataformaEmpresasVer,
+        Permisos.PlataformaEmpresasCrear,
+        Permisos.PlataformaEmpresasModificar,
+        Permisos.PlataformaEmpresasDesactivar,
+        Permisos.PlataformaUsuariosVer,
+        Permisos.PlataformaUsuariosCrear,
+        Permisos.PlataformaUsuariosAsignarEmpresa,
+        Permisos.PlataformaUsuariosAsignarRol,
+        Permisos.PlataformaUsuariosQuitarRol,
+        Permisos.PlataformaUsuariosRestablecerClave,
+        Permisos.PlataformaUsuariosActivar,
+        Permisos.PlataformaUsuariosDesactivar,
+        Permisos.PlataformaRolesVer,
+        Permisos.PlataformaRolesCrear,
+        Permisos.PlataformaRolesAsignarPermiso,
+        Permisos.PlataformaRolesQuitarPermiso,
+        Permisos.PlataformaGruposVer,
+        Permisos.PlataformaGruposCrear,
+        Permisos.PlataformaGruposModificar,
+        Permisos.PlataformaGruposAgregarMiembro,
+        Permisos.PlataformaGruposQuitarMiembro,
+        Permisos.PlataformaGruposAsignarRol,
+        Permisos.PlataformaGruposQuitarRol,
+        Permisos.PlataformaEliminarGrupos
     };
 }

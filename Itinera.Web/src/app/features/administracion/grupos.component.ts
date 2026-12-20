@@ -14,14 +14,15 @@ import { BuscadorOpcionesComponent } from '../../shared/components/buscador-opci
 import { OpcionBuscable } from '../../shared/components/buscador-opciones/opcion-buscable';
 import { ToastrService } from '../../core/services/toastr.service';
 import { ConfirmacionService } from '../../core/services/confirmacion.service';
-import { AutenticacionService } from '../../core/services/autenticacion.service';
 import { textoRequerido } from '../../core/utils/validadores';
 import { EncabezadoComponent } from '../../shared/components/encabezado/encabezado.component';
 import { SelectorComponent } from '../../shared/components/selector/selector.component';
+import { ConPermisoDirective } from '../../shared/directives/con-permiso.directive';
 
 @Component({
   selector: 'app-grupos',
   imports: [
+    ConPermisoDirective,
     ReactiveFormsModule,
     MenuPrincipalComponent,
     BuscadorOpcionesComponent,
@@ -40,7 +41,6 @@ export class GruposComponent {
   private readonly busquedaUsuarios = new Subject<string>();
   private readonly buscador = viewChild(BuscadorOpcionesComponent);
 
-  protected readonly puedeEliminar = inject(AutenticacionService).tienePermiso('plataforma.grupos.eliminar');
   protected readonly grupos = signal<GrupoAdministracion[]>([]);
   protected readonly usuarios = signal<UsuarioAdministracion[]>([]);
   protected readonly roles = signal<RolAdministracion[]>([]);

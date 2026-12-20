@@ -15,10 +15,12 @@ import { AccionMenu } from '../../shared/components/menu-acciones/accion-menu';
 import { MenuPrincipalComponent } from '../../shared/components/menu-principal/menu-principal.component';
 import { ModalComponent } from '../../shared/components/modal/modal.component';
 import { TablaComponent } from '../../shared/components/tabla/tabla.component';
+import { ConPermisoDirective } from '../../shared/directives/con-permiso.directive';
 
 @Component({
   selector: 'app-paises',
   imports: [
+    ConPermisoDirective,
     ReactiveFormsModule,
     ColumnaOrdenableComponent,
     EncabezadoComponent,
@@ -49,8 +51,8 @@ export class PaisesComponent {
 
   protected acciones(pais: Pais): AccionMenu[] {
     return [
-      { texto: 'Editar', ejecutar: () => this.abrir(pais) },
-      { texto: 'Eliminar', peligro: true, ejecutar: () => this.eliminar(pais) }
+      { texto: 'Editar', permiso: 'paises.modificar', ejecutar: () => this.abrir(pais) },
+      { texto: 'Eliminar', permiso: 'paises.eliminar', peligro: true, ejecutar: () => this.eliminar(pais) }
     ];
   }
 

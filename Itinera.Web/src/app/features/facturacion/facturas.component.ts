@@ -96,8 +96,8 @@ export class FacturasComponent {
     return this.autenticacion.tienePermiso('facturacion.crear');
   }
 
-  protected puedeGestionarConceptos(): boolean {
-    return this.autenticacion.tienePermiso('conceptos.gestionar');
+  protected puedeCrearConceptos(): boolean {
+    return this.autenticacion.tienePermiso('conceptos.crear');
   }
 
   protected acciones(factura: Factura): AccionMenu[] {
@@ -109,7 +109,7 @@ export class FacturasComponent {
 
     return this.conceptos()
       .filter(concepto => !elegidos.includes(concepto.id))
-      .map(concepto => ({ id: concepto.id.toString(), nombre: concepto.descripcion }));
+      .map(concepto => ({ id: concepto.id.toString(), nombre: concepto.esDescuento ? `${concepto.descripcion} (descuento)` : concepto.descripcion }));
   }
 
   protected agregarConcepto(opcion: OpcionBuscable): void {
@@ -123,7 +123,7 @@ export class FacturasComponent {
   }
 
   protected total(): number {
-    return this.costoDelViaje() + this.totalConceptos();
+    return this.costoDelViaje() + this.totalCargos() - this.totalDescuentos();
   }
 
   protected conceptoDe(indice: number): Concepto | undefined {
@@ -142,14 +142,28 @@ export class FacturasComponent {
     const concepto = this.conceptoDe(indice);
 
     if (concepto?.porcentaje != null) {
-      return Math.round(this.costoDelViaje() * concepto.porcentaje) / 100;
+      const base = this.costoDelViaje() + (concepto.esDescuento ? this.totalCargos() : 0);
+
+      return Math.round(base * concepto.porcentaje) / 100;
     }
 
     return (this.obtenerDetalles().at(indice).value.cantidad ?? 0) * (concepto?.precio ?? 0);
   }
 
-  protected totalConceptos(): number {
-    return this.obtenerDetalles().controls.reduce((suma, _, indice) => suma + this.subtotal(indice), 0);
+  protected totalCargos(): number {
+    return this.sumar(concepto => !concepto.esDescuento);
+  }
+
+  protected totalDescuentos(): number {
+    return this.sumar(concepto => concepto.esDescuento);
+  }
+
+  private sumar(incluir: (concepto: Concepto) => boolean): number {
+    return this.obtenerDetalles().controls.reduce((suma, _, indice) => {
+      const concepto = this.conceptoDe(indice);
+
+      return concepto && incluir(concepto) ? suma + this.subtotal(indice) : suma;
+    }, 0);
   }
 
   protected obtenerDetalles() {
@@ -186,9 +200,9 @@ export class FacturasComponent {
   }
 
   protected guardar(): void {
-    if (this.formulario.invalid || !this.obtenerDetalles().length) {
+    if (this.formulario.invalid) {
       this.formulario.markAllAsTouched();
-      this.toastr.advertencia('Completá la propuesta, el vencimiento y al menos un concepto.');
+      this.toastr.advertencia('Completá la propuesta y el vencimiento.');
       return;
     }
 
@@ -200,6 +214,7 @@ export class FacturasComponent {
         this.guardando.set(false);
         this.modalAbierto.set(false);
         this.grilla.cargar();
+        this.cargarPropuestasAceptadas();
         this.toastr.exito('Factura creada.');
       },
       error: () => this.guardando.set(false)
@@ -216,7 +231,8 @@ export class FacturasComponent {
   private cargarPropuestasAceptadas(): void {
     this.propuestasService.obtenerTodas().subscribe({
       next: propuestas => {
-        const aceptadas = propuestas.filter(propuesta => propuesta.estado === EstadoPropuesta.Aceptada);
+        const aceptadas = propuestas.filter(propuesta =>
+          propuesta.estado === EstadoPropuesta.Aceptada && !propuesta.facturaActivaId);
         this.propuestasAceptadas.set(aceptadas);
         const propuestaId = Number(this.ruta.snapshot.queryParamMap.get('propuestaId'));
         if (propuestaId && aceptadas.some(propuesta => propuesta.id === propuestaId)) {

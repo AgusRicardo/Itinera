@@ -14,6 +14,8 @@ public class DetalleFacturaConfiguration : IEntityTypeConfiguration<DetalleFactu
         builder.Property(x => x.Descripcion)
                .IsRequired()
                .HasMaxLength(300);
+        builder.Property(x => x.Grupo)
+               .HasMaxLength(200);
         builder.Property(x => x.Cantidad)
                .HasPrecision(18, 2);
         builder.Property(x => x.PrecioUnitario)

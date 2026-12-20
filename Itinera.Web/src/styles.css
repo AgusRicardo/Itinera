@@ -10,6 +10,8 @@
   --color-itinera-accent: #c8a96e;
   --color-itinera-border: rgba(26, 23, 20, 0.12);
   --color-itinera-sombra: #1a1714;
+  --color-serie-dolares: #2563eb;
+  --color-serie-pesos: #b45309;
   --font-itinera-sans: 'Inter', sans-serif;
   --font-itinera-display: 'Playfair Display', serif;
 }
@@ -24,6 +26,8 @@
   --color-itinera-muted: #a39c90;
   --color-itinera-border: rgba(242, 238, 231, 0.13);
   --color-itinera-sombra: #000000;
+  --color-serie-dolares: #3b82f6;
+  --color-serie-pesos: #d97706;
   --color-red-50: #3a1d1b;
   --color-red-200: #6b2b27;
   --color-red-700: #f29b94;

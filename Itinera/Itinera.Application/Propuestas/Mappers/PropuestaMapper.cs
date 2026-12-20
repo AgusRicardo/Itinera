@@ -24,6 +24,9 @@ public sealed class PropuestaMapper(
             ClienteNombre = NombreCompleto(propuesta.Cliente),
             EmpleadoId = propuesta.EmpleadoId,
             EmpleadoNombre = NombreCompleto(propuesta.Empleado),
+            EmpleadoEmail = propuesta.Empleado?.Email ?? string.Empty,
+            EmpresaNombre = propuesta.Empleado?.Empresa?.RazonSocial ?? string.Empty,
+            EmpresaTelefono = propuesta.Empleado?.Empresa?.Telefono ?? string.Empty,
             Etiquetas = propuesta.Etiquetas
                 .Where(item => item.Etiqueta is not null)
                 .Select(item => new EtiquetaPropuestaResponse
@@ -49,6 +52,7 @@ public sealed class PropuestaMapper(
             PresupuestoUsado = propuesta.CostoItinerarios,
             PresupuestoDisponible = propuesta.Presupuesto - propuesta.CostoItinerarios,
             ItinerariosCompletos = propuesta.TieneItinerariosCompletos(),
+            FacturaActivaId = propuesta.ObtenerFacturaActiva()?.Id,
             Limites = CrearLimites(propuesta)
         };
 
@@ -85,6 +89,7 @@ public sealed class PropuestaMapper(
                     Id = item.Id,
                     ActividadId = item.ActividadId,
                     Nombre = item.Actividad.Nombre,
+                    Descripcion = item.Actividad.Descripcion ?? string.Empty,
                     DuracionEstimada = item.Actividad.DuracionEstimada,
                     FechaHoraInicio = item.FechaHoraInicio,
                     CostoFinal = item.CostoFinal,
