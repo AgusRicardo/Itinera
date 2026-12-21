@@ -35,7 +35,10 @@ export interface PagoFactura {
   moneda: Moneda;
   importeRecibido: number;
   cotizacionAplicada: number | null;
+  medioPagoId: number;
   medioPago: string;
+  referencia: string | null;
+  registradoPor: string | null;
 }
 
 export interface CrearFacturaRequest {
@@ -52,5 +55,19 @@ export interface RegistrarPagoRequest {
   moneda: Moneda;
   cotizacion: number | null;
   fecha: string;
-  medioPago: string;
+  medioPagoId: number;
+  referencia: string | null;
+}
+
+/** El importe va en la moneda en que se registró el pago; la moneda y la cotización no cambian. */
+export interface ModificarPagoRequest {
+  importe: number;
+  fecha: string;
+  medioPagoId: number;
+  referencia: string | null;
+}
+
+export interface MedioPago {
+  id: number;
+  descripcion: string;
 }

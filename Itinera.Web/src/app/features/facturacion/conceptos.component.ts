@@ -11,24 +11,24 @@ import { InputMonedaComponent } from '../../shared/components/input-moneda/input
 import { MenuAccionesComponent } from '../../shared/components/menu-acciones/menu-acciones.component';
 import { AccionMenu } from '../../shared/components/menu-acciones/accion-menu';
 import { MenuPrincipalComponent } from '../../shared/components/menu-principal/menu-principal.component';
-import { MonedaPipe } from '../../shared/pipes/moneda.pipe';
 import { ConfirmacionService } from '../../core/services/confirmacion.service';
 import { textoRequerido } from '../../core/utils/validadores';
 import { EncabezadoComponent } from '../../shared/components/encabezado/encabezado.component';
 import { FiltrosGrillaComponent } from '../../shared/components/filtros-grilla/filtros-grilla.component';
 import { TablaComponent } from '../../shared/components/tabla/tabla.component';
 import { ConPermisoDirective } from '../../shared/directives/con-permiso.directive';
+import { PrecioComponent } from '../../shared/components/precio/precio.component';
 
 @Component({
   selector: 'app-conceptos',
   imports: [
+    PrecioComponent,
     ConPermisoDirective,
     ReactiveFormsModule,
     ColumnaOrdenableComponent,
     InputMonedaComponent,
     MenuAccionesComponent,
     MenuPrincipalComponent,
-    MonedaPipe,
     EncabezadoComponent,
     FiltrosGrillaComponent,
     TablaComponent

@@ -21,12 +21,15 @@ import { ModalComponent } from '../../shared/components/modal/modal.component';
 import { SelectorComponent } from '../../shared/components/selector/selector.component';
 import { OpcionSelector } from '../../shared/components/selector/opcion-selector';
 import { TablaComponent } from '../../shared/components/tabla/tabla.component';
-import { MonedaPipe } from '../../shared/pipes/moneda.pipe';
 import { ConPermisoDirective } from '../../shared/directives/con-permiso.directive';
+import { DuracionPipe } from '../../shared/pipes/duracion.pipe';
+import { PrecioComponent } from '../../shared/components/precio/precio.component';
 
 @Component({
   selector: 'app-actividades',
   imports: [
+    PrecioComponent,
+    DuracionPipe,
     ConPermisoDirective,
     ReactiveFormsModule,
     ColumnaOrdenableComponent,
@@ -38,7 +41,6 @@ import { ConPermisoDirective } from '../../shared/directives/con-permiso.directi
     ModalComponent,
     SelectorComponent,
     TablaComponent,
-    MonedaPipe
   ],
   templateUrl: './actividades.component.html'
 })

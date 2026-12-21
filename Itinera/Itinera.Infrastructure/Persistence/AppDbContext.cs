@@ -50,6 +50,7 @@ public class AppDbContext : DbContext
     public DbSet<DetalleFactura> DetallesFactura => Set<DetalleFactura>();
     public DbSet<ConceptoFactura> ConceptosFactura => Set<ConceptoFactura>();
     public DbSet<Pago> Pagos => Set<Pago>();
+    public DbSet<MedioPago> MediosPago => Set<MedioPago>();
     public DbSet<Cotizacion> Cotizaciones => Set<Cotizacion>();
     public DbSet<Etiqueta> Etiquetas => Set<Etiqueta>();
     public DbSet<PropuestaDestino> PropuestasDestinos => Set<PropuestaDestino>();

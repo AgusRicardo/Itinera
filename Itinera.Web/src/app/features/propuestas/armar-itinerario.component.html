@@ -63,7 +63,7 @@
                   <h2 class="font-semibold">{{ dia.titulo }}</h2>
                   <p class="mt-1 text-xs" [class]="dia.sobrecargado ? 'text-red-700' : 'text-itinera-muted'">
                     @if (dia.actividades.length) {
-                      {{ dia.sobrecargado ? 'Día sobrecargado: ' : '' }}{{ dia.minutos }} de {{ propuestaActual.limites.minutosDisponibles }} min
+                      {{ dia.sobrecargado ? 'Día sobrecargado: ' : '' }}{{ dia.minutos | duracion }} de {{ propuestaActual.limites.minutosDisponibles | duracion }}
                     } @else {
                       Sin actividades
                     }
@@ -84,7 +84,7 @@
                   <div class="min-w-0 flex-1 basis-44">
                     <p class="text-sm font-semibold">{{ actividad.nombre }}</p>
                     <p class="mt-1 text-xs text-itinera-muted">
-                      {{ actividad.duracion }} min · {{ actividad.costo | moneda }}
+                      {{ actividad.duracion | duracion }} · <app-precio [importe]="actividad.costo" [enLinea]="true" />
                       @if (esPedida(actividad.actividadId)) { · Pedida por el cliente }
                     </p>
                     @if (superpuestas().get(actividad.actividadId); as otra) {
@@ -114,7 +114,7 @@
                       <div>
                         <p class="text-sm font-semibold">{{ opcion.nombre }}</p>
                         <p class="mt-1 text-xs text-itinera-muted">
-                          {{ opcion.duracionEstimada }} min · {{ opcion.costoBase * propuestaActual.cantidadViajeros | moneda }}
+                          {{ opcion.duracionEstimada | duracion }} · <app-precio [importe]="opcion.costoBase * propuestaActual.cantidadViajeros" [enLinea]="true" />
                           @if (esPedida(opcion.id)) { · Pedida por el cliente } @else if (opcion.generadoPorIA) { · Sugerida por la IA en otro viaje }
                         </p>
                       </div>
@@ -153,17 +153,17 @@
             </div>
             <div class="flex justify-between gap-3">
               <span class="text-itinera-muted">Este itinerario</span>
-              <strong>{{ costoItinerario() | moneda }}</strong>
+              <strong><app-precio [importe]="costoItinerario()" [enLinea]="true" /></strong>
             </div>
             @for (otro of otrosDestinos(); track otro.id) {
               <div class="flex justify-between gap-3">
                 <span class="text-itinera-muted">{{ otro.descripcion }}</span>
-                <strong>{{ otro.itinerario?.costo | moneda }}</strong>
+                <strong><app-precio [importe]="otro.itinerario?.costo" [enLinea]="true" /></strong>
               </div>
             }
             <div class="flex justify-between gap-3 border-t pt-3" [class.text-red-700]="disponible() < 0">
               <span>{{ disponible() < 0 ? 'Te pasás por' : 'Disponible' }}</span>
-              <strong>{{ (disponible() < 0 ? -disponible() : disponible()) | moneda }}</strong>
+              <strong><app-precio [importe]="disponible() < 0 ? -disponible() : disponible()" [enLinea]="true" /></strong>
             </div>
           </section>
 

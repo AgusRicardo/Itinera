@@ -1,3 +1,4 @@
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Itinera.Application.Common.Interfaces;
 using Itinera.Security.Application.Common;
@@ -14,6 +15,10 @@ public sealed class CurrentUserService(IHttpContextAccessor httpContextAccessor)
             return Guid.TryParse(valor, out var usuarioId) ? usuarioId : null;
         }
     }
+
+    public string? Nombre
+        => httpContextAccessor.HttpContext?.User.FindFirstValue(JwtRegisteredClaimNames.Name)
+            ?? httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.Name);
 
     public bool TienePermiso(string codigoPermiso)
     {

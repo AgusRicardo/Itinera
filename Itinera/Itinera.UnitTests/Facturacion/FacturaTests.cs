@@ -12,6 +12,9 @@ namespace Itinera.UnitTests.Facturacion;
 
 public class FacturaTests
 {
+    private static readonly MedioPago Transferencia = new("Transferencia");
+    private static readonly MedioPago Efectivo = new("Efectivo");
+
     [Fact]
     public void Registrar_pagos_debe_actualizar_saldo_y_estado()
     {
@@ -31,12 +34,12 @@ public class FacturaTests
         var factura = new Factura("F-0001", DateTime.UtcNow.AddDays(30), propuesta);
         factura.AgregarDetalle(new DetalleFactura("Servicio de viaje", 1, 1000));
 
-        factura.RegistrarPago(new Pago(400, DateTime.UtcNow, "Transferencia"));
+        factura.RegistrarPago(new Pago(400, DateTime.UtcNow, Transferencia));
 
         Assert.Equal(600, factura.SaldoPendiente);
         Assert.Equal(EstadoFactura.ParcialmentePagada, factura.Estado);
 
-        factura.RegistrarPago(new Pago(600, DateTime.UtcNow, "Transferencia"));
+        factura.RegistrarPago(new Pago(600, DateTime.UtcNow, Transferencia));
 
         Assert.Equal(0, factura.SaldoPendiente);
         Assert.Equal(EstadoFactura.Pagada, factura.Estado);
@@ -48,14 +51,14 @@ public class FacturaTests
         var factura = CrearFactura();
 
         Assert.Throws<ArgumentException>(() =>
-            factura.RegistrarPago(new Pago(100, DateTime.UtcNow.AddDays(1), "Transferencia")));
+            factura.RegistrarPago(new Pago(100, DateTime.UtcNow.AddDays(1), Transferencia)));
     }
 
     [Fact]
     public void No_debe_anularse_una_factura_con_pagos()
     {
         var factura = CrearFactura();
-        factura.RegistrarPago(new Pago(100, DateTime.UtcNow, "Transferencia"));
+        factura.RegistrarPago(new Pago(100, DateTime.UtcNow, Transferencia));
 
         Assert.Throws<InvalidOperationException>(() => factura.Anular());
     }
@@ -81,16 +84,16 @@ public class FacturaTests
         var factura = CrearFactura();
         factura.Anular();
 
-        Assert.Throws<InvalidOperationException>(() => factura.RegistrarPago(new Pago(100, DateTime.UtcNow, "Efectivo")));
+        Assert.Throws<InvalidOperationException>(() => factura.RegistrarPago(new Pago(100, DateTime.UtcNow, Efectivo)));
     }
 
     [Fact]
     public void Ruta2_una_factura_pagada_no_admite_pagos()
     {
         var factura = CrearFactura();
-        factura.RegistrarPago(new Pago(1000, DateTime.UtcNow, "Efectivo"));
+        factura.RegistrarPago(new Pago(1000, DateTime.UtcNow, Efectivo));
 
-        Assert.Throws<InvalidOperationException>(() => factura.RegistrarPago(new Pago(1, DateTime.UtcNow, "Efectivo")));
+        Assert.Throws<InvalidOperationException>(() => factura.RegistrarPago(new Pago(1, DateTime.UtcNow, Efectivo)));
     }
 
     [Fact]
@@ -98,7 +101,7 @@ public class FacturaTests
     {
         var factura = CrearFactura();
 
-        Assert.Throws<InvalidOperationException>(() => factura.RegistrarPago(new Pago(1500, DateTime.UtcNow, "Efectivo")));
+        Assert.Throws<InvalidOperationException>(() => factura.RegistrarPago(new Pago(1500, DateTime.UtcNow, Efectivo)));
         Assert.Equal(1000, factura.SaldoPendiente);
     }
 
@@ -106,7 +109,7 @@ public class FacturaTests
     public void Ruta4_un_pago_parcial_deja_la_factura_parcialmente_pagada()
     {
         var factura = CrearFactura();
-        factura.RegistrarPago(new Pago(400, DateTime.UtcNow, "Efectivo"));
+        factura.RegistrarPago(new Pago(400, DateTime.UtcNow, Efectivo));
 
         Assert.Equal((600m, EstadoFactura.ParcialmentePagada), (factura.SaldoPendiente, factura.Estado));
     }
@@ -115,7 +118,7 @@ public class FacturaTests
     public void Ruta5_un_pago_por_el_total_deja_la_factura_pagada()
     {
         var factura = CrearFactura();
-        factura.RegistrarPago(new Pago(1000, DateTime.UtcNow, "Efectivo"));
+        factura.RegistrarPago(new Pago(1000, DateTime.UtcNow, Efectivo));
 
         Assert.Equal((0m, EstadoFactura.Pagada), (factura.SaldoPendiente, factura.Estado));
     }
@@ -131,7 +134,7 @@ public class FacturaTests
     {
         var factura = CrearFactura();
         var registrar = () => factura.RegistrarPago(
-            new Pago(decimal.Parse(importe, System.Globalization.CultureInfo.InvariantCulture), DateTime.UtcNow, "Efectivo"));
+            new Pago(decimal.Parse(importe, System.Globalization.CultureInfo.InvariantCulture), DateTime.UtcNow, Efectivo));
 
         if (esValido)
             registrar();
@@ -145,7 +148,7 @@ public class FacturaTests
         var factura = FacturarSoloElViaje(CrearPropuestaAceptada(costoDelViaje: 1000));
         var antes = FotoAuditoria.De(factura);
 
-        factura.RegistrarPago(new Pago(400, DateTime.UtcNow, "Efectivo"));
+        factura.RegistrarPago(new Pago(400, DateTime.UtcNow, Efectivo));
 
         Assert.Equal(
             "Estado: Pendiente → Parcialmente pagada; Saldo pendiente: 1000 → 600",
@@ -179,7 +182,7 @@ public class FacturaTests
         var factura = CrearFactura();
         var cotizacion = CrearCotizacion(1450);
 
-        factura.RegistrarPago(Pago.EnPesos(580_000, cotizacion, DateTime.UtcNow, "Transferencia"));
+        factura.RegistrarPago(Pago.EnPesos(580_000, cotizacion, DateTime.UtcNow, Transferencia));
         cotizacion.Actualizar(2000);
 
         var pago = Assert.Single(factura.Pagos);
@@ -199,7 +202,7 @@ public class FacturaTests
         factura.AgregarDetalle(new DetalleFactura("Viaje", 1, dolares));
 
         factura.RegistrarPago(Pago.EnPesos(
-            Math.Round(dolares * cotizacion.Valor, 2), cotizacion, DateTime.UtcNow, "Efectivo"));
+            Math.Round(dolares * cotizacion.Valor, 2), cotizacion, DateTime.UtcNow, Efectivo));
 
         Assert.Equal((0m, EstadoFactura.Pagada), (factura.SaldoPendiente, factura.Estado));
     }
@@ -211,8 +214,8 @@ public class FacturaTests
         var cotizacion = CrearCotizacion(1450);
 
         Assert.Throws<InvalidOperationException>(() =>
-            factura.RegistrarPago(Pago.EnPesos(1_450_100, cotizacion, DateTime.UtcNow, "Efectivo")));
-        Assert.Throws<ArgumentException>(() => Pago.EnPesos(5, cotizacion, DateTime.UtcNow, "Efectivo"));
+            factura.RegistrarPago(Pago.EnPesos(1_450_100, cotizacion, DateTime.UtcNow, Efectivo)));
+        Assert.Throws<ArgumentException>(() => Pago.EnPesos(5, cotizacion, DateTime.UtcNow, Efectivo));
     }
 
     [Fact]
@@ -329,6 +332,57 @@ public class FacturaTests
         Assert.Equal((625.01m, 12.5m), (detalle.SubTotal, detalle.Porcentaje));
         Assert.Throws<InvalidOperationException>(() => DetalleFactura.PorPorcentaje("Comisión", 10, 0));
         Assert.Throws<ArgumentOutOfRangeException>(() => DetalleFactura.PorPorcentaje("Comisión", 101, 5000));
+    }
+
+    [Fact]
+    public void Modificar_un_pago_recalcula_el_saldo_y_el_estado()
+    {
+        var factura = CrearFactura();
+        var pago = new Pago(400, DateTime.UtcNow, Efectivo, registradoPor: " Laura Gómez ");
+        factura.RegistrarPago(pago);
+
+        factura.ModificarPago(pago, 1000, DateTime.UtcNow.AddDays(-1), Transferencia, " Santander nro 123 ");
+
+        Assert.Equal((0m, EstadoFactura.Pagada), (factura.SaldoPendiente, factura.Estado));
+        Assert.Equal((1000m, "Transferencia", "Santander nro 123", "Laura Gómez"),
+            (pago.Importe, pago.MedioPago.Descripcion, pago.Referencia, pago.RegistradoPor));
+
+        factura.ModificarPago(pago, 250, DateTime.UtcNow, Efectivo, null);
+
+        Assert.Equal((750m, EstadoFactura.ParcialmentePagada), (factura.SaldoPendiente, factura.Estado));
+        Assert.Null(pago.Referencia);
+    }
+
+    [Fact]
+    public void Modificar_un_pago_no_puede_superar_el_saldo_y_lo_deja_como_estaba()
+    {
+        var factura = CrearFactura();
+        var primero = new Pago(600, DateTime.UtcNow, Efectivo);
+        var segundo = new Pago(300, DateTime.UtcNow, Efectivo);
+        factura.RegistrarPago(primero);
+        factura.RegistrarPago(segundo);
+
+        Assert.Throws<InvalidOperationException>(() =>
+            factura.ModificarPago(segundo, 401, DateTime.UtcNow, Efectivo, null));
+        Assert.Throws<ArgumentException>(() =>
+            factura.ModificarPago(segundo, 100, DateTime.UtcNow.AddDays(1), Efectivo, null));
+        Assert.Throws<ArgumentException>(() =>
+            factura.ModificarPago(new Pago(1, DateTime.UtcNow, Efectivo), 1, DateTime.UtcNow, Efectivo, null));
+
+        Assert.Equal((100m, 300m), (factura.SaldoPendiente, segundo.Importe));
+    }
+
+    [Fact]
+    public void Modificar_un_pago_en_pesos_usa_la_cotizacion_con_la_que_se_registro()
+    {
+        var factura = CrearFactura();
+        var pago = Pago.EnPesos(290_000, CrearCotizacion(1450), DateTime.UtcNow, Transferencia);
+        factura.RegistrarPago(pago);
+
+        factura.ModificarPago(pago, 725_000, DateTime.UtcNow, Transferencia, null);
+
+        Assert.Equal((500m, 725_000m, 1450m, Moneda.ARS), (pago.Importe, pago.ImporteRecibido, pago.CotizacionAplicada, pago.Moneda));
+        Assert.Equal(500m, factura.SaldoPendiente);
     }
 
     private static Factura CrearFactura()

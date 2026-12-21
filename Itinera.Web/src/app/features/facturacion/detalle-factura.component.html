@@ -71,7 +71,7 @@
                 @if (grupos().length > 1 || grupo.nombre !== 'Conceptos') {
                   <tr class="bg-itinera-secondary/50">
                     <td colspan="3" class="font-semibold">{{ grupo.nombre }}</td>
-                    <td class="numero font-semibold">{{ grupo.subtotal | moneda:2 }}</td>
+                    <td class="numero font-semibold"><app-precio [importe]="grupo.subtotal" [decimales]="2" [cotizacion]="facturaActual.cotizacionEmision" /></td>
                   </tr>
                 }
                 @for (detalle of grupo.detalles; track detalle.id) {
@@ -83,8 +83,8 @@
                       }
                     </td>
                     <td class="numero">{{ detalle.cantidad }}</td>
-                    <td class="numero">{{ detalle.precioUnitario | moneda:2 }}</td>
-                    <td class="numero">{{ detalle.subTotal | moneda:2 }}</td>
+                    <td class="numero"><app-precio [importe]="detalle.precioUnitario" [decimales]="2" [cotizacion]="facturaActual.cotizacionEmision" /></td>
+                    <td class="numero"><app-precio [importe]="detalle.subTotal" [decimales]="2" [cotizacion]="facturaActual.cotizacionEmision" /></td>
                   </tr>
                 }
               }
@@ -95,11 +95,11 @@
           <dl class="w-full max-w-xs space-y-2 text-sm">
             <div class="flex justify-between">
               <dt class="text-itinera-muted">Total</dt>
-              <dd class="font-semibold">{{ facturaActual.importeTotal | moneda:2 }}</dd>
+              <dd class="font-semibold"><app-precio [importe]="facturaActual.importeTotal" [decimales]="2" [cotizacion]="facturaActual.cotizacionEmision" /></dd>
             </div>
             <div class="flex justify-between">
               <dt class="text-itinera-muted">Saldo pendiente</dt>
-              <dd class="font-semibold">{{ facturaActual.saldoPendiente | moneda:2 }}</dd>
+              <dd class="font-semibold"><app-precio [importe]="facturaActual.saldoPendiente" [decimales]="2" /></dd>
             </div>
             @if (facturaActual.cotizacionEmision; as cotizacion) {
               <p class="border-t pt-2 text-xs text-itinera-muted">
@@ -124,15 +124,29 @@
         } @else {
           <div class="divide-y">
             @for (pago of facturaActual.pagos; track pago.id) {
-              <div class="flex items-center justify-between py-3 text-sm">
-                <div>
+              <div class="flex items-center justify-between gap-4 py-3 text-sm">
+                <div class="min-w-0">
                   <p class="font-medium">{{ pago.medioPago }}</p>
-                  <p class="text-xs text-itinera-muted">{{ pago.fecha | date:'dd/MM/yyyy':'UTC' }}</p>
+                  <p class="text-xs text-itinera-muted">
+                    {{ pago.fecha | date:'dd/MM/yyyy':'UTC' }} · Registrado por {{ pago.registradoPor || 'usuario no informado' }}
+                  </p>
+                  @if (pago.referencia) {
+                    <p class="mt-0.5 text-xs [overflow-wrap:anywhere]">{{ pago.referencia }}</p>
+                  }
                 </div>
-                <div class="text-right">
-                  <p class="font-semibold">{{ pago.importe | moneda:2 }}</p>
+                <div class="flex shrink-0 items-center gap-3 text-right">
+                  <div>
                   @if (pago.cotizacionAplicada; as cotizacion) {
+                    <p class="font-semibold">{{ pago.importe | moneda:2 }}</p>
                     <p class="text-xs text-itinera-muted">{{ pago.importeRecibido | moneda:2:'ARS' }} a {{ cotizacion | moneda:2:'ARS' }}</p>
+                  } @else {
+                    <p class="font-semibold"><app-precio [importe]="pago.importe" [decimales]="2" [cotizacion]="facturaActual.cotizacionEmision" /></p>
+                  }
+                  </div>
+                  @if (puedeModificarPago()) {
+                    <button type="button" class="rounded-lg border px-2.5 py-1.5 text-xs hover:bg-itinera-secondary" [attr.aria-label]="'Editar el pago del ' + (pago.fecha | date:'dd/MM/yyyy':'UTC')" (click)="abrirEdicionPago(pago)">
+                      Editar
+                    </button>
                   }
                 </div>
               </div>
@@ -158,16 +172,19 @@
         <header class="flex items-start justify-between border-b px-6 py-5">
           <div>
             <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-itinera-accent">Facturación</p>
-            <h2 class="mt-1 font-itinera-display text-xl">Registrar pago</h2>
+            <h2 class="mt-1 font-itinera-display text-xl">{{ pagoEnEdicion() ? 'Editar pago' : 'Registrar pago' }}</h2>
           </div>
           <button type="button" class="p-2 text-itinera-muted" [disabled]="procesando()" (click)="cerrarModalPago()">✕</button>
         </header>
         <form class="space-y-5 p-6" [formGroup]="formularioPago" (ngSubmit)="registrarPago()">
           <fieldset>
             <legend class="mb-1.5 text-sm font-medium">Moneda del pago</legend>
+            @if (pagoEnEdicion()) {
+              <p class="mb-2 text-xs text-itinera-muted">La moneda y la cotización quedan como se registraron.</p>
+            }
             <div class="grid grid-cols-2 gap-3">
               @for (opcion of [{ valor: Moneda.USD, texto: 'Dólares' }, { valor: Moneda.ARS, texto: 'Pesos' }]; track opcion.valor) {
-                <label class="relative cursor-pointer rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors hover:border-itinera-accent has-checked:border-itinera-accent has-checked:bg-itinera-accent/15 has-focus-visible:ring-2 has-focus-visible:ring-itinera-accent/30">
+                <label class="relative cursor-pointer rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors hover:border-itinera-accent has-disabled:cursor-not-allowed has-disabled:opacity-60 has-checked:border-itinera-accent has-checked:bg-itinera-accent/15 has-focus-visible:ring-2 has-focus-visible:ring-itinera-accent/30">
                   <input type="radio" class="sr-only" formControlName="moneda" [value]="opcion.valor" />
                   {{ opcion.texto }}
                 </label>
@@ -203,7 +220,24 @@
           </div>
           <div>
             <label for="medioPago" class="mb-1.5 block text-sm font-medium">Medio de pago <span class="text-red-600">*</span></label>
-            <input id="medioPago" formControlName="medioPago" maxlength="100" placeholder="Ej.: Transferencia bancaria" class="w-full rounded-lg border bg-itinera-secondary px-3 py-2.5 text-sm" />
+            <app-selector idCampo="medioPago" descripcion="Medio de pago" placeholder="Seleccioná un medio de pago" formControlName="medioPagoId" [opciones]="mediosPago()" />
+          </div>
+          <div>
+            <label for="referencia" class="mb-1.5 block text-sm font-medium">Referencia del pago</label>
+            <textarea
+              id="referencia"
+              rows="2"
+              maxlength="200"
+              formControlName="referencia"
+              placeholder="Ej.: Transferencia del Banco Santander, operación 000123456"
+              class="w-full resize-none rounded-lg border bg-itinera-secondary px-3 py-2.5 text-sm"
+            ></textarea>
+            <p class="mt-1 text-xs text-itinera-muted">Banco, número de operación o quién entregó el dinero.</p>
+          </div>
+          <div>
+            <label for="comprobante" class="mb-1.5 block text-sm font-medium">Comprobante</label>
+            <input id="comprobante" type="file" disabled class="w-full cursor-not-allowed rounded-lg border bg-itinera-secondary px-3 py-2 text-sm text-itinera-muted opacity-60 file:mr-3 file:rounded-md file:border-0 file:bg-itinera-card file:px-3 file:py-1 file:text-xs" />
+            <p class="mt-1 text-xs text-itinera-muted">Próximamente se podrá adjuntar el comprobante del pago.</p>
           </div>
           @if (formularioPago.touched && formularioPago.invalid) {
             <p class="text-xs text-red-700">Completá el importe, la fecha y el medio de pago.</p>
@@ -211,7 +245,7 @@
           <div class="flex justify-end gap-2 border-t pt-5">
             <button type="button" class="rounded-lg border px-4 py-2.5 text-sm" [disabled]="procesando()" (click)="cerrarModalPago()">Cancelar</button>
             <button type="submit" class="rounded-lg bg-itinera-foreground px-4 py-2.5 text-sm font-semibold text-itinera-background disabled:opacity-50" [disabled]="!puedeGuardarPago()">
-              {{ procesando() ? 'Guardando…' : 'Registrar pago' }}
+              {{ procesando() ? 'Guardando…' : pagoEnEdicion() ? 'Guardar cambios' : 'Registrar pago' }}
             </button>
           </div>
         </form>

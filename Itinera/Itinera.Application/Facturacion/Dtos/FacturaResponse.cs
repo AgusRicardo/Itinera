@@ -42,5 +42,8 @@ public sealed class PagoResponse
     public Moneda Moneda { get; set; }
     public decimal ImporteRecibido { get; set; }
     public decimal? CotizacionAplicada { get; set; }
+    public int MedioPagoId { get; set; }
     public string MedioPago { get; set; } = string.Empty;
+    public string? Referencia { get; set; }
+    public string? RegistradoPor { get; set; }
 }

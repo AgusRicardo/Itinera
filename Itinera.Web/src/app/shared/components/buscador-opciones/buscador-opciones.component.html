@@ -25,6 +25,15 @@
         }
       } @else {
         <p class="px-3 py-2 text-sm text-itinera-muted">No se encontraron resultados.</p>
+        @if (textoCrear) {
+          <button
+            type="button"
+            class="mt-1 block w-full rounded-lg bg-itinera-foreground px-3 py-2 text-left text-sm font-semibold text-itinera-background hover:opacity-90"
+            (mousedown)="pedirCreacion()"
+          >
+            + {{ textoCrear }}
+          </button>
+        }
       }
     </div>
   }

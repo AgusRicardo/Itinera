@@ -44,6 +44,7 @@ public class PropuestaService(
     public async Task<PropuestaResponse> CrearAsync(CrearPropuestaRequest request, bool puedeAsignarOtroEmpleado)
     {
         ValidarFechas(request.FechaInicio, request.FechaFin);
+        AsegurarQueNoEmpiezaEnElPasado(request.FechaInicio);
 
         Cliente cliente = await ObtenerClienteById(request.ClienteId);
         Empleado empleado = await ObtenerEmpleadoById(EmpleadoResponsable.Resolver(
@@ -81,6 +82,8 @@ public class PropuestaService(
     {
         ValidarFechas(request.FechaInicio, request.FechaFin);
         var propuesta = await ObtenerPropuestaById(id);
+        if (request.FechaInicio != propuesta.FechaInicio)
+            AsegurarQueNoEmpiezaEnElPasado(request.FechaInicio);
         var antes = FotoAuditoria.De(propuesta);
 
         propuesta.Actualizar(
@@ -249,6 +252,13 @@ public class PropuestaService(
         if (fechaFin < fechaInicio)
             throw new ArgumentException(
                 "La fecha de fin no puede ser anterior a la fecha de inicio.", nameof(fechaFin));
+    }
+
+    /// <summary>Al editar solo se controla si cambia el inicio: un viaje en curso conserva su fecha.</summary>
+    private static void AsegurarQueNoEmpiezaEnElPasado(DateOnly fechaInicio)
+    {
+        if (fechaInicio < DateOnly.FromDateTime(FechaComercial.Hoy()))
+            throw new ArgumentException("El viaje no puede empezar en una fecha pasada.", nameof(fechaInicio));
     }
 
     private async Task<Propuesta> ObtenerPropuestaById(int id)

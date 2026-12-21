@@ -50,6 +50,10 @@ export class RutasApiService {
     return `${this.apiUrl}/estadospropuestas`;
   }
 
+  get mediosPago(): string {
+    return `${this.apiUrl}/mediospago`;
+  }
+
   get estadosFacturas(): string {
     return `${this.apiUrl}/estadosfacturas`;
   }
@@ -240,6 +244,10 @@ export class RutasApiService {
 
   pagosFactura(id: number): string {
     return `${this.facturaPorId(id)}/pagos`;
+  }
+
+  pagoFactura(id: number, pagoId: number): string {
+    return `${this.pagosFactura(id)}/${pagoId}`;
   }
 
   anularFactura(id: number): string {

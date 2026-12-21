@@ -41,7 +41,10 @@ public static class FacturaMapper
                 Moneda = pago.Moneda,
                 ImporteRecibido = pago.ImporteRecibido,
                 CotizacionAplicada = pago.CotizacionAplicada,
-                MedioPago = pago.MedioPago
+                MedioPagoId = pago.MedioPagoId,
+                MedioPago = pago.MedioPago?.Descripcion ?? string.Empty,
+                Referencia = pago.Referencia,
+                RegistradoPor = pago.RegistradoPor
             }).ToList()
         };
 

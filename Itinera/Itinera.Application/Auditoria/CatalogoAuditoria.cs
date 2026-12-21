@@ -23,6 +23,7 @@ public static class CatalogoAuditoria
             [AccionAuditoria.EliminarPropuesta] = ("Propuesta eliminada", TipoAuditoria.Propuestas),
             [AccionAuditoria.CrearFactura] = ("Factura generada", TipoAuditoria.Facturacion),
             [AccionAuditoria.RegistrarPagoFactura] = ("Pago registrado", TipoAuditoria.Facturacion),
+            [AccionAuditoria.ModificarPagoFactura] = ("Pago modificado", TipoAuditoria.Facturacion),
             [AccionAuditoria.AnularFactura] = ("Factura anulada", TipoAuditoria.Facturacion),
             [AccionAuditoria.IniciarSesion] = ("Inicio de sesión", TipoAuditoria.Sesiones),
             [AccionAuditoria.InicioSesionFallido] = ("Inicio de sesión fallido", TipoAuditoria.Sesiones),

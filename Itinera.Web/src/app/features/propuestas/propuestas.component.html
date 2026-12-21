@@ -41,6 +41,7 @@
       etiquetaFechas="Fecha de creación"
       [estados]="estados()"
       (cambio)="grilla.filtrar($event)"
+      (descripcion)="grilla.describirFiltros($event)"
     />
 
     <app-tabla [grilla]="grilla" elementos="propuestas" [anchoMinimo]="900">
@@ -64,7 +65,7 @@
             <td class="font-medium">{{ propuesta.clienteNombre }}</td>
             <td>{{ propuesta.destinos[0]?.descripcion || 'Sin destino' }}</td>
             <td>{{ propuesta.fechaInicio | date:'dd/MM/yyyy' }} – {{ propuesta.fechaFin | date:'dd/MM/yyyy' }}</td>
-            <td class="numero whitespace-nowrap">{{ propuesta.presupuesto | moneda }}</td>
+            <td class="numero whitespace-nowrap"><app-precio [importe]="propuesta.presupuesto" /></td>
             <td><app-estado [estado]="propuesta.estado" /></td>
             <td class="numero"><app-menu-acciones [acciones]="acciones(propuesta)" /></td>
           </tr>

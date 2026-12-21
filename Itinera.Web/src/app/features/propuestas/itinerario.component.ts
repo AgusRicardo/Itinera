@@ -11,18 +11,20 @@ import { PropuestasService } from '../../core/services/propuestas.service';
 import { AlternativaDia } from '../../core/models/alternativa-itinerario';
 import { ToastrService } from '../../core/services/toastr.service';
 import { describirDia, diasDeEstadia, fechaDe, horaDe } from '../../core/utils/fechas-itinerario';
-import { MonedaPipe } from '../../shared/pipes/moneda.pipe';
 import { MenuPrincipalComponent } from '../../shared/components/menu-principal/menu-principal.component';
 import { SelectorComponent } from '../../shared/components/selector/selector.component';
 import { OpcionSelector } from '../../shared/components/selector/opcion-selector';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { estadosCerrados } from '../../core/enums/estado-propuesta';
+import { DuracionPipe } from '../../shared/pipes/duracion.pipe';
+import { PrecioComponent } from '../../shared/components/precio/precio.component';
 
 @Component({
   selector: 'app-itinerario',
   imports: [
+    PrecioComponent,
+    DuracionPipe,
     RouterLink,
-    MonedaPipe,
     DatePipe,
     MenuPrincipalComponent,
     ReactiveFormsModule,

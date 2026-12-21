@@ -19,6 +19,9 @@ export class BuscadorOpcionesComponent {
   @Input() placeholder = 'Buscar...';
   @Input() idCampo = '';
   @Input() limpiarAlSeleccionar = false;
+  /** Si tiene texto, cuando no hay resultados ofrece un botón para crear lo buscado. */
+  @Input() textoCrear = '';
+  @Output() crear = new EventEmitter<string>();
   @Output() seleccionada = new EventEmitter<OpcionBuscable>();
   @Output() textoBuscado = new EventEmitter<string>();
 
@@ -44,6 +47,12 @@ export class BuscadorOpcionesComponent {
     this.texto.set(this.limpiarAlSeleccionar ? '' : opcion.nombre);
     this.abierto.set(false);
     this.seleccionada.emit(opcion);
+  }
+
+  protected pedirCreacion(): void {
+    const texto = this.texto().trim();
+    this.limpiar();
+    this.crear.emit(texto);
   }
 
   limpiar(): void {

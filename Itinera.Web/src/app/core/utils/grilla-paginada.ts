@@ -2,14 +2,15 @@ import { signal } from '@angular/core';
 import { Observable, Subscription, finalize, map } from 'rxjs';
 
 import { ConsultaPagina, FiltrosGrilla, Pagina } from '../models/pagina';
-import { descargarArchivo, nombreConFecha } from './descargar-archivo';
+import { descargarArchivo, nombreConFecha, paraNombreDeArchivo } from './descargar-archivo';
 
-const minimoLetras = 3;
+export const minimoLetras = 3;
 
 export class GrillaPaginada<T> {
   private consulta?: Subscription;
   private espera?: ReturnType<typeof setTimeout>;
   private filtros: FiltrosGrilla = {};
+  private descripcionFiltros = '';
 
   readonly elementos = signal<T[]>([]);
   readonly total = signal(0);
@@ -64,9 +65,18 @@ export class GrillaPaginada<T> {
       ...this.filtros,
       ...(this.orden() ? { orden: this.orden()!, descendente: this.descendente() } : {})
     }).pipe(
-      map(contenido => descargarArchivo(contenido, nombreConFecha(prefijo, 'xlsx'))),
+      map(contenido => descargarArchivo(contenido, nombreConFecha(this.prefijoConFiltros(prefijo), 'xlsx'))),
       finalize(() => this.exportando.set(false))
     );
+  }
+
+  /** Guarda cómo se leen los filtros aplicados, para nombrar los archivos exportados. */
+  describirFiltros(descripcion: string): void {
+    this.descripcionFiltros = paraNombreDeArchivo(descripcion);
+  }
+
+  private prefijoConFiltros(prefijo: string): string {
+    return this.descripcionFiltros ? `${prefijo}-${this.descripcionFiltros}` : prefijo;
   }
 
   irA(pagina: number): void {

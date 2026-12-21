@@ -73,6 +73,30 @@ public class Factura
             : EstadoFactura.ParcialmentePagada);
     }
 
+    /// <summary>Corrige un pago ya registrado y recalcula el saldo y el estado.</summary>
+    public void ModificarPago(
+        Pago pago,
+        decimal importeRecibido,
+        DateTime fecha,
+        MedioPago medioPago,
+        string? referencia)
+    {
+        if (Estado == EstadoFactura.Anulada)
+            throw new InvalidOperationException("No se pueden modificar los pagos de una factura anulada.");
+        if (!Pagos.Contains(pago))
+            throw new ArgumentException("El pago no pertenece a esta factura.", nameof(pago));
+
+        var saldo = SaldoPendiente + pago.Importe - pago.DolaresPor(importeRecibido);
+        if (saldo < 0)
+            throw new InvalidOperationException("El importe del pago supera el saldo pendiente.");
+
+        pago.Modificar(importeRecibido, fecha, medioPago, referencia);
+        SaldoPendiente = saldo;
+        CambiarEstado(SaldoPendiente == 0
+            ? EstadoFactura.Pagada
+            : EstadoFactura.ParcialmentePagada);
+    }
+
     public void Anular()
     {
         if (Estado == EstadoFactura.Anulada)

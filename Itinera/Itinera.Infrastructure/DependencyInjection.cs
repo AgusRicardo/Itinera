@@ -13,6 +13,7 @@ using Itinera.Application.Destinos.Interfaces;
 using Itinera.Application.Empleados.Interfaces;
 using Itinera.Application.Empresas.Interfaces;
 using Itinera.Application.EstadosFacturas.Interfaces;
+using Itinera.Application.MediosPago.Interfaces;
 using Itinera.Application.Facturacion.Interfaces;
 using Itinera.Application.Etiquetas.Interfaces;
 using Itinera.Application.EstadosPropuestas.Interfaces;
@@ -56,6 +57,7 @@ public static class DependencyInjection
         services.AddScoped<IEstadoPropuestaRepository, EstadoPropuestaRepository>();
         services.AddScoped<IEstadoFacturaRepository, EstadoFacturaRepository>();
         services.AddScoped<IFacturaRepository, FacturaRepository>();
+        services.AddScoped<IMedioPagoRepository, MedioPagoRepository>();
         services.AddScoped<ICotizacionRepository, CotizacionRepository>();
         services.AddScoped<ICobranzasRepository, CobranzasRepository>();
         services.AddScoped<IConceptoFacturaRepository, ConceptoFacturaRepository>();

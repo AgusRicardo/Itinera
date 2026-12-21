@@ -476,6 +476,36 @@ namespace Itinera.Infrastructure.Persistence.Migrations
                     b.ToTable("Facturas", (string)null);
                 });
 
+            modelBuilder.Entity("Itinera.Domain.Facturacion.MedioPago", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Descripcion")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("MediosPago", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Descripcion = "Transferencia"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Descripcion = "Efectivo"
+                        });
+                });
+
             modelBuilder.Entity("Itinera.Domain.Facturacion.Pago", b =>
                 {
                     b.Property<int>("Id")
@@ -502,17 +532,25 @@ namespace Itinera.Infrastructure.Persistence.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
 
-                    b.Property<string>("MedioPago")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                    b.Property<int>("MedioPagoId")
+                        .HasColumnType("integer");
 
                     b.Property<int>("Moneda")
                         .HasColumnType("integer");
 
+                    b.Property<string>("Referencia")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("RegistradoPor")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("FacturaId");
+
+                    b.HasIndex("MedioPagoId");
 
                     b.ToTable("Pagos", (string)null);
                 });
@@ -1101,7 +1139,15 @@ namespace Itinera.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Itinera.Domain.Facturacion.MedioPago", "MedioPago")
+                        .WithMany()
+                        .HasForeignKey("MedioPagoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.Navigation("Factura");
+
+                    b.Navigation("MedioPago");
                 });
 
             modelBuilder.Entity("Itinera.Domain.Propuestas.Actividad", b =>

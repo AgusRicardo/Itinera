@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { Propuesta } from '../../core/models/propuesta';
 import { Factura } from '../../core/models/factura';
@@ -15,7 +15,6 @@ import { AutenticacionService } from '../../core/services/autenticacion.service'
 import { fechaLocalIso } from '../../core/utils/fechas';
 import { BuscadorOpcionesComponent } from '../../shared/components/buscador-opciones/buscador-opciones.component';
 import { OpcionBuscable } from '../../shared/components/buscador-opciones/opcion-buscable';
-import { MonedaPipe } from '../../shared/pipes/moneda.pipe';
 import { GrillaPaginada } from '../../core/utils/grilla-paginada';
 import { ColumnaOrdenableComponent } from '../../shared/components/columna-ordenable/columna-ordenable.component';
 import { FiltrosGrillaComponent } from '../../shared/components/filtros-grilla/filtros-grilla.component';
@@ -33,15 +32,16 @@ import { OpcionSelector } from '../../shared/components/selector/opcion-selector
 import { SelectorFechaComponent } from '../../shared/components/selector-fecha/selector-fecha.component';
 import { InputMonedaComponent } from '../../shared/components/input-moneda/input-moneda.component';
 import { EstadoPropuesta } from '../../core/enums/estado-propuesta';
+import { PrecioComponent } from '../../shared/components/precio/precio.component';
 
 @Component({
   selector: 'app-facturas',
   imports: [
+    PrecioComponent,
     BotonExportarComponent,
     ReactiveFormsModule,
     BuscadorOpcionesComponent,
     RouterLink,
-    MonedaPipe,
     DatePipe,
     ColumnaOrdenableComponent,
     FiltrosGrillaComponent,
@@ -65,6 +65,7 @@ export class FacturasComponent {
   private readonly autenticacion = inject(AutenticacionService);
   private readonly formularioConstructor = inject(FormBuilder);
   private readonly ruta = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   protected readonly grilla = new GrillaPaginada<Factura>(
     consulta => this.facturasService.obtenerPagina(consulta),
@@ -210,12 +211,11 @@ export class FacturasComponent {
     const request = this.formulario.getRawValue();
 
     this.facturasService.crear(request).subscribe({
-      next: () => {
+      next: factura => {
         this.guardando.set(false);
         this.modalAbierto.set(false);
-        this.grilla.cargar();
-        this.cargarPropuestasAceptadas();
         this.toastr.exito('Factura creada.');
+        void this.router.navigate(['/facturacion', factura.id]);
       },
       error: () => this.guardando.set(false)
     });

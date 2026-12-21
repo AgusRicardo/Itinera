@@ -24,6 +24,8 @@ using Itinera.Application.Empresas.Interfaces;
 using Itinera.Application.Empresas.Services;
 using Itinera.Application.EstadosFacturas.Interfaces;
 using Itinera.Application.EstadosFacturas.Services;
+using Itinera.Application.MediosPago.Interfaces;
+using Itinera.Application.MediosPago.Services;
 using Itinera.Application.EstadosPropuestas.Interfaces;
 using Itinera.Application.EstadosPropuestas.Services;
 using Itinera.Application.Facturacion.Interfaces;
@@ -63,6 +65,7 @@ public static class DependencyInjection
         services.AddScoped<IEstadoPropuestaService, EstadoPropuestaService>();
         services.AddScoped<IEstadoFacturaService, EstadoFacturaService>();
         services.AddScoped<IFacturaService, FacturaService>();
+        services.AddScoped<IMedioPagoService, MedioPagoService>();
         services.AddScoped<ICotizacionService, CotizacionService>();
         services.AddScoped<ICobranzasService, CobranzasService>();
         services.AddScoped<IConceptoFacturaService, ConceptoFacturaService>();

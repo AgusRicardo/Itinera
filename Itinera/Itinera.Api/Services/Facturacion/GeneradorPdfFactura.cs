@@ -44,7 +44,6 @@ public sealed class GeneradorPdfFactura
                         {
                             datos.Item().Text($"Emisión: {FechaComercial.Desde(factura.FechaEmision):dd/MM/yyyy}");
                             datos.Item().Text($"Vencimiento: {factura.FechaVencimiento:dd/MM/yyyy}");
-                            datos.Item().Text($"Estado: {factura.Estado}");
                         });
                     });
 
@@ -81,26 +80,11 @@ public sealed class GeneradorPdfFactura
                     columna.Item().AlignRight().Column(totales =>
                     {
                         totales.Item().AlignRight().Text($"Total: {Moneda(factura.ImporteTotal)}").Bold().FontSize(13);
-                        totales.Item().AlignRight().Text($"Saldo pendiente: {Moneda(factura.SaldoPendiente)}");
                         if (factura.CotizacionEmision is decimal cotizacion)
                             totales.Item().AlignRight().PaddingTop(4).Text(
                                 $"Total equivalente: {Moneda(factura.ImporteTotal * cotizacion, "ARS")}, a {Moneda(cotizacion, "ARS")} por dólar al emitirla.")
                                 .FontSize(9).FontColor(Colors.Grey.Darken2);
                     });
-
-                    columna.Item().Text("Pagos registrados").Bold().FontSize(12);
-                    if (factura.Pagos.Count == 0)
-                    {
-                        columna.Item().Text("No hay pagos registrados.");
-                    }
-                    else
-                    {
-                        foreach (var pago in factura.Pagos)
-                        {
-                            columna.Item().Text(
-                                $"{pago.Fecha:dd/MM/yyyy} · {pago.MedioPago} · {DescribirImporte(pago)}");
-                        }
-                    }
                 });
 
                 pagina.Footer().AlignCenter().Text("Itinera");
@@ -110,11 +94,6 @@ public sealed class GeneradorPdfFactura
 
     private static string NombreDelGrupo(DetalleFacturaResponse detalle)
         => detalle.Grupo ?? (detalle.EsDescuento ? "Descuentos" : "Conceptos");
-
-    private static string DescribirImporte(PagoResponse pago)
-        => pago.CotizacionAplicada is decimal cotizacion
-            ? $"{Moneda(pago.ImporteRecibido, "ARS")} a {Importe(cotizacion)} = {Moneda(pago.Importe)}"
-            : Moneda(pago.Importe);
 
     private static void AgregarEncabezadoDeGrupo(TableDescriptor tabla, string nombre, decimal subtotal)
     {

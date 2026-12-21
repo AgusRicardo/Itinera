@@ -21,22 +21,27 @@ import { OpcionBuscable } from '../../shared/components/buscador-opciones/opcion
 import { InputMonedaComponent } from '../../shared/components/input-moneda/input-moneda.component';
 import { RangoFechasComponent } from '../../shared/components/rango-fechas/rango-fechas.component';
 import { RangoFechas } from '../../shared/components/rango-fechas/rango-fechas';
-import { MonedaPipe } from '../../shared/pipes/moneda.pipe';
 import { ConfirmacionService } from '../../core/services/confirmacion.service';
 import { ToastrService } from '../../core/services/toastr.service';
 import { SelectorComponent } from '../../shared/components/selector/selector.component';
 import { IntensidadViaje } from '../../core/enums/intensidad-viaje';
+import { perfilesIntensidad } from './perfiles-intensidad';
+import { fechaLocalIso } from '../../core/utils/fechas';
+import { ClienteApi } from '../../core/models/cliente';
+import { DatosCliente, FormularioClienteComponent } from '../clientes/formulario-cliente.component';
+import { PrecioComponent } from '../../shared/components/precio/precio.component';
 
 @Component({
   selector: 'app-crear-propuesta',
   imports: [
+    PrecioComponent,
     ReactiveFormsModule,
     DatePipe,
     BuscadorOpcionesComponent,
     InputMonedaComponent,
     RangoFechasComponent,
-    MonedaPipe,
-    SelectorComponent
+    SelectorComponent,
+    FormularioClienteComponent
   ],
   templateUrl: './crear-propuesta.component.html'
 })
@@ -60,6 +65,10 @@ export class CrearPropuestaComponent implements OnInit {
     this.estadias().map(estadia => estadia.destinoId));
 
   protected readonly clientes = signal<OpcionPropuesta[]>([]);
+  protected readonly opcionesClientes = signal<OpcionBuscable[]>([]);
+  protected readonly puedeCrearCliente = this.autenticacion.tienePermiso('clientes.crear');
+  protected readonly altaCliente = signal<Partial<DatosCliente> | null>(null);
+  private readonly hoy = fechaLocalIso(new Date());
   protected readonly empleados = signal<OpcionPropuesta[]>([]);
   protected readonly destinos = signal<OpcionPropuesta[]>([]);
   protected readonly etiquetas = signal<Pick<Etiqueta, 'id' | 'nombre'>[]>([]);
@@ -83,11 +92,29 @@ export class CrearPropuestaComponent implements OnInit {
     { initialValue: this.formulario.getRawValue() }
   );
 
-  protected readonly intensidades = [
-    { valor: IntensidadViaje.Baja, descripcion: 'Descansos amplios' },
-    { valor: IntensidadViaje.Media, descripcion: 'Ritmo equilibrado' },
-    { valor: IntensidadViaje.Alta, descripcion: 'Aprovecha el día' }
-  ];
+  protected readonly intensidades = perfilesIntensidad;
+
+  /** No se viaja al pasado; al editar se respeta el inicio que ya tenía (un viaje en curso). */
+  protected readonly inicioMinimo = computed(() => {
+    const original = this.propuesta?.fechaInicio;
+
+    return original && original < this.hoy ? original : this.hoy;
+  });
+  protected readonly niveles = [1, 2, 3];
+
+  /** Cada destino empieza cuando termina el anterior (o el viaje) y termina, como tarde, con el viaje. */
+  protected readonly limitesEstadias = computed(() => {
+    const { fechaInicio, fechaFin } = this.valores();
+
+    return this.estadias().map((estadia, indice) => {
+      const min = indice ? this.estadias()[indice - 1].fechaPartida || fechaInicio : fechaInicio;
+      const fueraDeRango = !!estadia.fechaLlegada && !!estadia.fechaPartida && (
+        (!!min && estadia.fechaLlegada < min)
+        || (!!fechaFin && estadia.fechaPartida > fechaFin));
+
+      return { min, max: fechaFin, fueraDeRango };
+    });
+  });
 
   protected readonly faltantes = computed(() => {
     const valores = this.valores();
@@ -98,10 +125,15 @@ export class CrearPropuestaComponent implements OnInit {
       { texto: 'presupuesto', falta: !((valores.presupuesto ?? 0) >= 1) },
       { texto: 'viajeros', falta: !(valores.cantidadViajeros >= 1) },
       { texto: 'fechas del viaje', falta: !valores.fechaInicio || !valores.fechaFin },
+      { texto: 'fechas del viaje desde hoy', falta: !!valores.fechaInicio && valores.fechaInicio < this.inicioMinimo() },
       { texto: 'al menos un destino', falta: !this.estadias().length },
       {
         texto: 'fechas de cada destino',
         falta: this.estadias().some(estadia => !estadia.fechaLlegada || !estadia.fechaPartida)
+      },
+      {
+        texto: 'fechas de destinos dentro del viaje y sin superponerse',
+        falta: this.limitesEstadias().some(limite => limite.fueraDeRango)
       }
     ].filter(item => item.falta).map(item => item.texto);
   });
@@ -172,6 +204,31 @@ export class CrearPropuestaComponent implements OnInit {
       estadia.destinoId === id
         ? { ...estadia, fechaLlegada: rango.desde, fechaPartida: rango.hasta }
         : estadia));
+  }
+
+  protected abrirAltaCliente(texto: string): void {
+    const [nombre, ...apellido] = texto.includes('@') ? [] : texto.split(/\s+/);
+    this.altaCliente.set({
+      nombre: nombre ?? '',
+      apellido: apellido.join(' '),
+      email: texto.includes('@') ? texto : ''
+    });
+  }
+
+  protected clienteCreado(cliente: ClienteApi): void {
+    const nombre = `${cliente.nombre} ${cliente.apellido}`.trim();
+    this.clientes.update(clientes => [...clientes, { id: cliente.id, nombre }]);
+    this.opcionesClientes.update(opciones => [
+      ...opciones,
+      { id: cliente.id.toString(), nombre: [nombre, cliente.email].filter(Boolean).join(' · ') }
+    ]);
+    this.altaCliente.set(null);
+    this.elegirCliente({ id: cliente.id.toString(), nombre });
+  }
+
+  protected elegirCliente(opcion: OpcionBuscable | null): void {
+    this.formulario.controls.clienteId.setValue(opcion ? Number(opcion.id) : 0);
+    this.formulario.controls.clienteId.markAsTouched();
   }
 
   protected cambiarViaje(rango: RangoFechas): void {
@@ -251,6 +308,10 @@ export class CrearPropuestaComponent implements OnInit {
         this.clientes.set(respuesta.clientes.map(cliente => ({
           id: cliente.id,
           nombre: `${cliente.nombre} ${cliente.apellido}`.trim()
+        })));
+        this.opcionesClientes.set(respuesta.clientes.map(cliente => ({
+          id: cliente.id.toString(),
+          nombre: [`${cliente.nombre} ${cliente.apellido}`.trim(), cliente.email].filter(Boolean).join(' · ')
         })));
         this.empleados.set(respuesta.empleados.map(empleado => ({
           id: empleado.id,
@@ -343,6 +404,7 @@ export class CrearPropuestaComponent implements OnInit {
       this.formulario.invalid
       || this.estadias().length === 0
       || this.estadias().some(estadia => !estadia.fechaLlegada || !estadia.fechaPartida)
+      || this.limitesEstadias().some(limite => limite.fueraDeRango)
     ) {
       this.formulario.markAllAsTouched();
       this.toastr.advertencia(

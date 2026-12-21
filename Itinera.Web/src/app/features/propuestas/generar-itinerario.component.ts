@@ -9,15 +9,17 @@ import { PropuestasService } from '../../core/services/propuestas.service';
 import { AlternativaItinerario } from '../../core/models/alternativa-itinerario';
 import { ToastrService } from '../../core/services/toastr.service';
 import { describirDia, diasDeEstadia, fechaDe, horaDe } from '../../core/utils/fechas-itinerario';
-import { MonedaPipe } from '../../shared/pipes/moneda.pipe';
 import { MenuPrincipalComponent } from '../../shared/components/menu-principal/menu-principal.component';
 import { ConfirmacionService } from '../../core/services/confirmacion.service';
+import { DuracionPipe } from '../../shared/pipes/duracion.pipe';
+import { PrecioComponent } from '../../shared/components/precio/precio.component';
 
 @Component({
   selector: 'app-generar-itinerario',
   imports: [
+    PrecioComponent,
+    DuracionPipe,
     RouterLink,
-    MonedaPipe,
     DatePipe,
     MenuPrincipalComponent
   ],

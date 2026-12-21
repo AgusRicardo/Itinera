@@ -54,6 +54,7 @@ public static class Permisos
     public const string FacturacionCrear = "facturacion.crear";
     public const string FacturacionRegistrarPago = "facturacion.registrar-pago";
     public const string FacturacionAnular = "facturacion.anular";
+    public const string FacturacionModificarPago = "facturacion.modificar-pago";
 
     public const string ConceptosVer = "conceptos.ver";
     public const string ConceptosCrear = "conceptos.crear";
@@ -143,6 +144,7 @@ public static class Permisos
         new(FacturacionCrear, "Generar facturas"),
         new(FacturacionRegistrarPago, "Registrar pagos"),
         new(FacturacionAnular, "Anular facturas"),
+        new(FacturacionModificarPago, "Modificar pagos registrados"),
         new(ConceptosVer, "Ver conceptos de facturación"),
         new(ConceptosCrear, "Crear conceptos de facturación"),
         new(ConceptosModificar, "Modificar conceptos de facturación"),

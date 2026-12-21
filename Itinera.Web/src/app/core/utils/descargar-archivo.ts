@@ -1,3 +1,5 @@
+import { sinTildes } from './texto';
+
 /** Descarga en el navegador un archivo recibido de la API. */
 export function descargarArchivo(contenido: Blob, nombre: string): void {
   const url = URL.createObjectURL(contenido);
@@ -6,6 +8,13 @@ export function descargarArchivo(contenido: Blob, nombre: string): void {
   enlace.download = nombre;
   enlace.click();
   URL.revokeObjectURL(url);
+}
+
+/** Convierte un texto libre en una parte válida y legible de un nombre de archivo. */
+export function paraNombreDeArchivo(texto: string): string {
+  return sinTildes(texto)
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
 }
 
 export function nombreConFecha(prefijo: string, extension: string): string {

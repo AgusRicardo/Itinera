@@ -67,6 +67,7 @@ public static class Roles
             Permisos.PropuestasEliminar,
             Permisos.PropuestasAsignarEmpleado,
             Permisos.FacturacionAnular,
+            Permisos.FacturacionModificarPago,
             Permisos.ConceptosCrear,
             Permisos.ConceptosModificar,
             Permisos.ConceptosEliminar,

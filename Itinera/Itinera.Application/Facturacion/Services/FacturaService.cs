@@ -8,6 +8,7 @@ using Itinera.Application.Cotizaciones.Interfaces;
 using Itinera.Application.Facturacion.Dtos;
 using Itinera.Application.Facturacion.Interfaces;
 using Itinera.Application.Facturacion.Mappers;
+using Itinera.Application.MediosPago.Interfaces;
 using Itinera.Application.Propuestas.Interfaces;
 using Itinera.Domain.Common;
 using Itinera.Domain.Facturacion;
@@ -20,6 +21,8 @@ public sealed class FacturaService(
     IPropuestaRepository propuestaRepository,
     IConceptoFacturaRepository conceptoRepository,
     ICotizacionRepository cotizacionRepository,
+    IMedioPagoRepository medioPagoRepository,
+    ICurrentUserService currentUserService,
     IAuditoriaService auditoriaService,
     IUnidadDeTrabajo unidadDeTrabajo)
     : PaginadoService<Factura, FacturaResponse, ListadoComercialRequest>(facturaRepository), IFacturaService
@@ -116,11 +119,34 @@ public sealed class FacturaService(
             factura, antes, AccionAuditoria.RegistrarPagoFactura, $"{Describir(pago)}; ");
     }
 
+    public async Task<FacturaResponse> ModificarPagoAsync(int id, int pagoId, ModificarPagoRequest request)
+    {
+        var factura = await ObtenerFacturaAsync(id);
+        var pago = factura.Pagos.FirstOrDefault(pago => pago.Id == pagoId)
+            ?? throw new PagoNoEncontradoException(pagoId);
+
+        var antes = FotoAuditoria.De(factura);
+        var pagoAntes = Describir(pago);
+        factura.ModificarPago(
+            pago,
+            request.Importe,
+            FechaUtc(request.Fecha),
+            await ObtenerMedioPagoAsync(request.MedioPagoId),
+            request.Referencia);
+
+        return await GuardarAsync(
+            factura,
+            antes,
+            AccionAuditoria.ModificarPagoFactura,
+            $"Pago #{pago.Id}: {pagoAntes} → {Describir(pago)}; ");
+    }
+
     private async Task<Pago> CrearPagoAsync(RegistrarPagoRequest request)
     {
         var fecha = FechaUtc(request.Fecha);
+        var medioPago = await ObtenerMedioPagoAsync(request.MedioPagoId);
         if (request.Moneda == Moneda.USD)
-            return new Pago(request.Importe, fecha, request.MedioPago);
+            return new Pago(request.Importe, fecha, medioPago, request.Referencia, currentUserService.Nombre);
 
         var dia = DateOnly.FromDateTime(request.Fecha);
         var cotizacion = await cotizacionRepository.GetVigenteAsync(dia)
@@ -129,8 +155,12 @@ public sealed class FacturaService(
         if (request.Cotizacion != cotizacion.Valor)
             throw new InvalidOperationException("La cotización cambió. Revisá el importe y volvé a registrar el pago.");
 
-        return Pago.EnPesos(request.Importe, cotizacion, fecha, request.MedioPago);
+        return Pago.EnPesos(
+            request.Importe, cotizacion, fecha, medioPago, request.Referencia, currentUserService.Nombre);
     }
+
+    private async Task<MedioPago> ObtenerMedioPagoAsync(int id)
+        => await medioPagoRepository.GetByIdAsync(id) ?? throw new MedioPagoNoEncontradoException(id);
 
     private static string Describir(Pago pago)
         => DetalleAuditoria.DescribirValores(pago.CotizacionAplicada is decimal cotizacion
@@ -139,9 +169,10 @@ public sealed class FacturaService(
                 ("Pago en ARS", pago.ImporteRecibido),
                 ("Cotización", cotizacion),
                 ("Equivale a USD", pago.Importe),
-                ("Medio de pago", pago.MedioPago)
+                ("Medio de pago", pago.MedioPago.Descripcion),
+                ("Referencia", pago.Referencia)
             ]
-            : [("Pago en USD", pago.Importe), ("Medio de pago", pago.MedioPago)]);
+            : [("Pago en USD", pago.Importe), ("Medio de pago", pago.MedioPago.Descripcion), ("Referencia", pago.Referencia)]);
 
     public async Task AnularAsync(int id)
     {

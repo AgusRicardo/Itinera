@@ -14,6 +14,7 @@
       [estados]="tipos"
       [opciones]="usuarios()"
       (cambio)="filtrar($event)"
+      (descripcion)="grilla.describirFiltros($event)"
     />
 
     @if (elemento(); as actual) {

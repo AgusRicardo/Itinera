@@ -12,5 +12,6 @@ public interface IFacturaService
     Task<FacturaResponse> ObtenerPorIdAsync(int id);
     Task<List<FacturaResponse>> ObtenerTodosAsync();
     Task<FacturaResponse> RegistrarPagoAsync(int id, RegistrarPagoRequest request);
+    Task<FacturaResponse> ModificarPagoAsync(int id, int pagoId, ModificarPagoRequest request);
     Task AnularAsync(int id);
 }

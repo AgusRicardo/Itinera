@@ -23,7 +23,24 @@
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label class="mb-1.5 block text-sm font-medium" for="cliente">Cliente <span class="text-red-600">*</span></label>
-            <app-selector idCampo="cliente" descripcion="Cliente" placeholder="Seleccioná un cliente" formControlName="clienteId" [opciones]="clientes()" />
+            @if (valores().clienteId) {
+              <div class="flex min-h-[42px] items-center justify-between gap-2 rounded-lg border border-itinera-accent bg-itinera-accent/15 py-1.5 pl-3 pr-1.5 text-sm">
+                <span class="min-w-0 truncate font-medium">{{ nombreCliente() }}</span>
+                @if (!propuesta) {
+                  <button type="button" class="rounded-full px-2 py-0.5 hover:bg-itinera-accent/30" aria-label="Cambiar de cliente" (click)="elegirCliente(null)">✕</button>
+                }
+              </div>
+            } @else {
+              <app-buscador-opciones
+                idCampo="cliente"
+                placeholder="Buscar por nombre o email..."
+                [opciones]="opcionesClientes()"
+                [limpiarAlSeleccionar]="true"
+                [textoCrear]="puedeCrearCliente ? 'Crear cliente' : ''"
+                (seleccionada)="elegirCliente($event)"
+                (crear)="abrirAltaCliente($event)"
+              />
+            }
           </div>
 
           <div>
@@ -46,6 +63,7 @@
               descripcion="Fechas del viaje"
               [desde]="valores().fechaInicio"
               [hasta]="valores().fechaFin"
+              [min]="inicioMinimo()"
               (cambio)="cambiarViaje($event)"
             />
           </div>
@@ -76,8 +94,20 @@
             @for (intensidad of intensidades; track intensidad.valor) {
               <label class="relative cursor-pointer rounded-xl border px-4 py-3 transition-colors hover:border-itinera-accent has-checked:border-itinera-accent has-checked:bg-itinera-accent/15 has-focus-visible:ring-2 has-focus-visible:ring-itinera-accent/30">
                 <input type="radio" class="sr-only" formControlName="intensidadViaje" [value]="intensidad.valor" />
-                <span class="block text-sm font-semibold">{{ intensidad.valor }}</span>
+                <span class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-semibold">{{ intensidad.valor }}</span>
+                  <span class="flex items-end gap-0.5" aria-hidden="true">
+                    @for (nivel of niveles; track nivel) {
+                      <span class="w-1.5 rounded-sm" [class]="nivel <= intensidad.nivel ? 'bg-itinera-accent' : 'bg-itinera-secondary'" [style.height.px]="4 + nivel * 4"></span>
+                    }
+                  </span>
+                </span>
                 <span class="mt-0.5 block text-xs text-itinera-muted">{{ intensidad.descripcion }}</span>
+                <ul class="mt-2.5 space-y-1 border-t pt-2.5 text-xs">
+                  @for (detalle of intensidad.detalles; track detalle) {
+                    <li>{{ detalle }}</li>
+                  }
+                </ul>
               </label>
             }
           </div>
@@ -114,8 +144,8 @@
                     [descripcion]="'Estadía en ' + nombreDestino(estadia.destinoId)"
                     [desde]="estadia.fechaLlegada"
                     [hasta]="estadia.fechaPartida"
-                    [min]="valores().fechaInicio"
-                    [max]="valores().fechaFin"
+                    [min]="limitesEstadias()[$index]?.min ?? ''"
+                    [max]="limitesEstadias()[$index]?.max ?? ''"
                     [alineadoDerecha]="true"
                     (cambio)="cambiarEstadia(estadia.destinoId, $event)"
                   />
@@ -127,6 +157,11 @@
                   >
                     ✕
                   </button>
+                  @if (limitesEstadias()[$index]?.fueraDeRango) {
+                    <p class="order-last w-full text-xs text-red-600">
+                      Las fechas tienen que estar entre el final del destino anterior y el final del viaje.
+                    </p>
+                  }
                 </li>
               }
             </ol>
@@ -230,7 +265,7 @@
         </div>
         <div class="flex justify-between gap-3">
           <dt class="text-itinera-muted">Presupuesto</dt>
-          <dd class="text-right font-semibold">{{ (valores().presupuesto | moneda) || '—' }}</dd>
+          <dd class="text-right font-semibold">@if (valores().presupuesto) {<app-precio [importe]="valores().presupuesto" />} @else {—}</dd>
         </div>
         <div class="flex justify-between gap-3">
           <dt class="text-itinera-muted">Viajeros</dt>
@@ -269,3 +304,7 @@
     </aside>
   </form>
 </section>
+
+@if (altaCliente(); as datos) {
+  <app-formulario-cliente [cliente]="datos" (guardado)="clienteCreado($event)" (cerrar)="altaCliente.set(null)" />
+}

@@ -91,6 +91,18 @@ public sealed class FacturasController(
         RegistrarPagoRequest request)
         => Ok(await _facturaService.RegistrarPagoAsync(id, request));
 
+    [HttpPut("{id:int}/pagos/{pagoId:int}")]
+    [Authorize(Policy = Permisos.FacturacionModificarPago)]
+    [ProducesResponseType(typeof(FacturaResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<FacturaResponse>> ModificarPago(
+        int id,
+        int pagoId,
+        ModificarPagoRequest request)
+        => Ok(await _facturaService.ModificarPagoAsync(id, pagoId, request));
+
     [HttpPost("{id:int}/anular")]
     [Authorize(Policy = Permisos.FacturacionAnular)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

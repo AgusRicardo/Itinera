@@ -116,6 +116,7 @@ public sealed class FacturaRepository(AppDbContext context)
                     .ThenInclude(empleado => empleado.Empresa)
             .Include(factura => factura.Detalles)
             .Include(factura => factura.Pagos)
+                .ThenInclude(pago => pago.MedioPago)
             .IgnoreQueryFilters([
                 AppDbContext.FiltroNoEliminada,
                 AppDbContext.FiltroPersonaActiva,

@@ -15,8 +15,8 @@ import { MenuPrincipalComponent } from '../../shared/components/menu-principal/m
 import { SelectorComponent } from '../../shared/components/selector/selector.component';
 import { OpcionSelector } from '../../shared/components/selector/opcion-selector';
 import { TooltipDirective } from '../../shared/components/tooltip/tooltip.directive';
+import { PrecioComponent } from '../../shared/components/precio/precio.component';
 import { IconoAyudaComponent } from '../../shared/components/icono-ayuda/icono-ayuda.component';
-import { MonedaPipe } from '../../shared/pipes/moneda.pipe';
 import { columnasRendimiento, descripcionesIndicadores, etapasEmbudo, segmentosEstado } from './textos-rendimiento';
 
 const todosLosAgentes = 0;
@@ -24,6 +24,7 @@ const todosLosAgentes = 0;
 @Component({
   selector: 'app-rendimiento-equipo',
   imports: [
+    PrecioComponent,
     ReactiveFormsModule,
     DecimalPipe,
     NgTemplateOutlet,
@@ -33,7 +34,6 @@ const todosLosAgentes = 0;
     BotonExportarComponent,
     TooltipDirective,
     IconoAyudaComponent,
-    MonedaPipe
   ],
   templateUrl: './rendimiento-equipo.component.html'
 })

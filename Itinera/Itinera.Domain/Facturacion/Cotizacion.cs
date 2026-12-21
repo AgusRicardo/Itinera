@@ -34,7 +34,4 @@ public class Cotizacion
 
         Valor = redondeado;
     }
-
-    public decimal ConvertirADolares(decimal pesos)
-        => Math.Round(pesos / Valor, 2, MidpointRounding.AwayFromZero);
 }

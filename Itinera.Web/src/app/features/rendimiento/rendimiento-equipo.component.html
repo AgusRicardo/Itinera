@@ -35,14 +35,14 @@
             <p class="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.13em] text-itinera-muted">
               Vendido <app-icono-ayuda [texto]="descripciones.vendido" />
             </p>
-            <p class="mt-1 text-2xl font-semibold tracking-tight">{{ rendimiento.actual.vendido | moneda }}</p>
+            <p class="mt-1 text-2xl font-semibold tracking-tight"><app-precio [importe]="rendimiento.actual.vendido" /></p>
             <ng-container *ngTemplateOutlet="cambio; context: { $implicit: variacion(rendimiento.actual.vendido, rendimiento.anterior.vendido), unidad: '%' }" />
           </div>
           <div class="border-l border-t px-4 py-4 sm:px-6 lg:border-t-0">
             <p class="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.13em] text-itinera-muted">
               Saldo por cobrar <app-icono-ayuda [texto]="descripciones.saldo" />
             </p>
-            <p class="mt-1 text-2xl font-semibold tracking-tight">{{ rendimiento.actual.saldoPorCobrar | moneda }}</p>
+            <p class="mt-1 text-2xl font-semibold tracking-tight"><app-precio [importe]="rendimiento.actual.saldoPorCobrar" /></p>
             <p class="mt-0.5 text-xs" [class.text-red-700]="rendimiento.actual.facturasVencidas" [class.text-itinera-muted]="!rendimiento.actual.facturasVencidas">
               {{ rendimiento.actual.facturasVencidas
                 ? rendimiento.actual.facturasVencidas + (rendimiento.actual.facturasVencidas === 1 ? ' factura vencida' : ' facturas vencidas')
@@ -122,9 +122,9 @@
                   <td class="numero">{{ agente.rechazadas }}</td>
                   <td class="numero">{{ agente.canceladas }}</td>
                   <td class="numero">{{ agente.conversion === null ? '—' : (agente.conversion | number:'1.0-0') + '%' }}</td>
-                  <td class="numero">{{ agente.vendido | moneda }}</td>
+                  <td class="numero"><app-precio [importe]="agente.vendido" /></td>
                   <td class="numero">{{ agente.diasPromedioPresentacion === null ? '—' : (agente.diasPromedioPresentacion | number:'1.1-1') }}</td>
-                  <td class="numero" [class.text-red-700]="agente.porCobrar">{{ agente.porCobrar | moneda }}</td>
+                  <td class="numero" [class.text-red-700]="agente.porCobrar"><app-precio [importe]="agente.porCobrar" /></td>
                 </tr>
               }
             </tbody>
