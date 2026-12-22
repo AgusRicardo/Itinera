@@ -149,7 +149,6 @@ public sealed class GeneradorPdfFactura
                     Dato(condiciones, "Cond. IVA", categoria);
                 Dato(condiciones, "Fecha Vto.", $"{factura.FechaVencimiento:dd/MM/yyyy}");
                 Dato(condiciones, "Moneda", "DÓLARES");
-                Dato(condiciones, "Propuesta", $"#{factura.PropuestaId}");
             });
         });
     }
