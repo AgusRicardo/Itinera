@@ -80,6 +80,13 @@ public sealed class FacturasController(
             response);
     }
 
+    /// <summary>La letra que llevaría la factura de la propuesta, para mostrarla antes de emitirla.</summary>
+    [HttpGet("letra")]
+    [ProducesResponseType(typeof(LetraFacturaResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<LetraFacturaResponse>> ObtenerLetra([FromQuery] int propuestaId)
+        => Ok(await _facturaService.ObtenerLetraAsync(propuestaId));
+
     [HttpPost("{id:int}/pagos")]
     [Authorize(Policy = Permisos.FacturacionRegistrarPago)]
     [ProducesResponseType(typeof(FacturaResponse), StatusCodes.Status200OK)]
@@ -90,6 +97,18 @@ public sealed class FacturasController(
         int id,
         RegistrarPagoRequest request)
         => Ok(await _facturaService.RegistrarPagoAsync(id, request));
+
+    [HttpPut("{id:int}/pagos/{pagoId:int}")]
+    [Authorize(Policy = Permisos.FacturacionModificarPago)]
+    [ProducesResponseType(typeof(FacturaResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<FacturaResponse>> ModificarPago(
+        int id,
+        int pagoId,
+        ModificarPagoRequest request)
+        => Ok(await _facturaService.ModificarPagoAsync(id, pagoId, request));
 
     [HttpPost("{id:int}/anular")]
     [Authorize(Policy = Permisos.FacturacionAnular)]

@@ -21,19 +21,21 @@
         <tr>
           <th appColumnaOrdenable="nombre" [grilla]="grilla">Actividad</th>
           <th appColumnaOrdenable="destino" [grilla]="grilla">Destino</th>
+          <th class="numero">Duración</th>
           <th appColumnaOrdenable="costo" [grilla]="grilla" class="numero">Costo</th>
           <th class="numero">Acciones</th>
         </tr>
       </thead>
       <tbody>
         @for (actividad of grilla.elementos(); track actividad.id) {
-          <tr>
+          <tr [class.opacity-50]="!actividad.habilitada" [attr.title]="actividad.habilitada ? null : 'Deshabilitada: no se ofrece en propuestas nuevas'">
             <td>
-              <p class="font-medium">{{ actividad.nombre }}</p>
+              <p class="font-medium">{{ actividad.nombre }}@if (!actividad.habilitada) {<span class="ml-2 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-itinera-muted">Deshabilitada</span>}</p>
               <p class="text-xs text-itinera-muted">{{ actividad.descripcion }}</p>
             </td>
             <td>{{ actividad.ciudadNombre }}, {{ actividad.paisNombre }}</td>
-            <td class="numero">{{ actividad.costoBase | moneda:2 }}</td>
+            <td class="numero whitespace-nowrap">{{ actividad.duracionEstimada | duracion }}</td>
+            <td class="numero"><app-precio [importe]="actividad.costoBase" [decimales]="2" /></td>
             <td class="numero"><app-menu-acciones [acciones]="acciones(actividad)" /></td>
           </tr>
         }
@@ -63,6 +65,9 @@
         <div>
           <label for="duracionEstimada" class="mb-1.5 block text-sm font-medium">Duración <span class="text-red-600">*</span></label>
           <app-input-moneda idCampo="duracionEstimada" prefijo="min" [decimales]="0" formControlName="duracionEstimada" />
+          @if (formulario.controls.duracionEstimada.value >= 60) {
+            <p class="mt-1 text-xs text-itinera-muted">{{ formulario.controls.duracionEstimada.value | duracion }}</p>
+          }
         </div>
       </div>
       <div>

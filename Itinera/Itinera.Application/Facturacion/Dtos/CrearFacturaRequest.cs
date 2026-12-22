@@ -7,6 +7,9 @@ public sealed class CrearFacturaRequest
     [Range(1, int.MaxValue)]
     public int PropuestaId { get; set; }
 
+    [Range(1, int.MaxValue, ErrorMessage = "Elegí el punto de venta.")]
+    public int PuntoVentaId { get; set; }
+
     [Required]
     public DateTime FechaVencimiento { get; set; }
 

@@ -10,6 +10,6 @@ public interface IFacturaRepository : IPaginadoRepository<Factura, ListadoComerc
     Task<Factura?> GetByIdAsync(int id);
     Task<List<Factura>> GetAllAsync();
     Task<bool> ExisteActivaPorPropuestaAsync(int propuestaId);
-    Task<int> GetSiguienteNumeroAsync(int empresaId);
+    Task<int> GetSiguienteNumeroComprobanteAsync(int empresaId, int puntoVentaId, string letra);
     Task UpdateAsync(Factura factura);
 }

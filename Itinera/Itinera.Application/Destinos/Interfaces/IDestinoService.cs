@@ -11,4 +11,5 @@ public interface IDestinoService : IPaginadoService<DestinoResponse, ListadoRequ
     Task<List<DestinoResponse>> ObtenerTodosAsync();
     Task<DestinoResponse> ActualizarAsync(int id, ActualizarDestinoRequest request);
     Task EliminarAsync(int id);
+    Task<DestinoResponse> HabilitarAsync(int id, bool habilitar);
 }

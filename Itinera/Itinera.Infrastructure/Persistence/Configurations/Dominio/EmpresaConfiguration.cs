@@ -10,6 +10,11 @@ public class EmpresaConfiguration : IEntityTypeConfiguration<Empresa>
     {
         builder.ToTable("Empresas");
 
+        builder.Property(x => x.CondicionIva)
+               .IsRequired()
+               .HasMaxLength(150)
+               .HasDefaultValue(Itinera.Domain.Empresa.Empresa.CondicionIvaPredeterminada);
+
         builder.HasKey(e => e.Id);
 
         builder.Property(e => e.RazonSocial)

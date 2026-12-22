@@ -64,8 +64,11 @@ public class ActividadRepository(AppDbContext context)
             .ThenBy(actividad => actividad.Id);
     }
 
+    /// <summary>Las que se ofrecen para armar propuestas: sin las deshabilitadas ni las de destinos deshabilitados.</summary>
     public Task<List<Actividad>> GetAllAsync()
-        => ConRelaciones().ToListAsync();
+        => ConRelaciones()
+            .Where(actividad => actividad.Habilitada && actividad.Destino.Habilitado)
+            .ToListAsync();
 
     private IQueryable<Actividad> ConRelaciones()
         => _context.Actividades

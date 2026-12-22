@@ -14,5 +14,13 @@ public class ClienteConfiguration : IEntityTypeConfiguration<Cliente>
 
         builder.HasMany(x => x.Propuestas)
                .WithOne(x => x.Cliente);
+
+        builder.Property(x => x.NumeroDocumento)
+               .HasMaxLength(11);
+
+        builder.HasOne(x => x.CategoriaIva)
+               .WithMany()
+               .HasForeignKey(x => x.CategoriaIvaId)
+               .OnDelete(DeleteBehavior.Restrict);
     }
 }

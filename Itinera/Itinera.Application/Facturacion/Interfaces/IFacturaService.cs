@@ -9,8 +9,10 @@ public interface IFacturaService
         IExportableService<FacturaResponse, ListadoComercialRequest>
 {
     Task<FacturaResponse> CrearAsync(CrearFacturaRequest request);
+    Task<LetraFacturaResponse> ObtenerLetraAsync(int propuestaId);
     Task<FacturaResponse> ObtenerPorIdAsync(int id);
     Task<List<FacturaResponse>> ObtenerTodosAsync();
     Task<FacturaResponse> RegistrarPagoAsync(int id, RegistrarPagoRequest request);
+    Task<FacturaResponse> ModificarPagoAsync(int id, int pagoId, ModificarPagoRequest request);
     Task AnularAsync(int id);
 }

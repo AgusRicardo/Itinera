@@ -25,6 +25,22 @@ public class FacturaConfiguration : IEntityTypeConfiguration<Factura>
                .IsUnique();
         builder.Ignore(x => x.Estado);
 
+        builder.Property(x => x.Letra)
+               .HasMaxLength(1);
+        builder.Property(x => x.CondicionIvaEmisor)
+               .HasMaxLength(150);
+        builder.Property(x => x.CategoriaIvaReceptor)
+               .HasMaxLength(100);
+        builder.Property(x => x.DocumentoReceptor)
+               .HasMaxLength(11);
+        builder.HasOne(x => x.PuntoVenta)
+               .WithMany()
+               .HasForeignKey(x => x.PuntoVentaId)
+               .OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(x => new { x.EmpresaId, x.PuntoVentaId, x.Letra, x.NumeroComprobante })
+               .IsUnique()
+               .HasFilter("\"NumeroComprobante\" IS NOT NULL");
+
         builder.HasOne(x => x.EstadoFacturaCatalogo)
                .WithMany()
                .HasForeignKey(x => x.EstadoFacturaId)

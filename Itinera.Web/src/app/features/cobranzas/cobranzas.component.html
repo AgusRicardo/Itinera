@@ -18,14 +18,14 @@
             <p class="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.13em] text-itinera-muted">
               Por cobrar <app-icono-ayuda texto="Saldo pendiente hoy de todas las facturas, sin contar las anuladas." />
             </p>
-            <p class="mt-1 text-2xl font-semibold tracking-tight">{{ cobranzas.porCobrar | moneda }}</p>
+            <p class="mt-1 text-2xl font-semibold tracking-tight"><app-precio [importe]="cobranzas.porCobrar" /></p>
             <p class="mt-0.5 text-xs text-itinera-muted">{{ cobranzas.clientes.length }} {{ cobranzas.clientes.length === 1 ? 'cliente' : 'clientes' }}</p>
           </div>
           <div class="border-l px-4 py-4 sm:px-6">
             <p class="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.13em] text-itinera-muted">
               Vencido <app-icono-ayuda texto="Saldo de las facturas cuya fecha de vencimiento ya pasó." />
             </p>
-            <p class="mt-1 text-2xl font-semibold tracking-tight">{{ cobranzas.vencido | moneda }}</p>
+            <p class="mt-1 text-2xl font-semibold tracking-tight"><app-precio [importe]="cobranzas.vencido" /></p>
             <p class="mt-0.5 text-xs" [class]="cobranzas.facturasVencidas ? 'text-red-700' : 'text-itinera-muted'">
               {{ cobranzas.facturasVencidas
                 ? porcentajeVencido(cobranzas) + '% de la deuda, ' + cobranzas.facturasVencidas + (cobranzas.facturasVencidas === 1 ? ' factura' : ' facturas')
@@ -36,8 +36,8 @@
             <p class="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.13em] text-itinera-muted">
               Cobrado este mes <app-icono-ayuda texto="Pagos con fecha de este mes. Los pagos en pesos se suman convertidos a dólares, con la cotización de cada pago." />
             </p>
-            <p class="mt-1 text-2xl font-semibold tracking-tight">{{ cobranzas.cobradoEsteMes | moneda }}</p>
-            <p class="mt-0.5 text-xs text-itinera-muted">Todo el mes anterior: {{ cobranzas.cobradoMesAnterior | moneda }}</p>
+            <p class="mt-1 text-2xl font-semibold tracking-tight"><app-precio [importe]="cobranzas.cobradoEsteMes" /></p>
+            <p class="mt-0.5 text-xs text-itinera-muted">Todo el mes anterior: <app-precio [importe]="cobranzas.cobradoMesAnterior" [enLinea]="true" /></p>
           </div>
           <div class="border-l border-t px-4 py-4 sm:px-6 lg:border-t-0">
             <p class="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.13em] text-itinera-muted">
@@ -60,7 +60,7 @@
                 <div [appTooltip]="describirTramo(tramo, cobranzas)">
                   <div class="mb-1 flex justify-between gap-3 text-xs">
                     <span>{{ tramo.tramo }}</span>
-                    <span class="font-semibold">{{ tramo.importe | moneda }}</span>
+                    <span class="font-semibold"><app-precio [importe]="tramo.importe" [enLinea]="true" /></span>
                   </div>
                   <div class="h-2.5 rounded-r bg-itinera-secondary">
                     <div class="h-full rounded-r" [class]="tramo.vencido ? 'bg-red-500' : 'bg-stone-400'" [style.width.%]="anchoTramo(tramo)"></div>
@@ -125,8 +125,8 @@
                     <a [href]="'tel:' + deudor.telefono" class="mt-0.5 block text-xs text-itinera-muted hover:text-itinera-accent">{{ deudor.telefono }}</a>
                   </td>
                   <td class="numero">{{ deudor.facturas }}</td>
-                  <td class="numero">{{ deudor.saldo | moneda:2 }}</td>
-                  <td class="numero" [class.text-red-700]="deudor.vencido">{{ deudor.vencido ? (deudor.vencido | moneda:2) : '—' }}</td>
+                  <td class="numero"><app-precio [importe]="deudor.saldo" [decimales]="2" /></td>
+                  <td class="numero" [class.text-red-700]="deudor.vencido">@if (deudor.vencido) {<app-precio [importe]="deudor.vencido" [decimales]="2" />} @else {—}</td>
                   <td class="numero">{{ deudor.diasDeAtraso || '—' }}</td>
                   <td>{{ deudor.ultimoPago ? (deudor.ultimoPago | date:'dd/MM/yyyy':'UTC') : 'Sin pagos' }}</td>
                 </tr>

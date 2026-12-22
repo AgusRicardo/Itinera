@@ -17,8 +17,14 @@ public class PagoConfiguration : IEntityTypeConfiguration<Pago>
                .HasPrecision(18, 2);
         builder.Property(x => x.CotizacionAplicada)
                .HasPrecision(18, 2);
-        builder.Property(x => x.MedioPago)
-               .IsRequired()
-               .HasMaxLength(100);
+        builder.Property(x => x.Referencia)
+               .HasMaxLength(200);
+        builder.Property(x => x.RegistradoPor)
+               .HasMaxLength(150);
+
+        builder.HasOne(x => x.MedioPago)
+               .WithMany()
+               .HasForeignKey(x => x.MedioPagoId)
+               .OnDelete(DeleteBehavior.Restrict);
     }
 }

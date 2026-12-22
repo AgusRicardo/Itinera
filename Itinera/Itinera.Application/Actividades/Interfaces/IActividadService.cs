@@ -11,4 +11,5 @@ public interface IActividadService : IPaginadoService<ActividadResponse, ListarA
     Task<List<ActividadResponse>> ObtenerTodosAsync();
     Task<ActividadResponse> ActualizarAsync(int id, ActualizarActividadRequest request);
     Task EliminarAsync(int id);
+    Task<ActividadResponse> HabilitarAsync(int id, bool habilitar);
 }

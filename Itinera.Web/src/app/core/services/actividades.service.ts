@@ -27,6 +27,10 @@ export class ActividadesService {
     return this.http.put<ActividadDisponible>(this.rutasApi.actividadPorId(id), request);
   }
 
+  habilitar(id: number, habilitar: boolean): Observable<ActividadDisponible> {
+    return this.http.post<ActividadDisponible>(`${this.rutasApi.actividadPorId(id)}/${habilitar ? 'habilitar' : 'deshabilitar'}`, {});
+  }
+
   eliminar(id: number): Observable<void> {
     return this.http.delete<void>(this.rutasApi.actividadPorId(id));
   }

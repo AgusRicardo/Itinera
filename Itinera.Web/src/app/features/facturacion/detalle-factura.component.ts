@@ -7,7 +7,10 @@ import { catchError, merge, of, startWith, switchMap } from 'rxjs';
 
 import { Moneda } from '../../core/enums/moneda';
 import { Cotizacion } from '../../core/models/cotizacion';
-import { DetalleFactura, Factura } from '../../core/models/factura';
+import { DetalleFactura, Factura, PagoFactura } from '../../core/models/factura';
+import { MediosPagoService } from '../../core/services/medios-pago.service';
+import { OpcionSelector } from '../../shared/components/selector/opcion-selector';
+import { SelectorComponent } from '../../shared/components/selector/selector.component';
 import { AutenticacionService } from '../../core/services/autenticacion.service';
 import { CotizacionesService } from '../../core/services/cotizaciones.service';
 import { FacturasService } from '../../core/services/facturas.service';
@@ -17,22 +20,24 @@ import { InputMonedaComponent } from '../../shared/components/input-moneda/input
 import { MonedaPipe } from '../../shared/pipes/moneda.pipe';
 import { MenuPrincipalComponent } from '../../shared/components/menu-principal/menu-principal.component';
 import { ConfirmacionService } from '../../core/services/confirmacion.service';
-import { textoRequerido } from '../../core/utils/validadores';
 import { EstadoComponent } from '../../shared/components/estado/estado.component';
 import { descargarArchivo } from '../../core/utils/descargar-archivo';
 import { SelectorFechaComponent } from '../../shared/components/selector-fecha/selector-fecha.component';
 import { EstadoFactura, estadosConSaldo } from '../../core/enums/estado-factura';
+import { PrecioComponent } from '../../shared/components/precio/precio.component';
 
 @Component({
   selector: 'app-detalle-factura',
   imports: [
+    PrecioComponent,
     ReactiveFormsModule,
     InputMonedaComponent,
     MonedaPipe,
     DatePipe,
     MenuPrincipalComponent,
     EstadoComponent,
-    SelectorFechaComponent
+    SelectorFechaComponent,
+    SelectorComponent
   ],
   templateUrl: './detalle-factura.component.html'
 })
@@ -46,18 +51,23 @@ export class DetalleFacturaComponent {
   private readonly formularioConstructor = inject(FormBuilder);
   private readonly confirmacion = inject(ConfirmacionService);
   private readonly toastr = inject(ToastrService);
+  private readonly mediosPagoService = inject(MediosPagoService);
 
   protected readonly factura = signal<Factura | null>(null);
   protected readonly cargando = signal(true);
   protected readonly modalPagoAbierto = signal(false);
   protected readonly procesando = signal(false);
   protected readonly error = signal<string | null>(null);
+  protected readonly mediosPago = signal<OpcionSelector[]>([]);
+  /** El pago que se corrige; null cuando el modal registra uno nuevo. */
+  protected readonly pagoEnEdicion = signal<PagoFactura | null>(null);
 
   protected readonly formularioPago = this.formularioConstructor.nonNullable.group({
     moneda: [Moneda.USD],
     importe: [0, [Validators.required, Validators.min(0.01)]],
     fecha: [this.fechaHoy(), Validators.required],
-    medioPago: ['', [textoRequerido, Validators.maxLength(100)]]
+    medioPagoId: [0, Validators.min(1)],
+    referencia: ['', Validators.maxLength(200)]
   });
 
   private readonly pago = toSignal(
@@ -74,12 +84,15 @@ export class DetalleFacturaComponent {
     return this.enPesos() ? this.redondear(importe / (this.cotizacion()?.valor ?? Infinity)) : importe;
   });
 
-  protected readonly superaElSaldo = computed(() =>
-    this.equivalente() > (this.factura()?.saldoPendiente ?? 0));
+  /** Al corregir un pago, lo que ya descontaba vuelve a estar disponible. */
+  private readonly saldoDisponible = computed(() =>
+    (this.factura()?.saldoPendiente ?? 0) + (this.pagoEnEdicion()?.importe ?? 0));
+
+  protected readonly superaElSaldo = computed(() => this.equivalente() > this.saldoDisponible());
 
   /** El saldo en la moneda elegida. */
   protected readonly saldoEnMoneda = computed(() => {
-    const saldo = this.factura()?.saldoPendiente ?? 0;
+    const saldo = this.saldoDisponible();
 
     return this.enPesos() ? this.redondear(saldo * (this.cotizacion()?.valor ?? 0)) : saldo;
   });
@@ -101,12 +114,21 @@ export class DetalleFacturaComponent {
 
   constructor() {
     this.cargarFactura();
+    this.mediosPagoService.obtenerTodos().subscribe(medios =>
+      this.mediosPago.set(medios.map(medio => ({ id: medio.id, nombre: medio.descripcion }))));
 
     const { moneda, fecha } = this.formularioPago.controls;
     merge(moneda.valueChanges, fecha.valueChanges).pipe(
       switchMap(() => {
         this.cotizacion.set(null);
         this.cotizacionCargada.set(false);
+        const enEdicion = this.pagoEnEdicion();
+
+        if (enEdicion) {
+          return of(enEdicion.cotizacionAplicada
+            ? { id: 0, fecha: enEdicion.fecha.slice(0, 10), valor: enEdicion.cotizacionAplicada, fechaRegistro: enEdicion.fecha, registradoPor: null }
+            : null);
+        }
 
         return moneda.value === Moneda.ARS && fecha.value
           ? this.cotizacionesService.obtenerVigente(fecha.value).pipe(catchError(() => of(null)))
@@ -118,7 +140,11 @@ export class DetalleFacturaComponent {
       this.cotizacionCargada.set(true);
     });
 
-    moneda.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.formularioPago.controls.importe.setValue(0));
+    moneda.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      if (!this.pagoEnEdicion()) {
+        this.formularioPago.controls.importe.setValue(0);
+      }
+    });
   }
 
   protected usarSaldoCompleto(): void {
@@ -136,6 +162,11 @@ export class DetalleFacturaComponent {
     return this.autenticacion.tienePermiso('facturacion.registrar-pago');
   }
 
+  protected puedeModificarPago(): boolean {
+    return this.autenticacion.tienePermiso('facturacion.modificar-pago')
+      && this.factura()?.estado !== EstadoFactura.Anulada;
+  }
+
   protected puedeAnular(): boolean {
     return this.autenticacion.tienePermiso('facturacion.anular');
   }
@@ -146,12 +177,29 @@ export class DetalleFacturaComponent {
   }
 
   protected abrirModalPago(): void {
+    this.pagoEnEdicion.set(null);
+    this.formularioPago.controls.moneda.enable();
     this.formularioPago.reset({
       moneda: Moneda.USD,
       importe: 0,
       fecha: this.fechaHoy(),
-      medioPago: ''
+      medioPagoId: 0,
+      referencia: ''
     });
+    this.modalPagoAbierto.set(true);
+  }
+
+  protected abrirEdicionPago(pago: PagoFactura): void {
+    this.pagoEnEdicion.set(pago);
+    this.formularioPago.reset({
+      moneda: pago.moneda,
+      importe: pago.importeRecibido,
+      fecha: pago.fecha.slice(0, 10),
+      medioPagoId: pago.medioPagoId,
+      referencia: pago.referencia ?? ''
+    });
+    this.formularioPago.controls.importe.setValue(pago.importeRecibido);
+    this.formularioPago.controls.moneda.disable();
     this.modalPagoAbierto.set(true);
   }
 
@@ -169,15 +217,19 @@ export class DetalleFacturaComponent {
     }
 
     this.procesando.set(true);
-    this.facturasService.registrarPago(actual.id, {
-      ...this.formularioPago.getRawValue(),
-      cotizacion: this.cotizacion()?.valor ?? null
-    }).subscribe({
+    const { moneda, importe, fecha, medioPagoId, referencia } = this.formularioPago.getRawValue();
+    const datos = { importe, fecha, medioPagoId, referencia: referencia.trim() || null };
+    const enEdicion = this.pagoEnEdicion();
+    const guardado$ = enEdicion
+      ? this.facturasService.modificarPago(actual.id, enEdicion.id, datos)
+      : this.facturasService.registrarPago(actual.id, { ...datos, moneda, cotizacion: this.cotizacion()?.valor ?? null });
+
+    guardado$.subscribe({
       next: factura => {
         this.factura.set(factura);
         this.procesando.set(false);
         this.modalPagoAbierto.set(false);
-        this.toastr.exito('Pago registrado.');
+        this.toastr.exito(enEdicion ? 'Pago modificado.' : 'Pago registrado.');
       },
       error: () => this.procesando.set(false)
     });

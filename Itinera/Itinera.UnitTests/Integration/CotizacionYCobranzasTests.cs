@@ -31,7 +31,7 @@ public sealed class CotizacionYCobranzasTests(PostgresFixture fixture)
     }
 
     [Fact]
-    public async Task Cargar_dos_veces_el_mismo_dia_corrige_el_valor_y_queda_auditado()
+    public async Task Cargar_dos_veces_el_mismo_dia_guarda_las_dos_y_rige_la_ultima()
     {
         var empresa = await CrearEmpresaAsync();
         var primera = await RegistrarAsync(empresa, Hoy, 1400);
@@ -39,16 +39,13 @@ public sealed class CotizacionYCobranzasTests(PostgresFixture fixture)
 
         await using var contexto = fixture.CrearContextoConEmpresa(empresa);
         var pagina = await new CotizacionRepository(contexto).GetPaginaAsync(new ListadoRequest());
-        var detalle = await contexto.RegistrosAuditoria
-            .Where(registro => registro.Entidad == "Cotizacion"
-                && registro.EntidadId == primera.Id.ToString()
-                && registro.Accion == nameof(AccionAuditoria.Modificar))
-            .Select(registro => registro.Detalle)
-            .SingleAsync();
 
-        Assert.Equal((primera.Id, 1460.5m), (segunda.Id, segunda.Valor));
-        Assert.Equal(1, pagina.Total);
-        Assert.Equal("Valor: 1400 → 1460.5", detalle);
+        Assert.NotEqual(primera.Id, segunda.Id);
+        Assert.True(segunda.FechaRegistro >= primera.FechaRegistro);
+        Assert.Equal(2, pagina.Total);
+        Assert.Equal([1460.5m, 1400m], pagina.Elementos.Select(cotizacion => cotizacion.Valor));
+        Assert.All(pagina.Elementos, cotizacion => Assert.Equal("Laura Gómez", cotizacion.RegistradoPor));
+        Assert.Equal(1460.5m, await VigenteAsync(empresa, Hoy));
     }
 
     [Fact]
@@ -88,5 +85,12 @@ public sealed class CotizacionYCobranzasTests(PostgresFixture fixture)
     }
 
     private static CotizacionService CrearServicio(AppDbContext contexto, int empresaId)
-        => new(new CotizacionRepository(contexto), new TenantContextFake { EmpresaId = empresaId });
+        => new(new CotizacionRepository(contexto), new TenantContextFake { EmpresaId = empresaId }, new UsuarioActual());
+
+    private sealed class UsuarioActual : Itinera.Application.Common.Interfaces.ICurrentUserService
+    {
+        public Guid? UsuarioId => null;
+        public string? Nombre => "Laura Gómez";
+        public bool TienePermiso(string codigoPermiso) => true;
+    }
 }

@@ -6,5 +6,6 @@ public class EmpresaResponse
     public string RazonSocial { get; set; } = string.Empty;
     public string CUIT { get; set; } = string.Empty;
     public string Telefono { get; set; } = string.Empty;
+    public string CondicionIva { get; set; } = string.Empty;
     public bool Activo { get; set; }
 }

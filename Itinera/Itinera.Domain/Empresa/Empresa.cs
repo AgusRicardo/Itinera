@@ -9,6 +9,11 @@ public class Empresa
     public string RazonSocial { get; private set; }
     public string CUIT { get; private set; }
     public string Telefono { get; private set; }
+
+    /// <summary>
+    /// Condición frente al IVA de la agencia: es el emisor con que se busca la letra de cada factura.
+    /// </summary>
+    public string CondicionIva { get; private set; } = CondicionIvaPredeterminada;
     public DateTime FechaRegistracion { get; protected set; }
     public Guid UsuarioRegistracionId { get; protected set; }
     public DateTime? FechaModificacion { get; protected set; }
@@ -20,6 +25,8 @@ public class Empresa
     private Empresa()
     {
     }
+
+    public const string CondicionIvaPredeterminada = "IVA RESPONSABLE INSCRITO";
 
     public Empresa(string razonSocial, string cuit, string telefono)
     {
@@ -37,6 +44,14 @@ public class Empresa
         RazonSocial = razonSocial;
         CUIT = cuit;
         Telefono = telefono;
+    }
+
+    public void DefinirCondicionIva(string condicionIva)
+    {
+        if (string.IsNullOrWhiteSpace(condicionIva))
+            throw new ArgumentException("La condición frente al IVA es obligatoria.", nameof(condicionIva));
+
+        CondicionIva = condicionIva.Trim();
     }
 
     public void CrearEmpleado(Empleado empleado) => Empleados.Add(empleado);

@@ -16,7 +16,6 @@ import {
   horaDe,
   minutosOcupados
 } from '../../core/utils/fechas-itinerario';
-import { MonedaPipe } from '../../shared/pipes/moneda.pipe';
 import { MenuPrincipalComponent } from '../../shared/components/menu-principal/menu-principal.component';
 
 import { SelectorHoraComponent } from '../../shared/components/selector-hora/selector-hora.component';
@@ -24,11 +23,14 @@ import { EstadoComponent } from '../../shared/components/estado/estado.component
 import { sinTildes } from '../../core/utils/texto';
 import { ActividadArmada } from './actividad-armada';
 import { EstadoActividadPedida } from '../../core/enums/estados-vista';
+import { DuracionPipe } from '../../shared/pipes/duracion.pipe';
+import { PrecioComponent } from '../../shared/components/precio/precio.component';
 
 @Component({
   selector: 'app-armar-itinerario',
   imports: [
-    MonedaPipe,
+    PrecioComponent,
+    DuracionPipe,
     DatePipe,
     MenuPrincipalComponent,
     SelectorHoraComponent,

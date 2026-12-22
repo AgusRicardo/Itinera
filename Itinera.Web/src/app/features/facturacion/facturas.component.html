@@ -20,6 +20,7 @@
       etiquetaFechas="Fecha de emisión"
       [estados]="estados()"
       (cambio)="grilla.filtrar($event)"
+      (descripcion)="grilla.describirFiltros($event)"
     />
 
     <app-tabla [grilla]="grilla" elementos="facturas" [anchoMinimo]="900">
@@ -45,8 +46,8 @@
             <td class="font-medium">{{ factura.clienteNombre }}</td>
             <td>{{ factura.fechaEmision | date:'dd/MM/yyyy' }}</td>
             <td>{{ factura.fechaVencimiento | date:'dd/MM/yyyy':'UTC' }}</td>
-            <td class="numero">{{ factura.importeTotal | moneda:2 }}</td>
-            <td class="numero">{{ factura.saldoPendiente | moneda:2 }}</td>
+            <td class="numero"><app-precio [importe]="factura.importeTotal" [decimales]="2" [cotizacion]="factura.cotizacionEmision" /></td>
+            <td class="numero"><app-precio [importe]="factura.saldoPendiente" [decimales]="2" /></td>
             <td><app-estado [estado]="factura.estado" /></td>
             <td class="numero"><app-menu-acciones [acciones]="acciones(factura)" /></td>
           </tr>
@@ -75,6 +76,29 @@
             <div>
               <label for="vencimiento" class="mb-1.5 block text-sm font-medium">Fecha de vencimiento <span class="text-red-600">*</span></label>
               <app-selector-fecha idCampo="vencimiento" descripcion="Fecha de vencimiento" formControlName="fechaVencimiento" [min]="fechaMinima()" />
+            </div>
+            <div>
+              <label for="puntoVenta" class="mb-1.5 block text-sm font-medium">Punto de venta <span class="text-red-600">*</span></label>
+              <app-selector idCampo="puntoVenta" descripcion="Punto de venta" placeholder="Seleccioná un punto de venta" formControlName="puntoVentaId" [opciones]="puntosVenta()" />
+              @if (puntosVentaCargados() && !puntosVenta().length) {
+                <p class="mt-1.5 text-xs text-red-700">No hay puntos de venta cargados. Los carga el administrador en Puntos de venta.</p>
+              }
+            </div>
+            <div>
+              <p class="mb-1.5 text-sm font-medium">Letra de la factura</p>
+              <div class="flex min-h-[42px] items-center gap-3 rounded-lg border bg-itinera-secondary/50 px-3 py-1.5">
+                @if (letra(); as datos) {
+                  <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border-2 border-itinera-foreground text-base font-bold">{{ datos.letra }}</span>
+                  <span class="text-xs leading-tight text-itinera-muted">{{ datos.emisor }} → {{ datos.receptor }}</span>
+                } @else if (buscandoLetra()) {
+                  <span class="text-xs text-itinera-muted">Buscando la letra…</span>
+                } @else if (!errorLetra()) {
+                  <span class="text-xs text-itinera-muted">Elegí la propuesta para ver la letra.</span>
+                }
+              </div>
+              @if (errorLetra(); as error) {
+                <p class="mt-1.5 text-xs text-red-700">{{ error }}</p>
+              }
             </div>
           </div>
 
@@ -121,12 +145,12 @@
                     </div>
                     <div>
                       <p class="mb-1 text-xs font-medium">Precio unitario</p>
-                      <p class="py-2 text-sm">{{ concepto.precio | moneda:2 }}</p>
+                      <p class="py-2 text-sm"><app-precio [importe]="concepto.precio" [decimales]="2" /></p>
                     </div>
                   }
                   <div>
                     <p class="mb-1 text-xs font-medium">Importe</p>
-                    <p class="py-2 text-sm font-semibold">{{ subtotal(indice) * (concepto.esDescuento ? -1 : 1) | moneda:2 }}</p>
+                    <p class="py-2 text-sm font-semibold"><app-precio [importe]="subtotal(indice) * (concepto.esDescuento ? -1 : 1)" [decimales]="2" /></p>
                   </div>
                   <button type="button" class="rounded-lg px-2 text-sm text-red-700 hover:bg-red-50" [attr.aria-label]="'Quitar ' + concepto.descripcion" (click)="quitarDetalle(indice)">✕</button>
                 }
@@ -137,21 +161,21 @@
           <dl class="space-y-2 border-t pt-4 text-sm">
             <div class="flex justify-between gap-3">
               <dt class="text-itinera-muted">Costo del viaje</dt>
-              <dd>{{ costoDelViaje() | moneda:2 }}</dd>
+              <dd><app-precio [importe]="costoDelViaje()" [decimales]="2" /></dd>
             </div>
             <div class="flex justify-between gap-3">
               <dt class="text-itinera-muted">Conceptos</dt>
-              <dd>{{ totalCargos() | moneda:2 }}</dd>
+              <dd><app-precio [importe]="totalCargos()" [decimales]="2" /></dd>
             </div>
             @if (totalDescuentos()) {
               <div class="flex justify-between gap-3">
                 <dt class="text-itinera-muted">Descuentos</dt>
-                <dd>{{ -totalDescuentos() | moneda:2 }}</dd>
+                <dd><app-precio [importe]="-totalDescuentos()" [decimales]="2" /></dd>
               </div>
             }
             <div class="flex justify-between gap-3 border-t pt-2 text-base font-semibold">
               <dt>Total</dt>
-              <dd>{{ total() | moneda:2 }}</dd>
+              <dd><app-precio [importe]="total()" [decimales]="2" /></dd>
             </div>
             @if (totalDescuentos() && total() <= 0) {
               <p class="text-xs text-red-700">Los descuentos no pueden cubrir el total de la factura.</p>
@@ -160,7 +184,7 @@
 
           <div class="flex justify-end gap-2 border-t pt-5">
             <button type="button" class="rounded-lg border px-4 py-2.5 text-sm" [disabled]="guardando()" (click)="cerrarModal()">Cancelar</button>
-            <button type="submit" class="rounded-lg bg-itinera-foreground px-4 py-2.5 text-sm font-semibold text-itinera-background disabled:opacity-50" [disabled]="formulario.invalid || total() <= 0 || guardando()">
+            <button type="submit" class="rounded-lg bg-itinera-foreground px-4 py-2.5 text-sm font-semibold text-itinera-background disabled:opacity-50" [disabled]="formulario.invalid || total() <= 0 || !letra() || guardando()">
               {{ guardando() ? 'Generando…' : 'Generar factura' }}
             </button>
           </div>

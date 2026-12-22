@@ -65,8 +65,22 @@ export class DestinosComponent {
   protected acciones(destino: DestinoApi): AccionMenu[] {
     return [
       { texto: 'Editar', permiso: 'destinos.modificar', ejecutar: () => this.abrir(destino) },
+      {
+        texto: destino.habilitado ? 'Deshabilitar' : 'Habilitar',
+        permiso: 'destinos.modificar',
+        ejecutar: () => this.alternarHabilitado(destino)
+      },
       { texto: 'Eliminar', permiso: 'destinos.eliminar', peligro: true, ejecutar: () => this.eliminar(destino) }
     ];
+  }
+
+  private alternarHabilitado(destino: DestinoApi): void {
+    this.servicio.habilitar(destino.id, !destino.habilitado).subscribe(() => {
+      this.grilla.cargar();
+      this.toastr.exito(destino.habilitado
+        ? 'Destino deshabilitado: ya no se ofrece en propuestas nuevas ni sus actividades.'
+        : 'Destino habilitado.');
+    });
   }
 
   protected abrir(destino?: DestinoApi): void {

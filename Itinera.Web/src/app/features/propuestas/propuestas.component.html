@@ -41,6 +41,7 @@
       etiquetaFechas="Fecha de creación"
       [estados]="estados()"
       (cambio)="grilla.filtrar($event)"
+      (descripcion)="grilla.describirFiltros($event)"
     />
 
     <app-tabla [grilla]="grilla" elementos="propuestas" [anchoMinimo]="900">
@@ -49,6 +50,9 @@
           <th appColumnaOrdenable="propuesta" [grilla]="grilla">Propuesta</th>
           <th appColumnaOrdenable="fechaCreacion" [grilla]="grilla">Creación</th>
           <th appColumnaOrdenable="cliente" [grilla]="grilla">Cliente</th>
+          @if (veCreador) {
+            <th>Creada por</th>
+          }
           <th appColumnaOrdenable="destino" [grilla]="grilla">Destino principal</th>
           <th appColumnaOrdenable="fechas" [grilla]="grilla">Fechas</th>
           <th appColumnaOrdenable="presupuesto" [grilla]="grilla" class="numero">Presupuesto</th>
@@ -62,9 +66,12 @@
             <td class="font-medium">#{{ propuesta.id }}</td>
             <td class="whitespace-nowrap">{{ propuesta.fechaCreacion | date:'dd/MM/yyyy' }}</td>
             <td class="font-medium">{{ propuesta.clienteNombre }}</td>
+            @if (veCreador) {
+              <td>{{ propuesta.creadorNombre || '—' }}</td>
+            }
             <td>{{ propuesta.destinos[0]?.descripcion || 'Sin destino' }}</td>
             <td>{{ propuesta.fechaInicio | date:'dd/MM/yyyy' }} – {{ propuesta.fechaFin | date:'dd/MM/yyyy' }}</td>
-            <td class="numero whitespace-nowrap">{{ propuesta.presupuesto | moneda }}</td>
+            <td class="numero whitespace-nowrap"><app-precio [importe]="propuesta.presupuesto" /></td>
             <td><app-estado [estado]="propuesta.estado" /></td>
             <td class="numero"><app-menu-acciones [acciones]="acciones(propuesta)" /></td>
           </tr>

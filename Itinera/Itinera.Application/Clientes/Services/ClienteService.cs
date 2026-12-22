@@ -3,6 +3,7 @@ using Itinera.Application.Common.Paginacion;
 using Itinera.Application.Clientes.Dtos;
 using Itinera.Application.Clientes.Interfaces;
 using Itinera.Application.Clientes.Mappers;
+using Itinera.Application.CategoriasIva.Interfaces;
 using Itinera.Application.Common.Exceptions;
 using Itinera.Application.Common.Interfaces;
 using Itinera.Domain.Common;
@@ -13,7 +14,8 @@ namespace Itinera.Application.Clientes.Services;
 public class ClienteService(
     IClienteRepository clienteRepository,
     ITenantContext tenantContext,
-    IEmpresaClienteRepository empresaClienteRepository)
+    IEmpresaClienteRepository empresaClienteRepository,
+    ICategoriaIvaRepository categoriaIvaRepository)
     : PaginadoService<Cliente, ClienteResponse, ListadoActivableRequest>(clienteRepository), IClienteService
 {
     private readonly IClienteRepository _clienteRepository = clienteRepository;
@@ -30,6 +32,7 @@ public class ClienteService(
             request.Apellido,
             request.Email,
             request.Telefono);
+        await AsignarCondicionFiscalAsync(cliente, request.CategoriaIvaId, request.NumeroDocumento);
 
         if (request.Activo == false)
             cliente.Desactivar();
@@ -66,6 +69,8 @@ public class ClienteService(
             request.Apellido,
             request.Email,
             request.Telefono);
+        if (request.CategoriaIvaId is int categoriaIvaId)
+            await AsignarCondicionFiscalAsync(cliente, categoriaIvaId, request.NumeroDocumento);
 
         if (request.Activo == true)
             cliente.Activar();
@@ -84,6 +89,16 @@ public class ClienteService(
         cliente.Desactivar();
 
         await _clienteRepository.DeleteAsync(cliente);
+    }
+
+    private async Task AsignarCondicionFiscalAsync(Cliente cliente, int categoriaIvaId, string? numeroDocumento)
+    {
+        var categoria = await categoriaIvaRepository.GetByIdAsync(categoriaIvaId)
+            ?? throw new CategoriaIvaNoEncontradaException(categoriaIvaId);
+        cliente.AsignarCondicionFiscal(categoria, numeroDocumento ?? string.Empty);
+
+        if (await _clienteRepository.ExisteDocumentoAsync(cliente.NumeroDocumento!, cliente.Id == 0 ? null : cliente.Id))
+            throw new InvalidOperationException("Ya hay un cliente con ese documento.");
     }
 
     protected override List<ClienteResponse> Convertir(IEnumerable<Cliente> entidades)

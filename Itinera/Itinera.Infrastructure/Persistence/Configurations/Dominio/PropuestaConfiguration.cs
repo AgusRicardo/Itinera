@@ -8,6 +8,11 @@ public class PropuestaConfiguration : IEntityTypeConfiguration<Propuesta>
 {
     public void Configure(EntityTypeBuilder<Propuesta> builder)
     {
+        builder.HasOne(x => x.EmpleadoCreador)
+               .WithMany()
+               .HasForeignKey(x => x.EmpleadoCreadorId)
+               .OnDelete(DeleteBehavior.Restrict);
+
         builder.ToTable("Propuestas");
 
         builder.HasKey(x => x.Id);

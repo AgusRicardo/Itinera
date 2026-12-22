@@ -164,6 +164,42 @@
           @if (!contraido()) { <span class="font-medium">Cotización</span> }
         </a>
       }
+      @if (autenticacion.tienePermiso('puntos-venta.ver')) {
+        <a
+          routerLink="/puntos-venta"
+          routerLinkActive="bg-itinera-foreground text-itinera-background shadow-sm"
+          class="mt-1 flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors hover:bg-itinera-secondary hover:text-itinera-foreground"
+          [class.justify-center]="contraido()"
+          [appTooltip]="contraido() ? 'Puntos de venta' : ''"
+        >
+          <span class="text-base">▦</span>
+          @if (!contraido()) { <span class="font-medium">Puntos de venta</span> }
+        </a>
+      }
+      @if (autenticacion.tienePermiso('categorias-iva.ver')) {
+        <a
+          routerLink="/categorias-iva"
+          routerLinkActive="bg-itinera-foreground text-itinera-background shadow-sm"
+          class="mt-1 flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors hover:bg-itinera-secondary hover:text-itinera-foreground"
+          [class.justify-center]="contraido()"
+          [appTooltip]="contraido() ? 'Categorías de IVA' : ''"
+        >
+          <span class="text-base">%</span>
+          @if (!contraido()) { <span class="font-medium">Categorías de IVA</span> }
+        </a>
+      }
+      @if (autenticacion.tienePermiso('letras-comprobante.ver')) {
+        <a
+          routerLink="/letras-comprobante"
+          routerLinkActive="bg-itinera-foreground text-itinera-background shadow-sm"
+          class="mt-1 flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors hover:bg-itinera-secondary hover:text-itinera-foreground"
+          [class.justify-center]="contraido()"
+          [appTooltip]="contraido() ? 'Letras por emisor y receptor' : ''"
+        >
+          <span class="text-base">Ⓐ</span>
+          @if (!contraido()) { <span class="font-medium">Letras por emisor y receptor</span> }
+        </a>
+      }
       @if (autenticacion.tienePermiso('etiquetas.ver')) {
         @if (!contraido()) {
           <p class="mb-2 mt-5 px-3 text-[9px] font-semibold uppercase tracking-[0.18em] text-itinera-muted">Catálogos</p>

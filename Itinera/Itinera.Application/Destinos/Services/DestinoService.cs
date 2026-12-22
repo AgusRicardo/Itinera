@@ -67,6 +67,20 @@ public class DestinoService(
         await _destinoRepository.DeleteAsync(destino);
     }
 
+    public async Task<DestinoResponse> HabilitarAsync(int id, bool habilitar)
+    {
+        var destino = await ObtenerDestinoById(id);
+
+        if (habilitar)
+            destino.Habilitar();
+        else
+            destino.Deshabilitar();
+
+        await _destinoRepository.UpdateAsync(destino);
+
+        return DestinoMapper.ToResponse(destino);
+    }
+
     protected override List<DestinoResponse> Convertir(IEnumerable<Destino> entidades)
         => DestinoMapper.ToResponse(entidades);
 

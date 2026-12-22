@@ -16,12 +16,14 @@ import { OpcionSelector } from '../../shared/components/selector/opcion-selector
 import { SelectorComponent } from '../../shared/components/selector/selector.component';
 import { TooltipDirective } from '../../shared/components/tooltip/tooltip.directive';
 import { MonedaPipe } from '../../shared/pipes/moneda.pipe';
+import { PrecioComponent } from '../../shared/components/precio/precio.component';
 
 const todosLosAgentes = 0;
 
 @Component({
   selector: 'app-cobranzas',
   imports: [
+    PrecioComponent,
     ReactiveFormsModule,
     DatePipe,
     DecimalPipe,
@@ -29,7 +31,6 @@ const todosLosAgentes = 0;
     EncabezadoComponent,
     IconoAyudaComponent,
     MenuPrincipalComponent,
-    MonedaPipe,
     SelectorComponent,
     TooltipDirective
   ],

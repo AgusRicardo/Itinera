@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 import { Factura } from '../models/factura';
 import { ConsultaPagina, FiltrosGrilla, Pagina } from '../models/pagina';
 import { RutasApiService } from './rutas-api.service';
-import { CrearFacturaRequest, RegistrarPagoRequest } from '../models/factura';
+import { CrearFacturaRequest, LetraFactura, ModificarPagoRequest, RegistrarPagoRequest } from '../models/factura';
 
 @Injectable({ providedIn: 'root' })
 export class FacturasService {
@@ -34,6 +34,14 @@ export class FacturasService {
 
   registrarPago(id: number, request: RegistrarPagoRequest): Observable<Factura> {
     return this.http.post<Factura>(this.rutasApi.pagosFactura(id), request);
+  }
+
+  obtenerLetra(propuestaId: number): Observable<LetraFactura> {
+    return this.http.get<LetraFactura>(this.rutasApi.letraFactura, { params: { propuestaId } });
+  }
+
+  modificarPago(id: number, pagoId: number, request: ModificarPagoRequest): Observable<Factura> {
+    return this.http.put<Factura>(this.rutasApi.pagoFactura(id, pagoId), request);
   }
 
   anular(id: number): Observable<void> {

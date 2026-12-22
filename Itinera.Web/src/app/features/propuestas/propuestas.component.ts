@@ -10,7 +10,6 @@ import { EstadoPropuestaCatalogo } from '../../core/models/estados';
 import { AutenticacionService } from '../../core/services/autenticacion.service';
 import { MenuAccionesComponent } from '../../shared/components/menu-acciones/menu-acciones.component';
 import { AccionMenu } from '../../shared/components/menu-acciones/accion-menu';
-import { MonedaPipe } from '../../shared/pipes/moneda.pipe';
 import { GrillaPaginada } from '../../core/utils/grilla-paginada';
 import { ColumnaOrdenableComponent } from '../../shared/components/columna-ordenable/columna-ordenable.component';
 import { FiltrosGrillaComponent } from '../../shared/components/filtros-grilla/filtros-grilla.component';
@@ -23,12 +22,13 @@ import { ToastrService } from '../../core/services/toastr.service';
 import { EncabezadoComponent } from '../../shared/components/encabezado/encabezado.component';
 import { TablaComponent } from '../../shared/components/tabla/tabla.component';
 import { EstadoPropuesta, estadosCerrados } from '../../core/enums/estado-propuesta';
+import { PrecioComponent } from '../../shared/components/precio/precio.component';
 
 @Component({
   selector: 'app-propuestas',
   imports: [
+    PrecioComponent,
     BotonExportarComponent,
-    MonedaPipe,
     DatePipe,
     DecimalPipe,
     MenuAccionesComponent,
@@ -115,6 +115,9 @@ export class PropuestasComponent {
       error: () => this.eliminando.set(null)
     });
   }
+
+  /** El administrador de la agencia ve quién cargó cada propuesta (asigna propuestas a su equipo). */
+  protected readonly veCreador = this.autenticacion.tienePermiso('propuestas.asignar-empleado');
 
   protected puedeCrear(): boolean {
     return this.autenticacion.tienePermiso('propuestas.crear');

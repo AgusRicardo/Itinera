@@ -21,12 +21,15 @@ import { ModalComponent } from '../../shared/components/modal/modal.component';
 import { SelectorComponent } from '../../shared/components/selector/selector.component';
 import { OpcionSelector } from '../../shared/components/selector/opcion-selector';
 import { TablaComponent } from '../../shared/components/tabla/tabla.component';
-import { MonedaPipe } from '../../shared/pipes/moneda.pipe';
 import { ConPermisoDirective } from '../../shared/directives/con-permiso.directive';
+import { DuracionPipe } from '../../shared/pipes/duracion.pipe';
+import { PrecioComponent } from '../../shared/components/precio/precio.component';
 
 @Component({
   selector: 'app-actividades',
   imports: [
+    PrecioComponent,
+    DuracionPipe,
     ConPermisoDirective,
     ReactiveFormsModule,
     ColumnaOrdenableComponent,
@@ -38,7 +41,6 @@ import { ConPermisoDirective } from '../../shared/directives/con-permiso.directi
     ModalComponent,
     SelectorComponent,
     TablaComponent,
-    MonedaPipe
   ],
   templateUrl: './actividades.component.html'
 })
@@ -93,8 +95,22 @@ export class ActividadesComponent {
   protected acciones(actividad: ActividadDisponible): AccionMenu[] {
     return [
       { texto: 'Editar', permiso: 'actividades.modificar', ejecutar: () => this.abrir(actividad) },
+      {
+        texto: actividad.habilitada ? 'Deshabilitar' : 'Habilitar',
+        permiso: 'actividades.modificar',
+        ejecutar: () => this.alternarHabilitada(actividad)
+      },
       { texto: 'Eliminar', permiso: 'actividades.eliminar', peligro: true, ejecutar: () => this.eliminar(actividad) }
     ];
+  }
+
+  private alternarHabilitada(actividad: ActividadDisponible): void {
+    this.servicio.habilitar(actividad.id, !actividad.habilitada).subscribe(() => {
+      this.grilla.cargar();
+      this.toastr.exito(actividad.habilitada
+        ? 'Actividad deshabilitada: ya no se ofrece en propuestas nuevas.'
+        : 'Actividad habilitada.');
+    });
   }
 
   protected abrir(actividad?: ActividadDisponible): void {

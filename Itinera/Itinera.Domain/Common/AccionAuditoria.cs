@@ -20,5 +20,6 @@ public enum AccionAuditoria
     Eliminar,
     IniciarSesion,
     InicioSesionFallido,
-    CerrarSesion
+    CerrarSesion,
+    ModificarPagoFactura
 }

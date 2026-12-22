@@ -2,7 +2,10 @@ using Itinera.Domain.Common;
 
 namespace Itinera.Domain.Facturacion;
 
-/// <summary>Cuántos pesos vale un dólar en un día, según la agencia. Rige hasta que se cargue otra.</summary>
+/// <summary>
+/// Cuántos pesos vale un dólar desde un día, según la agencia. Rige hasta que se cargue otra:
+/// si se cargan varias el mismo día, vale la última.
+/// </summary>
 public class Cotizacion
 {
     public int Id { get; private set; }
@@ -10,11 +13,17 @@ public class Cotizacion
     public DateOnly Fecha { get; private set; }
     public decimal Valor { get; private set; }
 
+    /// <summary>Cuándo se cargó, con hora: desempata las cotizaciones de un mismo día.</summary>
+    public DateTime FechaRegistro { get; private set; }
+
+    /// <summary>Nombre de quien la cargó; se guarda como texto porque los usuarios son del módulo de seguridad.</summary>
+    public string? RegistradoPor { get; private set; }
+
     private Cotizacion()
     {
     }
 
-    public Cotizacion(int empresaId, DateOnly fecha, decimal valor)
+    public Cotizacion(int empresaId, DateOnly fecha, decimal valor, string? registradoPor = null)
     {
         if (empresaId <= 0)
             throw new ArgumentOutOfRangeException(nameof(empresaId));
@@ -23,18 +32,13 @@ public class Cotizacion
 
         EmpresaId = empresaId;
         Fecha = fecha;
-        Actualizar(valor);
-    }
+        FechaRegistro = DateTime.UtcNow;
+        RegistradoPor = string.IsNullOrWhiteSpace(registradoPor) ? null : registradoPor.Trim();
 
-    public void Actualizar(decimal valor)
-    {
         var redondeado = Math.Round(valor, 2, MidpointRounding.AwayFromZero);
         if (redondeado <= 0)
             throw new ArgumentException("La cotización debe ser mayor a cero.", nameof(valor));
 
         Valor = redondeado;
     }
-
-    public decimal ConvertirADolares(decimal pesos)
-        => Math.Round(pesos / Valor, 2, MidpointRounding.AwayFromZero);
 }

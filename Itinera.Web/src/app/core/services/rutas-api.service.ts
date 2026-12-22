@@ -50,6 +50,10 @@ export class RutasApiService {
     return `${this.apiUrl}/estadospropuestas`;
   }
 
+  get mediosPago(): string {
+    return `${this.apiUrl}/mediospago`;
+  }
+
   get estadosFacturas(): string {
     return `${this.apiUrl}/estadosfacturas`;
   }
@@ -60,6 +64,30 @@ export class RutasApiService {
 
   conceptoPorId(id: number): string {
     return `${this.conceptos}/${id}`;
+  }
+
+  get puntosVenta(): string {
+    return `${this.apiUrl}/puntosventa`;
+  }
+
+  puntoVentaPorId(id: number): string {
+    return `${this.puntosVenta}/${id}`;
+  }
+
+  get categoriasIva(): string {
+    return `${this.apiUrl}/categoriasiva`;
+  }
+
+  categoriaIvaPorId(id: number): string {
+    return `${this.categoriasIva}/${id}`;
+  }
+
+  get letrasComprobante(): string {
+    return `${this.apiUrl}/letrascomprobante`;
+  }
+
+  letraComprobantePorId(id: number): string {
+    return `${this.letrasComprobante}/${id}`;
   }
 
   get usuarios(): string {
@@ -238,8 +266,16 @@ export class RutasApiService {
     return `${this.facturas}/${id}`;
   }
 
+  get letraFactura(): string {
+    return `${this.facturas}/letra`;
+  }
+
   pagosFactura(id: number): string {
     return `${this.facturaPorId(id)}/pagos`;
+  }
+
+  pagoFactura(id: number, pagoId: number): string {
+    return `${this.pagosFactura(id)}/${pagoId}`;
   }
 
   anularFactura(id: number): string {

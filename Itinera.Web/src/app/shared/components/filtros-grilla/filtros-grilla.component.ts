@@ -2,6 +2,7 @@ import { Component, OnInit, computed, inject, input, output, signal } from '@ang
 
 import { FiltrosGrilla } from '../../../core/models/pagina';
 import { formatearFecha } from '../../../core/utils/calendario';
+import { minimoLetras } from '../../../core/utils/grilla-paginada';
 import { ClientesService } from '../../../core/services/clientes.service';
 import { BuscadorOpcionesComponent } from '../buscador-opciones/buscador-opciones.component';
 import { OpcionBuscable } from '../buscador-opciones/opcion-buscable';
@@ -30,6 +31,8 @@ export class FiltrosGrillaComponent implements OnInit {
   readonly cargando = input(false);
   readonly etiquetaFechas = input('Fechas');
   readonly cambio = output<FiltrosGrilla>();
+  /** Los filtros aplicados en palabras: el texto buscado y las etiquetas elegidas. */
+  readonly descripcion = output<string>();
 
   protected readonly abierto = signal(false);
   protected readonly texto = signal('');
@@ -106,6 +109,16 @@ export class FiltrosGrillaComponent implements OnInit {
       desde: this.comienzoDelDia(this.fechas().desde),
       hasta: this.comienzoDelDia(this.fechas().hasta, 1)
     });
+    this.descripcion.emit(this.describir());
+  }
+
+  private describir(): string {
+    const texto = this.texto().trim();
+
+    return [
+      ...this.etiquetas().map(etiqueta => etiqueta.texto.replace(' – ', ' al ')),
+      ...(texto.length >= minimoLetras ? [texto] : [])
+    ].join(' ');
   }
 
   private comienzoDelDia(fecha: string, diasDespues = 0): string {
