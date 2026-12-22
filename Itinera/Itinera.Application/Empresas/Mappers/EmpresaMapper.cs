@@ -11,6 +11,7 @@ public static class EmpresaMapper
         RazonSocial = empresa.RazonSocial,
         CUIT = empresa.CUIT,
         Telefono = empresa.Telefono,
+        CondicionIva = empresa.CondicionIva,
         Activo = empresa.Activo
     };
 

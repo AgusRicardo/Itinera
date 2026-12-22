@@ -336,6 +336,8 @@ public class PropuestaPersistenciaTests
         public Guid? UsuarioId { get; } =
             Guid.Parse("11111111-1111-1111-1111-111111111111");
 
+        public string? Nombre => "Usuario de prueba";
+
         public bool TienePermiso(string codigoPermiso) => true;
     }
 

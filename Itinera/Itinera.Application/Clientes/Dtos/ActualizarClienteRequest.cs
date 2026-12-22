@@ -19,6 +19,14 @@ public class ActualizarClienteRequest
     [Telefono]
     public string Telefono { get; set; } = string.Empty;
 
+    /// <summary>Si es <c>null</c> se conserva la condición fiscal actual.</summary>
+    [Range(1, int.MaxValue, ErrorMessage = "Elegí la categoría de IVA.")]
+    public int? CategoriaIvaId { get; set; }
+
+    /// <summary>CUIT o DNI, con o sin guiones y puntos.</summary>
+    [MaxLength(20, ErrorMessage = "Este campo admite hasta {1} caracteres.")]
+    public string? NumeroDocumento { get; set; }
+
     /// <summary>
     /// Si es <c>null</c> no se modifica el estado actual del cliente.
     /// </summary>

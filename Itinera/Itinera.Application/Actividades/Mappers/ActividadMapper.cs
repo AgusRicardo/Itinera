@@ -13,6 +13,7 @@ public static class ActividadMapper
         CostoBase = actividad.CostoBase,
         DuracionEstimada = actividad.DuracionEstimada,
         Activo = actividad.Activo,
+        Habilitada = actividad.Habilitada,
         GeneradoPorIA = actividad.GeneradoPorIA,
         DestinoId = actividad.DestinoId,
         CiudadId = actividad.Destino?.CiudadId ?? 0,

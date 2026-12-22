@@ -20,6 +20,20 @@ public sealed class ConstructorFactura
     public static ConstructorFactura Para(Propuesta propuesta, string numero, DateTime fechaVencimiento)
         => new(new Factura(numero, fechaVencimiento, propuesta), propuesta);
 
+    /// <summary>La factura numerada por punto de venta y letra.</summary>
+    public static ConstructorFactura Para(
+        Propuesta propuesta,
+        PuntoVenta puntoVenta,
+        string letra,
+        int numero,
+        DatosFiscalesFactura datosFiscales,
+        DateTime fechaVencimiento)
+    {
+        var constructor = Para(propuesta, Factura.FormatearNumero(letra, puntoVenta.Numero, numero), fechaVencimiento);
+        constructor._factura.AsignarComprobante(puntoVenta, letra, numero, datosFiscales);
+        return constructor;
+    }
+
     /// <summary>Agrega una línea por actividad, agrupadas por destino.</summary>
     public ConstructorFactura ConCostoDelViaje()
     {

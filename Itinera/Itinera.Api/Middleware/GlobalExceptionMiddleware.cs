@@ -42,8 +42,9 @@ public class GlobalExceptionMiddleware
                 (HttpStatusCode.Conflict, ex.Message),
             KeyNotFoundException ex =>
                 (HttpStatusCode.NotFound, ex.Message),
+            // .NET agrega " (Parameter 'x')" al mensaje; al usuario le llega solo el texto.
             ArgumentException ex =>
-                (HttpStatusCode.BadRequest, ex.Message),
+                (HttpStatusCode.BadRequest, ex.ParamName is null ? ex.Message : ex.Message.Replace($" (Parameter '{ex.ParamName}')", string.Empty)),
             _ =>
                 (HttpStatusCode.InternalServerError, "Error interno del servidor.")
         };

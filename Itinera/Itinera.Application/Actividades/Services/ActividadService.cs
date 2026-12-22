@@ -73,6 +73,20 @@ public class ActividadService(
         await _actividadRepository.DeleteAsync(actividad);
     }
 
+    public async Task<ActividadResponse> HabilitarAsync(int id, bool habilitar)
+    {
+        var actividad = await ObtenerActividadById(id);
+
+        if (habilitar)
+            actividad.Habilitar();
+        else
+            actividad.Deshabilitar();
+
+        await _actividadRepository.UpdateAsync(actividad);
+
+        return ActividadMapper.ToResponse(actividad);
+    }
+
     protected override List<ActividadResponse> Convertir(IEnumerable<Actividad> entidades)
         => ActividadMapper.ToResponse(entidades);
 

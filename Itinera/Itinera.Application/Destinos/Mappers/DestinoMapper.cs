@@ -9,6 +9,7 @@ public static class DestinoMapper
     {
         Id = destino.Id,
         Activo = destino.Activo,
+        Habilitado = destino.Habilitado,
         CiudadId = destino.CiudadId,
         CiudadNombre = destino.Ciudad?.Nombre ?? string.Empty,
         PaisId = destino.Ciudad?.PaisId ?? 0,

@@ -137,6 +137,33 @@ export const routes: Routes = [
       )
   },
   {
+    path: 'puntos-venta',
+    canActivate: [guardAutenticacion, guardPermiso],
+    data: { permisos: ['puntos-venta.ver'] },
+    loadComponent: () =>
+      import('./features/facturacion/puntos-venta.component').then(
+        componente => componente.PuntosVentaComponent
+      )
+  },
+  {
+    path: 'categorias-iva',
+    canActivate: [guardAutenticacion, guardPermiso],
+    data: { permisos: ['categorias-iva.ver'] },
+    loadComponent: () =>
+      import('./features/facturacion/categorias-iva.component').then(
+        componente => componente.CategoriasIvaComponent
+      )
+  },
+  {
+    path: 'letras-comprobante',
+    canActivate: [guardAutenticacion, guardPermiso],
+    data: { permisos: ['letras-comprobante.ver'] },
+    loadComponent: () =>
+      import('./features/facturacion/letras-comprobante.component').then(
+        componente => componente.LetrasComprobanteComponent
+      )
+  },
+  {
     path: 'etiquetas',
     canActivate: [guardAutenticacion, guardPermiso],
     data: { permisos: ['etiquetas.ver'] },

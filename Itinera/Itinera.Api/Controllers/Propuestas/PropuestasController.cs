@@ -31,7 +31,6 @@ public class PropuestasController(
         new("Destinos", propuesta => string.Join(" · ", propuesta.Destinos.OrderBy(destino => destino.Orden).Select(destino => destino.Descripcion))),
         new("Inicio", propuesta => propuesta.FechaInicio.ToDateTime(TimeOnly.MinValue), ExportadorExcel.FormatoFecha),
         new("Fin", propuesta => propuesta.FechaFin.ToDateTime(TimeOnly.MinValue), ExportadorExcel.FormatoFecha),
-        new("Viajeros", propuesta => propuesta.CantidadViajeros),
         new("Presupuesto", propuesta => propuesta.Presupuesto, ExportadorExcel.FormatoMoneda),
         new("Costo del viaje", propuesta => propuesta.PresupuestoUsado, ExportadorExcel.FormatoMoneda),
         new("Estado", propuesta => propuesta.Estado),

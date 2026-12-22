@@ -27,7 +27,7 @@
           <tr>
             <td class="font-medium">{{ concepto.descripcion }}</td>
             <td>{{ concepto.esDescuento ? 'Descuento' : 'Cargo' }}</td>
-            <td class="numero">{{ concepto.porcentaje == null ? (concepto.precio * (concepto.esDescuento ? -1 : 1) | moneda:2) : '-' }}</td>
+            <td class="numero">@if (concepto.porcentaje == null) {<app-precio [importe]="concepto.precio * (concepto.esDescuento ? -1 : 1)" [decimales]="2" />} @else {-}</td>
             <td class="numero">{{ concepto.porcentaje == null ? '-' : (concepto.esDescuento ? '-' : '') + concepto.porcentaje.toLocaleString('es-AR') + '%' }}</td>
             @if (tieneAcciones) {
               <td class="numero"><app-menu-acciones [acciones]="acciones(concepto)" /></td>

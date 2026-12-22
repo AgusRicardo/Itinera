@@ -18,8 +18,8 @@
       </thead>
       <tbody>
         @for (destino of grilla.elementos(); track destino.id) {
-          <tr>
-            <td class="font-medium">{{ destino.ciudadNombre }}</td>
+          <tr [class.opacity-50]="!destino.habilitado" [attr.title]="destino.habilitado ? null : 'Deshabilitado: no se ofrece en propuestas nuevas'">
+            <td class="font-medium">{{ destino.ciudadNombre }}@if (!destino.habilitado) {<span class="ml-2 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-itinera-muted">Deshabilitado</span>}</td>
             <td>{{ destino.paisNombre }}</td>
             <td class="numero"><app-menu-acciones [acciones]="acciones(destino)" /></td>
           </tr>

@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { Cotizacion } from '../../core/models/cotizacion';
 import { CotizacionesService } from '../../core/services/cotizaciones.service';
+import { CotizacionActualService } from '../../core/services/cotizacion-actual.service';
 import { ToastrService } from '../../core/services/toastr.service';
 import { fechaLocalIso } from '../../core/utils/fechas';
 import { GrillaPaginada } from '../../core/utils/grilla-paginada';
@@ -34,6 +35,7 @@ import { MonedaPipe } from '../../shared/pipes/moneda.pipe';
 })
 export class CotizacionComponent {
   private readonly cotizacionesService = inject(CotizacionesService);
+  private readonly cotizacionActual = inject(CotizacionActualService);
   private readonly toastr = inject(ToastrService);
 
   protected readonly hoy = fechaLocalIso(new Date());
@@ -67,6 +69,7 @@ export class CotizacionComponent {
         this.formulario.reset({ fecha: this.hoy, valor: null });
         this.grilla.cargar();
         this.cargarVigente();
+        this.cotizacionActual.recargar();
         this.toastr.exito('Cotización guardada.');
       },
       error: () => this.guardando.set(false)

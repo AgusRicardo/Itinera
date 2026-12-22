@@ -8,6 +8,11 @@ using Itinera.Application.Cotizaciones.Interfaces;
 using Itinera.Application.Facturacion.Dtos;
 using Itinera.Application.Facturacion.Interfaces;
 using Itinera.Application.Facturacion.Mappers;
+using Itinera.Application.MediosPago.Interfaces;
+using Itinera.Application.Clientes.Interfaces;
+using Itinera.Application.Empresas.Interfaces;
+using Itinera.Application.LetrasComprobante.Interfaces;
+using Itinera.Application.PuntosVenta.Interfaces;
 using Itinera.Application.Propuestas.Interfaces;
 using Itinera.Domain.Common;
 using Itinera.Domain.Facturacion;
@@ -20,6 +25,12 @@ public sealed class FacturaService(
     IPropuestaRepository propuestaRepository,
     IConceptoFacturaRepository conceptoRepository,
     ICotizacionRepository cotizacionRepository,
+    IMedioPagoRepository medioPagoRepository,
+    IPuntoVentaRepository puntoVentaRepository,
+    IReglaLetraComprobanteRepository reglaLetraRepository,
+    IClienteRepository clienteRepository,
+    IEmpresaRepository empresaRepository,
+    ICurrentUserService currentUserService,
     IAuditoriaService auditoriaService,
     IUnidadDeTrabajo unidadDeTrabajo)
     : PaginadoService<Factura, FacturaResponse, ListadoComercialRequest>(facturaRepository), IFacturaService
@@ -49,10 +60,13 @@ public sealed class FacturaService(
                 "La fecha de vencimiento no puede ser anterior a la fecha de emisión.",
                 nameof(request));
 
-        var numeroSecuencial = await _facturaRepository
-            .GetSiguienteNumeroAsync(propuesta.EmpresaId);
+        var puntoVenta = await puntoVentaRepository.GetByIdAsync(request.PuntoVentaId)
+            ?? throw new PuntoVentaNoEncontradoException(request.PuntoVentaId);
+        var (letra, datosFiscales) = await ResolverComprobanteAsync(propuesta);
+        var numero = await _facturaRepository
+            .GetSiguienteNumeroComprobanteAsync(propuesta.EmpresaId, puntoVenta.Id, letra.Letra);
         var constructor = ConstructorFactura
-            .Para(propuesta, $"FAC-{numeroSecuencial:000000}", fechaVencimiento)
+            .Para(propuesta, puntoVenta, letra.Letra, numero, datosFiscales, fechaVencimiento)
             .ConCotizacion(await cotizacionRepository.GetVigenteAsync(DateOnly.FromDateTime(FechaComercial.Hoy())))
             .ConCostoDelViaje();
 
@@ -86,6 +100,34 @@ public sealed class FacturaService(
         });
     }
 
+    public async Task<LetraFacturaResponse> ObtenerLetraAsync(int propuestaId)
+        => (await ResolverComprobanteAsync(await ObtenerPropuestaAsync(propuestaId))).Letra;
+
+    /// <summary>
+    /// Cruza la condición frente al IVA de la agencia (emisor) con la categoría del cliente (receptor)
+    /// en la grilla de letras por emisor y receptor.
+    /// </summary>
+    private async Task<(LetraFacturaResponse Letra, DatosFiscalesFactura DatosFiscales)> ResolverComprobanteAsync(
+        Propuesta propuesta)
+    {
+        var empresa = await empresaRepository.GetByIdAsync(propuesta.EmpresaId)
+            ?? throw new InvalidOperationException("No se encontró la agencia de la propuesta.");
+        var cliente = await clienteRepository.GetByIdConInactivosAsync(propuesta.ClienteId)
+            ?? throw new ClienteNoEncontradoException(propuesta.ClienteId);
+
+        var receptor = cliente.CategoriaIva?.Nombre
+            ?? throw new InvalidOperationException(
+                $"{cliente.Nombre} {cliente.Apellido} no tiene cargada la categoría de IVA. Completala en Clientes para poder facturar.");
+        var regla = await reglaLetraRepository.BuscarAsync(empresa.CondicionIva, receptor)
+            ?? throw new InvalidOperationException(
+                $"No hay una letra cargada para {empresa.CondicionIva} y {receptor}. Agregala en Letras por emisor y receptor.");
+
+        return (
+            new LetraFacturaResponse { Emisor = regla.Emisor, Receptor = regla.Receptor, Letra = regla.Letra },
+            new DatosFiscalesFactura(
+                empresa.CondicionIva, receptor, cliente.CategoriaIva!.TipoDocumento, cliente.NumeroDocumento!));
+    }
+
     public async Task<FacturaResponse> ObtenerPorIdAsync(int id)
     {
         var factura = await ObtenerFacturaAsync(id);
@@ -116,11 +158,34 @@ public sealed class FacturaService(
             factura, antes, AccionAuditoria.RegistrarPagoFactura, $"{Describir(pago)}; ");
     }
 
+    public async Task<FacturaResponse> ModificarPagoAsync(int id, int pagoId, ModificarPagoRequest request)
+    {
+        var factura = await ObtenerFacturaAsync(id);
+        var pago = factura.Pagos.FirstOrDefault(pago => pago.Id == pagoId)
+            ?? throw new PagoNoEncontradoException(pagoId);
+
+        var antes = FotoAuditoria.De(factura);
+        var pagoAntes = Describir(pago);
+        factura.ModificarPago(
+            pago,
+            request.Importe,
+            FechaUtc(request.Fecha),
+            await ObtenerMedioPagoAsync(request.MedioPagoId),
+            request.Referencia);
+
+        return await GuardarAsync(
+            factura,
+            antes,
+            AccionAuditoria.ModificarPagoFactura,
+            $"Pago #{pago.Id}: {pagoAntes} → {Describir(pago)}; ");
+    }
+
     private async Task<Pago> CrearPagoAsync(RegistrarPagoRequest request)
     {
         var fecha = FechaUtc(request.Fecha);
+        var medioPago = await ObtenerMedioPagoAsync(request.MedioPagoId);
         if (request.Moneda == Moneda.USD)
-            return new Pago(request.Importe, fecha, request.MedioPago);
+            return new Pago(request.Importe, fecha, medioPago, request.Referencia, currentUserService.Nombre);
 
         var dia = DateOnly.FromDateTime(request.Fecha);
         var cotizacion = await cotizacionRepository.GetVigenteAsync(dia)
@@ -129,8 +194,12 @@ public sealed class FacturaService(
         if (request.Cotizacion != cotizacion.Valor)
             throw new InvalidOperationException("La cotización cambió. Revisá el importe y volvé a registrar el pago.");
 
-        return Pago.EnPesos(request.Importe, cotizacion, fecha, request.MedioPago);
+        return Pago.EnPesos(
+            request.Importe, cotizacion, fecha, medioPago, request.Referencia, currentUserService.Nombre);
     }
+
+    private async Task<MedioPago> ObtenerMedioPagoAsync(int id)
+        => await medioPagoRepository.GetByIdAsync(id) ?? throw new MedioPagoNoEncontradoException(id);
 
     private static string Describir(Pago pago)
         => DetalleAuditoria.DescribirValores(pago.CotizacionAplicada is decimal cotizacion
@@ -139,9 +208,10 @@ public sealed class FacturaService(
                 ("Pago en ARS", pago.ImporteRecibido),
                 ("Cotización", cotizacion),
                 ("Equivale a USD", pago.Importe),
-                ("Medio de pago", pago.MedioPago)
+                ("Medio de pago", pago.MedioPago.Descripcion),
+                ("Referencia", pago.Referencia)
             ]
-            : [("Pago en USD", pago.Importe), ("Medio de pago", pago.MedioPago)]);
+            : [("Pago en USD", pago.Importe), ("Medio de pago", pago.MedioPago.Descripcion), ("Referencia", pago.Referencia)]);
 
     public async Task AnularAsync(int id)
     {

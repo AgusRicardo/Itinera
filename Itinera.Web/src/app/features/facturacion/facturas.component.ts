@@ -1,7 +1,12 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, distinctUntilChanged, of, switchMap } from 'rxjs';
+import { PuntosVentaService } from '../../core/services/puntos-venta.service';
+import { LetraFactura } from '../../core/models/factura';
 
 import { Propuesta } from '../../core/models/propuesta';
 import { Factura } from '../../core/models/factura';
@@ -15,7 +20,6 @@ import { AutenticacionService } from '../../core/services/autenticacion.service'
 import { fechaLocalIso } from '../../core/utils/fechas';
 import { BuscadorOpcionesComponent } from '../../shared/components/buscador-opciones/buscador-opciones.component';
 import { OpcionBuscable } from '../../shared/components/buscador-opciones/opcion-buscable';
-import { MonedaPipe } from '../../shared/pipes/moneda.pipe';
 import { GrillaPaginada } from '../../core/utils/grilla-paginada';
 import { ColumnaOrdenableComponent } from '../../shared/components/columna-ordenable/columna-ordenable.component';
 import { FiltrosGrillaComponent } from '../../shared/components/filtros-grilla/filtros-grilla.component';
@@ -33,15 +37,16 @@ import { OpcionSelector } from '../../shared/components/selector/opcion-selector
 import { SelectorFechaComponent } from '../../shared/components/selector-fecha/selector-fecha.component';
 import { InputMonedaComponent } from '../../shared/components/input-moneda/input-moneda.component';
 import { EstadoPropuesta } from '../../core/enums/estado-propuesta';
+import { PrecioComponent } from '../../shared/components/precio/precio.component';
 
 @Component({
   selector: 'app-facturas',
   imports: [
+    PrecioComponent,
     BotonExportarComponent,
     ReactiveFormsModule,
     BuscadorOpcionesComponent,
     RouterLink,
-    MonedaPipe,
     DatePipe,
     ColumnaOrdenableComponent,
     FiltrosGrillaComponent,
@@ -65,6 +70,8 @@ export class FacturasComponent {
   private readonly autenticacion = inject(AutenticacionService);
   private readonly formularioConstructor = inject(FormBuilder);
   private readonly ruta = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly puntosVentaService = inject(PuntosVentaService);
 
   protected readonly grilla = new GrillaPaginada<Factura>(
     consulta => this.facturasService.obtenerPagina(consulta),
@@ -74,9 +81,16 @@ export class FacturasComponent {
   protected readonly estados = signal<EstadoFacturaCatalogo[]>([]);
   protected readonly modalAbierto = signal(false);
   protected readonly guardando = signal(false);
+  protected readonly puntosVenta = signal<OpcionSelector[]>([]);
+  protected readonly puntosVentaCargados = signal(false);
+  /** La letra que corresponde a la propuesta elegida, o el motivo por el que no se puede facturar. */
+  protected readonly letra = signal<LetraFactura | null>(null);
+  protected readonly errorLetra = signal<string | null>(null);
+  protected readonly buscandoLetra = signal(false);
 
   protected readonly formulario = this.formularioConstructor.nonNullable.group({
     propuestaId: [0, [Validators.required, Validators.min(1)]],
+    puntoVentaId: [0, [Validators.required, Validators.min(1)]],
     fechaVencimiento: [this.fechaMinima(), Validators.required],
     detalles: this.formularioConstructor.array([this.crearDetalle()])
   });
@@ -90,6 +104,26 @@ export class FacturasComponent {
   constructor() {
     this.estadosService.obtenerTodos().subscribe(estados => this.estados.set(estados));
     this.cargarPropuestasAceptadas();
+    this.formulario.controls.propuestaId.valueChanges.pipe(
+      distinctUntilChanged(),
+      switchMap(propuestaId => {
+        this.letra.set(null);
+        this.errorLetra.set(null);
+        this.buscandoLetra.set(propuestaId > 0);
+
+        return propuestaId > 0
+          ? this.facturasService.obtenerLetra(propuestaId).pipe(
+            catchError((error: HttpErrorResponse) => {
+              this.errorLetra.set(error.error?.detail ?? 'No se pudo determinar la letra de la factura.');
+              return of(null);
+            }))
+          : of(null);
+      }),
+      takeUntilDestroyed()
+    ).subscribe(letra => {
+      this.letra.set(letra);
+      this.buscandoLetra.set(false);
+    });
   }
 
   protected puedeCrear(): boolean {
@@ -179,7 +213,21 @@ export class FacturasComponent {
   protected abrirModal(propuestaId = 0): void {
     this.formulario.reset({
       propuestaId,
+      puntoVentaId: this.puntosVenta().length === 1 ? this.puntosVenta()[0].id : 0,
       fechaVencimiento: this.fechaMinima()
+    });
+    this.puntosVentaService.obtenerTodos().subscribe({
+      next: puntosVenta => {
+        this.puntosVenta.set(puntosVenta.map(puntoVenta => ({
+          id: puntoVenta.id,
+          nombre: [puntoVenta.numero.toString().padStart(5, '0'), puntoVenta.nombreFantasia ?? puntoVenta.domicilio].join(' — ')
+        })));
+        this.puntosVentaCargados.set(true);
+        if (puntosVenta.length === 1) {
+          this.formulario.controls.puntoVentaId.setValue(puntosVenta[0].id);
+        }
+      },
+      error: () => this.toastr.error('No se pudieron cargar los puntos de venta.')
     });
     this.obtenerDetalles().clear();
     this.modalAbierto.set(true);
@@ -210,12 +258,11 @@ export class FacturasComponent {
     const request = this.formulario.getRawValue();
 
     this.facturasService.crear(request).subscribe({
-      next: () => {
+      next: factura => {
         this.guardando.set(false);
         this.modalAbierto.set(false);
-        this.grilla.cargar();
-        this.cargarPropuestasAceptadas();
         this.toastr.exito('Factura creada.');
+        void this.router.navigate(['/facturacion', factura.id]);
       },
       error: () => this.guardando.set(false)
     });

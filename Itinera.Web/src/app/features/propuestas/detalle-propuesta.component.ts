@@ -4,7 +4,6 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { Propuesta } from '../../core/models/propuesta';
 import { PropuestasService } from '../../core/services/propuestas.service';
-import { MonedaPipe } from '../../shared/pipes/moneda.pipe';
 import { MenuPrincipalComponent } from '../../shared/components/menu-principal/menu-principal.component';
 import { ToastrService } from '../../core/services/toastr.service';
 import { AutenticacionService } from '../../core/services/autenticacion.service';
@@ -14,13 +13,14 @@ import { EstadoPropuesta, estadosCerrados } from '../../core/enums/estado-propue
 import { EstadoItinerario } from '../../core/enums/estados-vista';
 import { descargarArchivo } from '../../core/utils/descargar-archivo';
 import { ConPermisoDirective } from '../../shared/directives/con-permiso.directive';
+import { PrecioComponent } from '../../shared/components/precio/precio.component';
 
 @Component({
   selector: 'app-detalle-propuesta',
   imports: [
+    PrecioComponent,
     ConPermisoDirective,
     RouterLink,
-    MonedaPipe,
     DatePipe,
     MenuPrincipalComponent,
     EstadoComponent

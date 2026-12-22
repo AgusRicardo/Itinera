@@ -14,7 +14,7 @@
               · {{ propuestaActual.cantidadViajeros }} {{ propuestaActual.cantidadViajeros === 1 ? 'viajero' : 'viajeros' }}
               · Intensidad {{ propuestaActual.intensidadViaje.toLowerCase() }}
               @if (destinoActual.itinerario; as itinerario) {
-                · {{ itinerario.actividades.length }} {{ itinerario.actividades.length === 1 ? 'actividad' : 'actividades' }} · {{ itinerario.costo | moneda }}
+                · {{ itinerario.actividades.length }} {{ itinerario.actividades.length === 1 ? 'actividad' : 'actividades' }} · <app-precio [importe]="itinerario.costo" [enLinea]="true" />
               }
             </p>
             @if (puedeCambiarDestino()) {
@@ -121,7 +121,7 @@
                 <div class="min-w-0 flex-1 basis-48">
                   <p class="text-sm font-semibold">{{ actividad.nombre }}</p>
                   <p class="mt-1 text-xs text-itinera-muted">
-                    {{ actividad.duracionEstimada }} min · {{ actividad.costoFinal | moneda }}
+                    {{ actividad.duracionEstimada | duracion }} · <app-precio [importe]="actividad.costoFinal" [enLinea]="true" />
                   </p>
                 </div>
                 @if (actividad.pedidaPorCliente) {
@@ -165,8 +165,8 @@
                     <p class="text-itinera-muted">{{ cambio.descripcion }}</p>
                     @for (actividad of cambio.actividades; track $index) {
                       <p>
-                        {{ horaDe(actividad.fechaHoraInicio) }} · {{ actividad.nombre }} · {{ actividad.duracionEstimada }} min
-                        · {{ actividad.costoFinal | moneda }}
+                        {{ horaDe(actividad.fechaHoraInicio) }} · {{ actividad.nombre }} · {{ actividad.duracionEstimada | duracion }}
+                        · <app-precio [importe]="actividad.costoFinal" [enLinea]="true" />
                       </p>
                     } @empty {
                       <p>Día libre</p>

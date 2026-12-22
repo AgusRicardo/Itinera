@@ -16,6 +16,7 @@ import { ColumnaOrdenableComponent } from '../../shared/components/columna-orden
 import { FiltrosGrilla } from '../../core/models/pagina';
 import { GrillaPaginada } from '../../core/utils/grilla-paginada';
 import { cuitValido, telefonoValido, textoRequerido } from '../../core/utils/validadores';
+import { condicionesEmisor } from '../../core/models/regla-letra-comprobante';
 import { EstadoRegistro } from '../../core/enums/estados-vista';
 import { ConPermisoDirective } from '../../shared/directives/con-permiso.directive';
 
@@ -52,6 +53,7 @@ export class EmpresasComponent {
     razonSocial: ['', textoRequerido],
     cuit: ['', [textoRequerido, cuitValido]],
     telefono: ['', telefonoValido],
+    condicionIva: [condicionesEmisor[0], Validators.required],
     administradorNombre: ['', textoRequerido],
     administradorApellido: ['', textoRequerido],
     administradorEmail: ['', [Validators.required, Validators.email]],
@@ -61,8 +63,12 @@ export class EmpresasComponent {
   protected readonly formularioEdicion = this.constructorFormulario.nonNullable.group({
     razonSocial: ['', textoRequerido],
     cuit: ['', [textoRequerido, cuitValido]],
-    telefono: ['', telefonoValido]
+    telefono: ['', telefonoValido],
+    condicionIva: [condicionesEmisor[0], Validators.required]
   });
+
+  /** Las condiciones de la grilla de letras: con esta se busca la letra de cada factura de la agencia. */
+  protected readonly condicionesIva = condicionesEmisor.map(condicion => ({ id: condicion, nombre: condicion }));
 
   protected readonly estados = [
     { id: 1, descripcion: EstadoRegistro.Activa },
@@ -79,7 +85,7 @@ export class EmpresasComponent {
   }
 
   protected abrirModal(): void {
-    this.formulario.reset();
+    this.formulario.reset({ condicionIva: condicionesEmisor[0] });
     this.modalAbierto.set(true);
   }
 
@@ -101,7 +107,8 @@ export class EmpresasComponent {
     this.formularioEdicion.reset({
       razonSocial: empresa.razonSocial,
       cuit: empresa.cuit,
-      telefono: empresa.telefono
+      telefono: empresa.telefono,
+      condicionIva: empresa.condicionIva || condicionesEmisor[0]
     });
     this.empresaEditando.set(empresa);
   }

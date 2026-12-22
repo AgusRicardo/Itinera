@@ -10,7 +10,9 @@
         @if (vigente(); as cotizacion) {
           <p class="mt-2 text-3xl font-semibold tracking-tight">{{ cotizacion.valor | moneda:2:'ARS' }}</p>
           <p class="mt-1 text-xs" [class]="cotizacion.fecha === hoy ? 'text-itinera-muted' : 'text-amber-800'">
-            {{ cotizacion.fecha === hoy ? 'Cargada hoy.' : 'Se cargó el ' + (cotizacion.fecha | date:'dd/MM/yyyy') + '. Rige hasta que se cargue otra.' }}
+            {{ cotizacion.fecha === hoy
+              ? 'Cargada hoy a las ' + (cotizacion.fechaRegistro | date:'HH:mm') + (cotizacion.registradoPor ? ' por ' + cotizacion.registradoPor : '') + '.'
+              : 'Se cargó el ' + (cotizacion.fecha | date:'dd/MM/yyyy') + '. Rige hasta que se cargue otra.' }}
           </p>
         } @else if (cargada()) {
           <p class="mt-2 text-sm text-itinera-muted">Todavía no hay una cotización cargada. Hasta entonces, solo se puede cobrar en dólares.</p>
@@ -30,7 +32,7 @@
           </div>
         </div>
         <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <p class="min-w-0 flex-1 basis-52 text-xs text-itinera-muted">Si ya hay una para esa fecha, se corrige. Los pagos registrados no cambian.</p>
+          <p class="min-w-0 flex-1 basis-52 text-xs text-itinera-muted">Si ya hay una para esa fecha, se guardan las dos y rige la última. Los pagos registrados no cambian.</p>
           <button type="submit" class="rounded-lg bg-itinera-foreground px-4 py-2.5 text-sm font-semibold text-itinera-background disabled:opacity-50" [disabled]="formulario.invalid || guardando()">
             {{ guardando() ? 'Guardando…' : 'Guardar' }}
           </button>
@@ -43,6 +45,8 @@
         <tr>
           <th appColumnaOrdenable="fecha" [grilla]="grilla">Fecha</th>
           <th appColumnaOrdenable="valor" [grilla]="grilla" class="numero">Pesos por dólar</th>
+          <th appColumnaOrdenable="registro" [grilla]="grilla">Cargada</th>
+          <th appColumnaOrdenable="registradoPor" [grilla]="grilla">Cargada por</th>
         </tr>
       </thead>
       <tbody>
@@ -50,6 +54,8 @@
           <tr>
             <td>{{ cotizacion.fecha | date:'dd/MM/yyyy' }}</td>
             <td class="numero font-medium">{{ cotizacion.valor | moneda:2:'ARS' }}</td>
+            <td class="whitespace-nowrap text-itinera-muted">{{ cotizacion.fechaRegistro | date:'dd/MM/yyyy HH:mm:ss' }}</td>
+            <td>{{ cotizacion.registradoPor || '—' }}</td>
           </tr>
         }
       </tbody>

@@ -24,6 +24,7 @@ public sealed class PropuestaMapper(
             ClienteNombre = NombreCompleto(propuesta.Cliente),
             EmpleadoId = propuesta.EmpleadoId,
             EmpleadoNombre = NombreCompleto(propuesta.Empleado),
+            CreadorNombre = propuesta.EmpleadoCreador is null ? null : NombreCompleto(propuesta.EmpleadoCreador),
             EmpleadoEmail = propuesta.Empleado?.Email ?? string.Empty,
             EmpresaNombre = propuesta.Empleado?.Empresa?.RazonSocial ?? string.Empty,
             EmpresaTelefono = propuesta.Empleado?.Empresa?.Telefono ?? string.Empty,

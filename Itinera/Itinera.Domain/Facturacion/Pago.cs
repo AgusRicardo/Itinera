@@ -14,7 +14,16 @@ public class Pago
 
     /// <summary>Pesos por dólar que se usaron para convertir. Vacía si se pagó en dólares.</summary>
     public decimal? CotizacionAplicada { get; private set; }
-    public string MedioPago { get; private set; }
+    public int MedioPagoId { get; private set; }
+    public MedioPago MedioPago { get; private set; }
+
+    /// <summary>Detalle libre del pago: banco, número de operación, quién lo entregó.</summary>
+    public string? Referencia { get; private set; }
+
+    /// <summary>
+    /// Nombre de quien lo registró. Se guarda como texto porque los usuarios pertenecen al módulo de seguridad.
+    /// </summary>
+    public string? RegistradoPor { get; private set; }
     public int FacturaId { get; private set; }
     public Factura Factura { get; private set; }
 
@@ -22,39 +31,81 @@ public class Pago
     {
     }
 
-    public Pago(decimal importe, DateTime fecha, string medioPago)
+    public Pago(
+        decimal importe,
+        DateTime fecha,
+        MedioPago medioPago,
+        string? referencia = null,
+        string? registradoPor = null)
     {
         if (importe <= 0)
             throw new ArgumentOutOfRangeException(nameof(importe));
-        if (string.IsNullOrWhiteSpace(medioPago))
-            throw new ArgumentException("El medio de pago es obligatorio.", nameof(medioPago));
-        if (fecha > DateTime.UtcNow)
-            throw new ArgumentException(
-                "La fecha de pago no puede ser futura.",
-                nameof(fecha));
 
         Importe = importe;
         ImporteRecibido = importe;
-        Fecha = fecha;
-        MedioPago = medioPago;
+        AsignarDatos(fecha, medioPago, referencia);
+        RegistradoPor = string.IsNullOrWhiteSpace(registradoPor) ? null : registradoPor.Trim();
     }
 
     /// <summary>
     /// Guarda una copia de la cotización: si después se corrige, los pagos ya registrados no cambian.
     /// </summary>
-    public static Pago EnPesos(decimal pesos, Cotizacion cotizacion, DateTime fecha, string medioPago)
+    public static Pago EnPesos(
+        decimal pesos,
+        Cotizacion cotizacion,
+        DateTime fecha,
+        MedioPago medioPago,
+        string? referencia = null,
+        string? registradoPor = null)
     {
         ArgumentNullException.ThrowIfNull(cotizacion);
 
-        var dolares = cotizacion.ConvertirADolares(pesos);
-        if (dolares <= 0)
-            throw new ArgumentException("El importe en pesos no alcanza a un centavo de dólar.", nameof(pesos));
-
-        return new Pago(dolares, fecha, medioPago)
+        return new Pago(ConvertirADolares(pesos, cotizacion.Valor), fecha, medioPago, referencia, registradoPor)
         {
             Moneda = Moneda.ARS,
             ImporteRecibido = pesos,
             CotizacionAplicada = cotizacion.Valor
         };
+    }
+
+    /// <summary>Cuántos dólares descontaría del saldo si el cliente hubiera entregado este importe.</summary>
+    public decimal DolaresPor(decimal importeRecibido)
+    {
+        if (importeRecibido <= 0)
+            throw new ArgumentException("El importe del pago debe ser mayor a cero.", nameof(importeRecibido));
+
+        return CotizacionAplicada is decimal cotizacion
+            ? ConvertirADolares(importeRecibido, cotizacion)
+            : importeRecibido;
+    }
+
+    /// <summary>Lo usa la factura, que recalcula su saldo. La moneda y la cotización del pago no cambian.</summary>
+    internal void Modificar(decimal importeRecibido, DateTime fecha, MedioPago medioPago, string? referencia)
+    {
+        var importe = DolaresPor(importeRecibido);
+        AsignarDatos(fecha, medioPago, referencia);
+        Importe = importe;
+        ImporteRecibido = importeRecibido;
+    }
+
+    private void AsignarDatos(DateTime fecha, MedioPago medioPago, string? referencia)
+    {
+        ArgumentNullException.ThrowIfNull(medioPago);
+        if (fecha > DateTime.UtcNow)
+            throw new ArgumentException("La fecha de pago no puede ser futura.", nameof(fecha));
+
+        Fecha = fecha;
+        MedioPago = medioPago;
+        MedioPagoId = medioPago.Id;
+        Referencia = string.IsNullOrWhiteSpace(referencia) ? null : referencia.Trim();
+    }
+
+    private static decimal ConvertirADolares(decimal pesos, decimal cotizacion)
+    {
+        var dolares = Math.Round(pesos / cotizacion, 2, MidpointRounding.AwayFromZero);
+        if (dolares <= 0)
+            throw new ArgumentException("El importe en pesos no alcanza a un centavo de dólar.", nameof(pesos));
+
+        return dolares;
     }
 }

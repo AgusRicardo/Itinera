@@ -17,7 +17,9 @@ public sealed class RegistrarPagoRequest
     [Required]
     public DateTime Fecha { get; set; }
 
-    [Required]
-    [MaxLength(100)]
-    public string MedioPago { get; set; } = string.Empty;
+    [Range(1, int.MaxValue, ErrorMessage = "Elegí el medio de pago.")]
+    public int MedioPagoId { get; set; }
+
+    [MaxLength(200)]
+    public string? Referencia { get; set; }
 }

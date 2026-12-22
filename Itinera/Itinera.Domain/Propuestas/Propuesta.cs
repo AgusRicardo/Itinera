@@ -28,6 +28,10 @@ public class Propuesta
 
     public Cliente Cliente { get; private set; }
     public Empleado Empleado { get; private set; }
+
+    /// <summary>El agente que la cargó; puede no ser el responsable si se la asignaron a otro.</summary>
+    public int? EmpleadoCreadorId { get; private set; }
+    public Empleado? EmpleadoCreador { get; private set; }
     public List<Itinerario> Itinerarios { get; private set; } = new();
     public List<PropuestaDestino> Destinos { get; private set; } = new();
     public List<PropuestaActividad> Actividades { get; private set; } = new();
@@ -271,6 +275,13 @@ public class Propuesta
                 throw new ArgumentException(
                     "Las fechas de los destinos no pueden superponerse.", nameof(estadias));
         }
+    }
+
+    public void RegistrarCreador(Empleado empleado)
+    {
+        ArgumentNullException.ThrowIfNull(empleado);
+        EmpleadoCreador = empleado;
+        EmpleadoCreadorId = empleado.Id;
     }
 
     public void AsignarEtiqueta(Etiqueta etiqueta)

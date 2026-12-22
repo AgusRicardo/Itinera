@@ -59,6 +59,21 @@ public class DestinosController(IDestinoService destinoService)
         return Ok(response);
     }
 
+    /// <summary>Deshabilitar no es una baja: sigue en el catálogo y se puede volver a habilitar.</summary>
+    [HttpPost("{id:int}/deshabilitar")]
+    [Authorize(Policy = Permisos.DestinosModificar)]
+    [ProducesResponseType(typeof(DestinoResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<DestinoResponse>> Deshabilitar(int id)
+        => Ok(await _destinoService.HabilitarAsync(id, false));
+
+    [HttpPost("{id:int}/habilitar")]
+    [Authorize(Policy = Permisos.DestinosModificar)]
+    [ProducesResponseType(typeof(DestinoResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<DestinoResponse>> Habilitar(int id)
+        => Ok(await _destinoService.HabilitarAsync(id, true));
+
     [HttpDelete("{id:int}")]
     [Authorize(Policy = Permisos.DestinosEliminar)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

@@ -17,6 +17,9 @@ public class PropuestaResponse
     public string ClienteNombre { get; set; } = string.Empty;
     public int EmpleadoId { get; set; }
     public string EmpleadoNombre { get; set; } = string.Empty;
+
+    /// <summary>Quién la cargó. Vacío si no se sabe.</summary>
+    public string? CreadorNombre { get; set; }
     public string EmpleadoEmail { get; set; } = string.Empty;
     public string EmpresaNombre { get; set; } = string.Empty;
     public string EmpresaTelefono { get; set; } = string.Empty;

@@ -29,6 +29,9 @@ public class ClienteRepository(AppDbContext context, ITenantContext tenantContex
     public Task<List<Cliente>> GetAllAsync()
         => DeLaEmpresa().ToListAsync();
 
+    public Task<bool> ExisteDocumentoAsync(string numeroDocumento, int? idExcluido)
+        => ConInactivos().AnyAsync(cliente => cliente.NumeroDocumento == numeroDocumento && cliente.Id != idExcluido);
+
     protected override IQueryable<Cliente> Filtrar(ListadoActivableRequest filtro)
     {
         IQueryable<Cliente> consulta = ConInactivos().Include(cliente => cliente.Propuestas);
@@ -40,7 +43,8 @@ public class ClienteRepository(AppDbContext context, ITenantContext tenantContex
             consulta = consulta.Where(cliente =>
                 AppDbContext.SinTildes(cliente.Nombre + " " + cliente.Apellido).Contains(texto)
                 || AppDbContext.SinTildes(cliente.Email).Contains(texto)
-                || AppDbContext.SinTildes(cliente.Telefono).Contains(texto));
+                || AppDbContext.SinTildes(cliente.Telefono).Contains(texto)
+                || (cliente.NumeroDocumento != null && cliente.NumeroDocumento.Contains(texto.Replace("-", "").Replace(".", ""))));
 
         return consulta;
     }
@@ -85,6 +89,7 @@ public class ClienteRepository(AppDbContext context, ITenantContext tenantContex
 
     private IQueryable<Cliente> DeLaEmpresa()
         => _context.Clientes
+            .Include(cliente => cliente.CategoriaIva)
             .Where(cliente => EsAdministradorPlataforma
                 || (EmpresaId != null && cliente.Empresas.Any(ec => ec.EmpresaId == EmpresaId)));
 

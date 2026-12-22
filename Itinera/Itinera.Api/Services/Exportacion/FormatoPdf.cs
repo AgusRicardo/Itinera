@@ -1,4 +1,5 @@
 using System.Globalization;
+using Itinera.Domain.Common;
 
 namespace Itinera.Api.Services.Exportacion;
 
@@ -22,6 +23,12 @@ public static class FormatoPdf
     public static string Cantidad(decimal cantidad) => cantidad.ToString("0.##", Formato);
 
     public static string Dia(DateOnly fecha) => $"{Dias[(int)fecha.DayOfWeek]} {Fecha(fecha)}";
+
+    /// <summary>CUIT como 20-12345678-6 y DNI como 30.111.222.</summary>
+    public static string Documento(TipoDocumento tipo, string numero)
+        => tipo == TipoDocumento.Cuit && numero.Length == 11
+            ? $"{numero[..2]}-{numero[2..10]}-{numero[10..]}"
+            : long.TryParse(numero, out var dni) ? dni.ToString("#,0", Formato) : numero;
 
     public static string Fecha(DateOnly fecha) => fecha.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
 

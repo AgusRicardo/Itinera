@@ -13,8 +13,9 @@ public sealed class CotizacionConfiguration : IEntityTypeConfiguration<Cotizacio
         builder.HasKey(cotizacion => cotizacion.Id);
         builder.Property(cotizacion => cotizacion.Valor)
             .HasPrecision(18, 2);
-        builder.HasIndex(cotizacion => new { cotizacion.EmpresaId, cotizacion.Fecha })
-            .IsUnique();
+        builder.Property(cotizacion => cotizacion.RegistradoPor)
+            .HasMaxLength(150);
+        builder.HasIndex(cotizacion => new { cotizacion.EmpresaId, cotizacion.Fecha, cotizacion.FechaRegistro });
         builder.HasOne<EmpresaEntidad>()
             .WithMany()
             .HasForeignKey(cotizacion => cotizacion.EmpresaId)
