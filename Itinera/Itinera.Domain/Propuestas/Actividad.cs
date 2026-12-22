@@ -57,6 +57,15 @@ public class Actividad
     public void Desactivar() => Activo = false;
     public void Activar() => Activo = true;
 
+    /// <summary>
+    /// La actividad deshabilitada sigue en el catálogo, pero no se ofrece en propuestas nuevas
+    /// ni la recomienda la IA. No es una baja: se puede volver a habilitar.
+    /// </summary>
+    public bool Habilitada { get; private set; } = true;
+
+    public void Deshabilitar() => Habilitada = false;
+    public void Habilitar() => Habilitada = true;
+
     private static void Validar(string nombre, decimal costoBase, int duracionEstimada)
     {
         if (string.IsNullOrWhiteSpace(nombre))

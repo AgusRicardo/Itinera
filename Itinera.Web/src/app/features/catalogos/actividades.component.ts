@@ -95,8 +95,22 @@ export class ActividadesComponent {
   protected acciones(actividad: ActividadDisponible): AccionMenu[] {
     return [
       { texto: 'Editar', permiso: 'actividades.modificar', ejecutar: () => this.abrir(actividad) },
+      {
+        texto: actividad.habilitada ? 'Deshabilitar' : 'Habilitar',
+        permiso: 'actividades.modificar',
+        ejecutar: () => this.alternarHabilitada(actividad)
+      },
       { texto: 'Eliminar', permiso: 'actividades.eliminar', peligro: true, ejecutar: () => this.eliminar(actividad) }
     ];
+  }
+
+  private alternarHabilitada(actividad: ActividadDisponible): void {
+    this.servicio.habilitar(actividad.id, !actividad.habilitada).subscribe(() => {
+      this.grilla.cargar();
+      this.toastr.exito(actividad.habilitada
+        ? 'Actividad deshabilitada: ya no se ofrece en propuestas nuevas.'
+        : 'Actividad habilitada.');
+    });
   }
 
   protected abrir(actividad?: ActividadDisponible): void {

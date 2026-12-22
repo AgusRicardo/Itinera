@@ -6,6 +6,8 @@ export interface ActividadDisponible {
   duracionEstimada: number;
   destinoId: number;
   activo: boolean;
+  /** Deshabilitada: sigue en el catálogo pero no se ofrece en propuestas nuevas. */
+  habilitada: boolean;
   generadoPorIA: boolean;
   ciudadId: number;
   ciudadNombre: string;

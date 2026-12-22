@@ -7,6 +7,7 @@ namespace Itinera.Application.Clientes.Interfaces;
 
 public interface IClienteRepository : IPaginadoRepository<Cliente, ListadoActivableRequest>
 {
+    Task<bool> ExisteDocumentoAsync(string numeroDocumento, int? idExcluido);
     Task AddAsync(Cliente cliente);
     Task<Cliente?> GetByIdAsync(int id);
     Task<Cliente?> GetByIdConInactivosAsync(int id);

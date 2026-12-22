@@ -60,6 +60,18 @@ public static class Permisos
     public const string ConceptosCrear = "conceptos.crear";
     public const string ConceptosModificar = "conceptos.modificar";
     public const string ConceptosEliminar = "conceptos.eliminar";
+    public const string PuntosVentaVer = "puntos-venta.ver";
+    public const string PuntosVentaCrear = "puntos-venta.crear";
+    public const string PuntosVentaModificar = "puntos-venta.modificar";
+    public const string PuntosVentaEliminar = "puntos-venta.eliminar";
+    public const string CategoriasIvaVer = "categorias-iva.ver";
+    public const string CategoriasIvaCrear = "categorias-iva.crear";
+    public const string CategoriasIvaModificar = "categorias-iva.modificar";
+    public const string CategoriasIvaEliminar = "categorias-iva.eliminar";
+    public const string LetrasComprobanteVer = "letras-comprobante.ver";
+    public const string LetrasComprobanteCrear = "letras-comprobante.crear";
+    public const string LetrasComprobanteModificar = "letras-comprobante.modificar";
+    public const string LetrasComprobanteEliminar = "letras-comprobante.eliminar";
 
     public const string CotizacionesVer = "cotizaciones.ver";
     public const string CotizacionesRegistrar = "cotizaciones.registrar";
@@ -149,6 +161,18 @@ public static class Permisos
         new(ConceptosCrear, "Crear conceptos de facturación"),
         new(ConceptosModificar, "Modificar conceptos de facturación"),
         new(ConceptosEliminar, "Eliminar conceptos de facturación"),
+        new(PuntosVentaVer, "Ver puntos de venta"),
+        new(PuntosVentaCrear, "Crear puntos de venta"),
+        new(PuntosVentaModificar, "Modificar puntos de venta"),
+        new(PuntosVentaEliminar, "Eliminar puntos de venta"),
+        new(CategoriasIvaVer, "Ver categorías de IVA"),
+        new(CategoriasIvaCrear, "Crear categorías de IVA"),
+        new(CategoriasIvaModificar, "Modificar categorías de IVA"),
+        new(CategoriasIvaEliminar, "Eliminar categorías de IVA"),
+        new(LetrasComprobanteVer, "Ver letras por emisor y receptor"),
+        new(LetrasComprobanteCrear, "Crear letras por emisor y receptor"),
+        new(LetrasComprobanteModificar, "Modificar letras por emisor y receptor"),
+        new(LetrasComprobanteEliminar, "Eliminar letras por emisor y receptor"),
         new(CotizacionesVer, "Ver la cotización del dólar"),
         new(CotizacionesRegistrar, "Cargar la cotización del dólar"),
         new(CobranzasVer, "Ver el reporte de cobranzas"),

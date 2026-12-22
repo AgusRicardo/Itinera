@@ -79,22 +79,19 @@ public sealed class FacturaRepository(AppDbContext context)
             factura.PropuestaId == propuestaId
             && factura.EstadoFacturaId != (int)Itinera.Domain.Common.EstadoFactura.Anulada);
 
-    public async Task<int> GetSiguienteNumeroAsync(int empresaId)
+    /// <summary>La numeración es correlativa por punto de venta y letra, como en ARCA.</summary>
+    public async Task<int> GetSiguienteNumeroComprobanteAsync(int empresaId, int puntoVentaId, string letra)
     {
         await SemaforoNumeracion.WaitAsync();
         try
         {
-            var numeros = await _context.Facturas
+            var ultimoNumero = await _context.Facturas
+                .IgnoreQueryFilters()
                 .Where(factura =>
                     factura.EmpresaId == empresaId
-                    && factura.Numero.StartsWith("FAC-"))
-                .Select(factura => factura.Numero)
-                .ToListAsync();
-
-            var ultimoNumero = numeros
-                .Select(numero => int.TryParse(numero[4..], out var valor) ? valor : 0)
-                .DefaultIfEmpty()
-                .Max();
+                    && factura.PuntoVentaId == puntoVentaId
+                    && factura.Letra == letra)
+                .MaxAsync(factura => factura.NumeroComprobante) ?? 0;
 
             return ultimoNumero + 1;
         }
@@ -111,6 +108,8 @@ public sealed class FacturaRepository(AppDbContext context)
         => _context.Facturas
             .Include(factura => factura.Propuesta)
                 .ThenInclude(propuesta => propuesta.Cliente)
+                    .ThenInclude(cliente => cliente.CategoriaIva)
+            .Include(factura => factura.PuntoVenta)
             .Include(factura => factura.Propuesta)
                 .ThenInclude(propuesta => propuesta.Empleado)
                     .ThenInclude(empleado => empleado.Empresa)

@@ -2,6 +2,7 @@ using Itinera.Application.Empresas.Interfaces;
 using Itinera.Application.Onboarding.Dtos;
 using Itinera.Application.Onboarding.Interfaces;
 using Itinera.Domain.Empresa;
+using Itinera.Domain.Facturacion;
 using Itinera.Domain.Usuarios;
 using Itinera.Infrastructure.Persistence;
 using Itinera.Security.Application.Common;
@@ -40,6 +41,8 @@ public sealed class OnboardingService(AppDbContext context, IEmpresaRepository e
         CancellationToken cancellationToken)
     {
         var empresa = new EmpresaEntidad(request.RazonSocial, request.CUIT, request.Telefono);
+        if (request.CondicionIva is not null)
+            empresa.DefinirCondicionIva(request.CondicionIva);
         var cargo = await _context.Cargos
             .OrderBy(item => item.Id)
             .FirstOrDefaultAsync(item => item.Descripcion == "Administrador", cancellationToken);
@@ -51,6 +54,11 @@ public sealed class OnboardingService(AppDbContext context, IEmpresaRepository e
         }
 
         _context.Empresas.Add(empresa);
+        await _context.SaveChangesAsync(cancellationToken);
+
+        // La agencia arranca con las tablas fiscales de ARCA; después las administra ella.
+        _context.CategoriasIva.AddRange(CategoriaIva.Predeterminadas(empresa.Id));
+        _context.ReglasLetraComprobante.AddRange(ReglaLetraComprobante.Predeterminadas(empresa.Id));
         await _context.SaveChangesAsync(cancellationToken);
 
         return (empresa, cargo);

@@ -27,6 +27,10 @@ export class DestinosService {
     return this.http.put<DestinoApi>(this.rutasApi.destinoPorId(id), { ciudadId });
   }
 
+  habilitar(id: number, habilitar: boolean): Observable<DestinoApi> {
+    return this.http.post<DestinoApi>(`${this.rutasApi.destinoPorId(id)}/${habilitar ? 'habilitar' : 'deshabilitar'}`, {});
+  }
+
   eliminar(id: number): Observable<void> {
     return this.http.delete<void>(this.rutasApi.destinoPorId(id));
   }

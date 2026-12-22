@@ -19,6 +19,18 @@ public static class FacturaMapper
             PropuestaId = factura.PropuestaId,
             EmpresaId = factura.EmpresaId,
             EmpresaNombre = factura.Propuesta.Empleado?.Empresa?.RazonSocial ?? string.Empty,
+            EmpresaCuit = factura.Propuesta?.Empleado?.Empresa?.CUIT ?? string.Empty,
+            EmpresaTelefono = factura.Propuesta?.Empleado?.Empresa?.Telefono ?? string.Empty,
+            // Las facturas numeradas guardan los datos fiscales de su emisión; las anteriores muestran los actuales.
+            EmpresaCondicionIva = factura.CondicionIvaEmisor
+                ?? factura.Propuesta?.Empleado?.Empresa?.CondicionIva ?? string.Empty,
+            ClienteCategoriaIva = factura.CategoriaIvaReceptor ?? factura.Propuesta?.Cliente?.CategoriaIva?.Nombre,
+            ClienteTipoDocumento = factura.TipoDocumentoReceptor ?? factura.Propuesta?.Cliente?.CategoriaIva?.TipoDocumento,
+            ClienteDocumento = factura.DocumentoReceptor ?? factura.Propuesta?.Cliente?.NumeroDocumento,
+            ClienteEmail = factura.Propuesta?.Cliente?.Email ?? string.Empty,
+            Letra = factura.Letra,
+            PuntoVenta = factura.PuntoVenta?.Numero,
+            NumeroComprobante = factura.NumeroComprobante,
             ClienteNombre = factura.Propuesta.Cliente is null
                 ? string.Empty
                 : $"{factura.Propuesta.Cliente.Nombre} {factura.Propuesta.Cliente.Apellido}".Trim(),

@@ -51,6 +51,9 @@ public class AppDbContext : DbContext
     public DbSet<ConceptoFactura> ConceptosFactura => Set<ConceptoFactura>();
     public DbSet<Pago> Pagos => Set<Pago>();
     public DbSet<MedioPago> MediosPago => Set<MedioPago>();
+    public DbSet<PuntoVenta> PuntosVenta => Set<PuntoVenta>();
+    public DbSet<CategoriaIva> CategoriasIva => Set<CategoriaIva>();
+    public DbSet<ReglaLetraComprobante> ReglasLetraComprobante => Set<ReglaLetraComprobante>();
     public DbSet<Cotizacion> Cotizaciones => Set<Cotizacion>();
     public DbSet<Etiqueta> Etiquetas => Set<Etiqueta>();
     public DbSet<PropuestaDestino> PropuestasDestinos => Set<PropuestaDestino>();
@@ -129,6 +132,15 @@ public class AppDbContext : DbContext
 
         modelBuilder.Entity<Cotizacion>()
             .HasQueryFilter(cotizacion => cotizacion.EmpresaId == _tenantContext.EmpresaId);
+
+        modelBuilder.Entity<PuntoVenta>()
+            .HasQueryFilter(puntoVenta => puntoVenta.EmpresaId == _tenantContext.EmpresaId);
+
+        modelBuilder.Entity<CategoriaIva>()
+            .HasQueryFilter(categoria => categoria.EmpresaId == _tenantContext.EmpresaId);
+
+        modelBuilder.Entity<ReglaLetraComprobante>()
+            .HasQueryFilter(regla => regla.EmpresaId == _tenantContext.EmpresaId);
 
         modelBuilder.Entity<EmpresaCliente>()
             .HasQueryFilter(ec => _tenantContext.EsAdministradorPlataforma || ec.EmpresaId == _tenantContext.EmpresaId);

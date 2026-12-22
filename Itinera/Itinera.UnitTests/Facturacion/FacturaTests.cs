@@ -14,6 +14,8 @@ public class FacturaTests
 {
     private static readonly MedioPago Transferencia = new("Transferencia");
     private static readonly MedioPago Efectivo = new("Efectivo");
+    private static readonly DatosFiscalesFactura DatosFiscales =
+        new("IVA EXENTO", "Consumidor Final", TipoDocumento.Dni, "30111222");
 
     [Fact]
     public void Registrar_pagos_debe_actualizar_saldo_y_estado()
@@ -183,7 +185,6 @@ public class FacturaTests
         var cotizacion = CrearCotizacion(1450);
 
         factura.RegistrarPago(Pago.EnPesos(580_000, cotizacion, DateTime.UtcNow, Transferencia));
-        cotizacion.Actualizar(2000);
 
         var pago = Assert.Single(factura.Pagos);
         Assert.Equal((400m, 580_000m, 1450m, Moneda.ARS), (pago.Importe, pago.ImporteRecibido, pago.CotizacionAplicada, pago.Moneda));
@@ -383,6 +384,36 @@ public class FacturaTests
 
         Assert.Equal((500m, 725_000m, 1450m, Moneda.ARS), (pago.Importe, pago.ImporteRecibido, pago.CotizacionAplicada, pago.Moneda));
         Assert.Equal(500m, factura.SaldoPendiente);
+    }
+
+    [Fact]
+    public void La_factura_se_numera_por_letra_y_punto_de_venta()
+    {
+        var propuesta = CrearPropuestaAceptada(500);
+        typeof(Propuesta).GetProperty(nameof(Propuesta.EmpresaId))!.SetValue(propuesta, 3);
+        var puntoVenta = new PuntoVenta(4, "Web Service", "Sarmiento 900", null, "Agencia de viajes", propuesta.EmpresaId);
+
+        var factura = ConstructorFactura.Para(propuesta, puntoVenta, "C", 28, DatosFiscales, DateTime.UtcNow.AddDays(10))
+            .ConCostoDelViaje()
+            .Construir();
+
+        Assert.Equal(("FACT C 00004-000028", "C", 28), (factura.Numero, factura.Letra, factura.NumeroComprobante));
+        Assert.Same(puntoVenta, factura.PuntoVenta);
+        Assert.Equal(("IVA EXENTO", "Consumidor Final", TipoDocumento.Dni, "30111222"),
+            (factura.CondicionIvaEmisor, factura.CategoriaIvaReceptor, factura.TipoDocumentoReceptor, factura.DocumentoReceptor));
+    }
+
+    [Fact]
+    public void El_comprobante_exige_una_letra_valida_y_un_punto_de_venta_de_la_agencia()
+    {
+        var factura = CrearFactura();
+        typeof(Factura).GetProperty(nameof(Factura.EmpresaId))!.SetValue(factura, 3);
+        var propio = new PuntoVenta(1, "x", "x", null, "x", factura.EmpresaId);
+        var ajeno = new PuntoVenta(1, "x", "x", null, "x", factura.EmpresaId + 1);
+
+        Assert.Throws<ArgumentException>(() => factura.AsignarComprobante(propio, "Z", 1, DatosFiscales));
+        Assert.Throws<ArgumentException>(() => factura.AsignarComprobante(ajeno, "A", 1, DatosFiscales));
+        Assert.Throws<ArgumentOutOfRangeException>(() => factura.AsignarComprobante(propio, "A", 0, DatosFiscales));
     }
 
     private static Factura CrearFactura()

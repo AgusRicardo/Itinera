@@ -13,6 +13,10 @@ export interface Factura {
   empresaId: number;
   empresaNombre: string;
   clienteNombre: string;
+  /** Vacíos en las facturas anteriores a la numeración por punto de venta. */
+  letra: string | null;
+  puntoVenta: number | null;
+  numeroComprobante: number | null;
   detalles: DetalleFactura[];
   pagos: PagoFactura[];
 }
@@ -43,6 +47,7 @@ export interface PagoFactura {
 
 export interface CrearFacturaRequest {
   propuestaId: number;
+  puntoVentaId: number;
   fechaVencimiento: string;
   detalles: {
     conceptoId: number;
@@ -65,6 +70,13 @@ export interface ModificarPagoRequest {
   fecha: string;
   medioPagoId: number;
   referencia: string | null;
+}
+
+/** La letra que llevará la factura: la condición de la agencia (emisor) cruzada con la del cliente (receptor). */
+export interface LetraFactura {
+  emisor: string;
+  receptor: string;
+  letra: string;
 }
 
 export interface MedioPago {

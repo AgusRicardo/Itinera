@@ -1,0 +1,90 @@
+<app-menu-principal />
+
+<main class="min-h-screen bg-itinera-background lg:pl-64">
+  <section class="mx-auto w-full max-w-7xl px-4 py-7 sm:px-6 lg:px-10 lg:py-10">
+    <app-encabezado seccion="Facturación" titulo="Puntos de venta" descripcion="Los puntos de venta habilitados en ARCA desde los que la agencia factura.">
+      <button *appConPermiso="'puntos-venta.crear'" type="button" class="rounded-lg bg-itinera-foreground px-4 py-2.5 text-sm font-semibold text-itinera-background" (click)="abrir()">
+        + Nuevo punto de venta
+      </button>
+    </app-encabezado>
+
+    <app-filtros-grilla [cargando]="grilla.actualizando()" placeholder="Buscar por número, domicilio, nombre o actividad" [conFiltros]="false" (cambio)="grilla.filtrar($event)" />
+
+    <app-tabla [grilla]="grilla" elementos="puntos de venta">
+      <thead>
+        <tr>
+          <th appColumnaOrdenable="numero" [grilla]="grilla">P.Vta.</th>
+          <th appColumnaOrdenable="sistema" [grilla]="grilla">Sistema</th>
+          <th appColumnaOrdenable="domicilio" [grilla]="grilla">Domicilio</th>
+          <th appColumnaOrdenable="nombreFantasia" [grilla]="grilla">Nombre fantasía</th>
+          <th appColumnaOrdenable="actividad" [grilla]="grilla">Actividad</th>
+          @if (tieneAcciones) {
+            <th class="numero">Acciones</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (puntoVenta of grilla.elementos(); track puntoVenta.id) {
+          <tr>
+            <td class="font-medium tabular-nums">{{ formatearNumero(puntoVenta.numero) }}</td>
+            <td>{{ puntoVenta.sistema }}</td>
+            <td>{{ puntoVenta.domicilio }}</td>
+            <td>{{ puntoVenta.nombreFantasia || '—' }}</td>
+            <td>{{ puntoVenta.actividad }}</td>
+            @if (tieneAcciones) {
+              <td class="numero"><app-menu-acciones [acciones]="acciones(puntoVenta)" /></td>
+            }
+          </tr>
+        }
+      </tbody>
+    </app-tabla>
+  </section>
+
+  @if (modalAbierto()) {
+    <div class="fixed inset-0 z-40 flex items-center justify-center bg-itinera-sombra/30 p-4 backdrop-blur-[2px]" (click)="cerrar()">
+      <section class="w-full max-w-md rounded-2xl border bg-itinera-card shadow-xl" (click)="$event.stopPropagation()">
+        <header class="flex items-start justify-between border-b px-6 py-5">
+          <h2 class="font-itinera-display text-xl">{{ editando() ? 'Editar punto de venta' : 'Nuevo punto de venta' }}</h2>
+          <button type="button" aria-label="Cerrar" class="p-2 text-itinera-muted" (click)="cerrar()">✕</button>
+        </header>
+        <form class="space-y-5 p-6" [formGroup]="formulario" (ngSubmit)="guardar()">
+          <div>
+            <label for="numeroPuntoVenta" class="mb-1.5 block text-sm font-medium">Número de punto de venta <span class="text-red-600">*</span></label>
+            <input id="numeroPuntoVenta" type="number" min="1" max="99999" formControlName="numero" placeholder="Ej.: 3" class="w-full rounded-lg border bg-itinera-secondary px-3 py-2.5 text-sm" />
+            <p class="mt-1 text-xs text-itinera-muted">El que asignó ARCA, de 1 a 99999.</p>
+          </div>
+          <div>
+            <label for="sistemaPuntoVenta" class="mb-1.5 block text-sm font-medium">Sistema <span class="text-red-600">*</span></label>
+            <input id="sistemaPuntoVenta" formControlName="sistema" maxlength="100" placeholder="Ej.: Factura electrónica - Web Service" list="sistemasArca" class="w-full rounded-lg border bg-itinera-secondary px-3 py-2.5 text-sm" />
+          </div>
+          <datalist id="sistemasArca">
+            @for (sistema of sistemasArca; track sistema) {
+              <option [value]="sistema"></option>
+            }
+          </datalist>
+          <div>
+            <label for="domicilioPuntoVenta" class="mb-1.5 block text-sm font-medium">Domicilio <span class="text-red-600">*</span></label>
+            <input id="domicilioPuntoVenta" formControlName="domicilio" maxlength="200" placeholder="Ej.: Av. Corrientes 1234, CABA" class="w-full rounded-lg border bg-itinera-secondary px-3 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label for="nombreFantasiaPuntoVenta" class="mb-1.5 block text-sm font-medium">Nombre fantasía</label>
+            <input id="nombreFantasiaPuntoVenta" formControlName="nombreFantasia" maxlength="150" placeholder="Ej.: Rumbo Sur Centro" class="w-full rounded-lg border bg-itinera-secondary px-3 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label for="actividadPuntoVenta" class="mb-1.5 block text-sm font-medium">Actividad <span class="text-red-600">*</span></label>
+            <input id="actividadPuntoVenta" formControlName="actividad" maxlength="200" placeholder="Ej.: Servicios de agencias de viajes" class="w-full rounded-lg border bg-itinera-secondary px-3 py-2.5 text-sm" />
+          </div>
+          @if (formulario.touched && formulario.invalid) {
+            <p class="text-xs text-red-700">Completá los campos obligatorios.</p>
+          }
+          <div class="flex justify-end gap-2 border-t pt-5">
+            <button type="button" class="rounded-lg border px-4 py-2.5 text-sm" [disabled]="guardando()" (click)="cerrar()">Cancelar</button>
+            <button type="submit" class="rounded-lg bg-itinera-foreground px-4 py-2.5 text-sm font-semibold text-itinera-background disabled:opacity-50" [disabled]="formulario.invalid || guardando()">
+              {{ guardando() ? 'Guardando…' : 'Guardar' }}
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  }
+</main>

@@ -20,6 +20,16 @@ public class Factura
     public int PropuestaId { get; private set; }
     public Propuesta Propuesta { get; private set; }
     public EstadoFacturaCatalogo EstadoFacturaCatalogo { get; private set; }
+
+    /// <summary>Vacíos en las facturas emitidas antes de numerar por punto de venta y letra.</summary>
+    public int? PuntoVentaId { get; private set; }
+    public PuntoVenta? PuntoVenta { get; private set; }
+    public string? Letra { get; private set; }
+    public int? NumeroComprobante { get; private set; }
+    public string? CondicionIvaEmisor { get; private set; }
+    public string? CategoriaIvaReceptor { get; private set; }
+    public TipoDocumento? TipoDocumentoReceptor { get; private set; }
+    public string? DocumentoReceptor { get; private set; }
     public List<DetalleFactura> Detalles { get; private set; } = new();
     public List<Pago> Pagos { get; private set; } = new();
 
@@ -43,6 +53,33 @@ public class Factura
         EmpresaId = propuesta.EmpresaId;
         PropuestaId = propuesta.Id;
         CambiarEstado(EstadoFactura.Pendiente);
+    }
+
+    /// <summary>Como lo pide la agencia: FACT, la letra, el punto de venta y el número (FACT C 00004-000001).</summary>
+    public static string FormatearNumero(string letra, int puntoVenta, int numero)
+        => $"FACT {letra} {puntoVenta:00000}-{numero:000000}";
+
+    /// <summary>El comprobante que le asigna el punto de venta, con la letra que corresponde al cliente.</summary>
+    public void AsignarComprobante(PuntoVenta puntoVenta, string letra, int numero, DatosFiscalesFactura datosFiscales)
+    {
+        ArgumentNullException.ThrowIfNull(puntoVenta);
+        ArgumentNullException.ThrowIfNull(datosFiscales);
+        if (puntoVenta.EmpresaId != EmpresaId)
+            throw new ArgumentException("El punto de venta es de otra agencia.", nameof(puntoVenta));
+        if (!ReglaLetraComprobante.LetrasValidas.Contains(letra))
+            throw new ArgumentException($"La letra {letra} no es válida.", nameof(letra));
+        if (numero <= 0)
+            throw new ArgumentOutOfRangeException(nameof(numero));
+
+        PuntoVenta = puntoVenta;
+        PuntoVentaId = puntoVenta.Id;
+        Letra = letra;
+        NumeroComprobante = numero;
+        Numero = FormatearNumero(letra, puntoVenta.Numero, numero);
+        CondicionIvaEmisor = datosFiscales.CondicionIvaEmisor;
+        CategoriaIvaReceptor = datosFiscales.CategoriaIvaReceptor;
+        TipoDocumentoReceptor = datosFiscales.TipoDocumentoReceptor;
+        DocumentoReceptor = datosFiscales.DocumentoReceptor;
     }
 
     public void AgregarDetalle(DetalleFactura detalle)

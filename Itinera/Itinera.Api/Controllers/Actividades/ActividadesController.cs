@@ -59,6 +59,21 @@ public class ActividadesController(IActividadService actividadService)
         return Ok(response);
     }
 
+    /// <summary>Deshabilitar no es una baja: sigue en el catálogo y se puede volver a habilitar.</summary>
+    [HttpPost("{id:int}/deshabilitar")]
+    [Authorize(Policy = Permisos.ActividadesModificar)]
+    [ProducesResponseType(typeof(ActividadResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ActividadResponse>> Deshabilitar(int id)
+        => Ok(await _actividadService.HabilitarAsync(id, false));
+
+    [HttpPost("{id:int}/habilitar")]
+    [Authorize(Policy = Permisos.ActividadesModificar)]
+    [ProducesResponseType(typeof(ActividadResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ActividadResponse>> Habilitar(int id)
+        => Ok(await _actividadService.HabilitarAsync(id, true));
+
     [HttpDelete("{id:int}")]
     [Authorize(Policy = Permisos.ActividadesEliminar)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

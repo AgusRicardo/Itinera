@@ -8,7 +8,10 @@ using Itinera.Domain.Facturacion;
 
 namespace Itinera.Application.Cotizaciones.Services;
 
-public sealed class CotizacionService(ICotizacionRepository cotizacionRepository, ITenantContext tenantContext)
+public sealed class CotizacionService(
+    ICotizacionRepository cotizacionRepository,
+    ITenantContext tenantContext,
+    ICurrentUserService currentUserService)
     : PaginadoService<Cotizacion, CotizacionResponse, ListadoRequest>(cotizacionRepository), ICotizacionService
 {
     private readonly ICotizacionRepository _cotizacionRepository = cotizacionRepository;
@@ -25,18 +28,9 @@ public sealed class CotizacionService(ICotizacionRepository cotizacionRepository
     {
         var empresaId = tenantContext.EmpresaId
             ?? throw new InvalidOperationException("No se pudo determinar la empresa del usuario.");
-        var cotizacion = await _cotizacionRepository.GetByFechaAsync(request.Fecha);
-
-        if (cotizacion is null)
-        {
-            cotizacion = new Cotizacion(empresaId, request.Fecha, request.Valor);
-            await _cotizacionRepository.AddAsync(cotizacion);
-        }
-        else
-        {
-            cotizacion.Actualizar(request.Valor);
-            await _cotizacionRepository.UpdateAsync(cotizacion);
-        }
+        // Cada carga queda registrada: si ya había una ese día, la nueva pasa a ser la vigente.
+        var cotizacion = new Cotizacion(empresaId, request.Fecha, request.Valor, currentUserService.Nombre);
+        await _cotizacionRepository.AddAsync(cotizacion);
 
         return ToResponse(cotizacion);
     }
@@ -45,5 +39,5 @@ public sealed class CotizacionService(ICotizacionRepository cotizacionRepository
         => entidades.Select(ToResponse).ToList();
 
     private static CotizacionResponse ToResponse(Cotizacion cotizacion)
-        => new(cotizacion.Id, cotizacion.Fecha, cotizacion.Valor);
+        => new(cotizacion.Id, cotizacion.Fecha, cotizacion.Valor, cotizacion.FechaRegistro, cotizacion.RegistradoPor);
 }

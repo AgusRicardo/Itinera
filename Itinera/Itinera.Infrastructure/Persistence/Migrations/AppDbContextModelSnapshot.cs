@@ -287,6 +287,13 @@ namespace Itinera.Infrastructure.Persistence.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<string>("CondicionIva")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasDefaultValue("IVA RESPONSABLE INSCRITO");
+
                     b.Property<DateTime?>("FechaModificacion")
                         .HasColumnType("timestamp with time zone");
 
@@ -311,6 +318,50 @@ namespace Itinera.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Empresas", (string)null);
+                });
+
+            modelBuilder.Entity("Itinera.Domain.Facturacion.CategoriaIva", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Abreviatura")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("CodigoArca")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("EmpresaId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("LetraComprobante")
+                        .IsRequired()
+                        .HasMaxLength(1)
+                        .HasColumnType("character varying(1)");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("TipoDocumento")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmpresaId", "CodigoArca")
+                        .IsUnique()
+                        .HasFilter("\"Activo\"");
+
+                    b.ToTable("CategoriasIva", (string)null);
                 });
 
             modelBuilder.Entity("Itinera.Domain.Facturacion.ConceptoFactura", b =>
@@ -366,14 +417,20 @@ namespace Itinera.Infrastructure.Persistence.Migrations
                     b.Property<DateOnly>("Fecha")
                         .HasColumnType("date");
 
+                    b.Property<DateTime>("FechaRegistro")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("RegistradoPor")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
                     b.Property<decimal>("Valor")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("EmpresaId", "Fecha")
-                        .IsUnique();
+                    b.HasIndex("EmpresaId", "Fecha", "FechaRegistro");
 
                     b.ToTable("Cotizaciones", (string)null);
                 });
@@ -432,9 +489,21 @@ namespace Itinera.Infrastructure.Persistence.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("CategoriaIvaReceptor")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("CondicionIvaEmisor")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
                     b.Property<decimal?>("CotizacionEmision")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
+
+                    b.Property<string>("DocumentoReceptor")
+                        .HasMaxLength(11)
+                        .HasColumnType("character varying(11)");
 
                     b.Property<int>("EmpresaId")
                         .HasColumnType("integer");
@@ -452,17 +521,30 @@ namespace Itinera.Infrastructure.Persistence.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
 
+                    b.Property<string>("Letra")
+                        .HasMaxLength(1)
+                        .HasColumnType("character varying(1)");
+
                     b.Property<string>("Numero")
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
+                    b.Property<int?>("NumeroComprobante")
+                        .HasColumnType("integer");
+
                     b.Property<int>("PropuestaId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("PuntoVentaId")
                         .HasColumnType("integer");
 
                     b.Property<decimal>("SaldoPendiente")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
+
+                    b.Property<int?>("TipoDocumentoReceptor")
+                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 
@@ -470,8 +552,14 @@ namespace Itinera.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("PropuestaId");
 
+                    b.HasIndex("PuntoVentaId");
+
                     b.HasIndex("EmpresaId", "Numero")
                         .IsUnique();
+
+                    b.HasIndex("EmpresaId", "PuntoVentaId", "Letra", "NumeroComprobante")
+                        .IsUnique()
+                        .HasFilter("\"NumeroComprobante\" IS NOT NULL");
 
                     b.ToTable("Facturas", (string)null);
                 });
@@ -555,6 +643,89 @@ namespace Itinera.Infrastructure.Persistence.Migrations
                     b.ToTable("Pagos", (string)null);
                 });
 
+            modelBuilder.Entity("Itinera.Domain.Facturacion.PuntoVenta", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Actividad")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Domicilio")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("EmpresaId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("NombreFantasia")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<int>("Numero")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Sistema")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmpresaId", "Numero")
+                        .IsUnique()
+                        .HasFilter("\"Activo\"");
+
+                    b.ToTable("PuntosVenta", (string)null);
+                });
+
+            modelBuilder.Entity("Itinera.Domain.Facturacion.ReglaLetraComprobante", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Emisor")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<int>("EmpresaId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Letra")
+                        .IsRequired()
+                        .HasMaxLength(1)
+                        .HasColumnType("character varying(1)");
+
+                    b.Property<string>("Receptor")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmpresaId", "Emisor", "Receptor")
+                        .IsUnique()
+                        .HasFilter("\"Activo\"");
+
+                    b.ToTable("ReglasLetraComprobante", (string)null);
+                });
+
             modelBuilder.Entity("Itinera.Domain.Propuestas.Actividad", b =>
                 {
                     b.Property<int>("Id")
@@ -581,6 +752,9 @@ namespace Itinera.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer");
 
                     b.Property<bool>("GeneradoPorIA")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("Habilitada")
                         .HasColumnType("boolean");
 
                     b.Property<string>("Nombre")
@@ -675,6 +849,9 @@ namespace Itinera.Infrastructure.Persistence.Migrations
                     b.Property<int>("CiudadId")
                         .HasColumnType("integer");
 
+                    b.Property<bool>("Habilitado")
+                        .HasColumnType("boolean");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CiudadId");
@@ -757,6 +934,9 @@ namespace Itinera.Infrastructure.Persistence.Migrations
                     b.Property<int>("ClienteId")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("EmpleadoCreadorId")
+                        .HasColumnType("integer");
+
                     b.Property<int>("EmpleadoId")
                         .HasColumnType("integer");
 
@@ -802,6 +982,8 @@ namespace Itinera.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("ClienteId");
+
+                    b.HasIndex("EmpleadoCreadorId");
 
                     b.HasIndex("EmpleadoId");
 
@@ -1012,6 +1194,15 @@ namespace Itinera.Infrastructure.Persistence.Migrations
                 {
                     b.HasBaseType("Itinera.Domain.Common.Persona");
 
+                    b.Property<int?>("CategoriaIvaId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("NumeroDocumento")
+                        .HasMaxLength(11)
+                        .HasColumnType("character varying(11)");
+
+                    b.HasIndex("CategoriaIvaId");
+
                     b.ToTable("Clientes", (string)null);
                 });
 
@@ -1083,6 +1274,15 @@ namespace Itinera.Infrastructure.Persistence.Migrations
                     b.Navigation("Empresa");
                 });
 
+            modelBuilder.Entity("Itinera.Domain.Facturacion.CategoriaIva", b =>
+                {
+                    b.HasOne("Itinera.Domain.Empresa.Empresa", null)
+                        .WithMany()
+                        .HasForeignKey("EmpresaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Itinera.Domain.Facturacion.ConceptoFactura", b =>
                 {
                     b.HasOne("Itinera.Domain.Empresa.Empresa", null)
@@ -1126,9 +1326,16 @@ namespace Itinera.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Itinera.Domain.Facturacion.PuntoVenta", "PuntoVenta")
+                        .WithMany()
+                        .HasForeignKey("PuntoVentaId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("EstadoFacturaCatalogo");
 
                     b.Navigation("Propuesta");
+
+                    b.Navigation("PuntoVenta");
                 });
 
             modelBuilder.Entity("Itinera.Domain.Facturacion.Pago", b =>
@@ -1148,6 +1355,24 @@ namespace Itinera.Infrastructure.Persistence.Migrations
                     b.Navigation("Factura");
 
                     b.Navigation("MedioPago");
+                });
+
+            modelBuilder.Entity("Itinera.Domain.Facturacion.PuntoVenta", b =>
+                {
+                    b.HasOne("Itinera.Domain.Empresa.Empresa", null)
+                        .WithMany()
+                        .HasForeignKey("EmpresaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Itinera.Domain.Facturacion.ReglaLetraComprobante", b =>
+                {
+                    b.HasOne("Itinera.Domain.Empresa.Empresa", null)
+                        .WithMany()
+                        .HasForeignKey("EmpresaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Itinera.Domain.Propuestas.Actividad", b =>
@@ -1229,6 +1454,11 @@ namespace Itinera.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Itinera.Domain.Usuarios.Empleado", "EmpleadoCreador")
+                        .WithMany()
+                        .HasForeignKey("EmpleadoCreadorId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Itinera.Domain.Usuarios.Empleado", "Empleado")
                         .WithMany("Propuestas")
                         .HasForeignKey("EmpleadoId")
@@ -1244,6 +1474,8 @@ namespace Itinera.Infrastructure.Persistence.Migrations
                     b.Navigation("Cliente");
 
                     b.Navigation("Empleado");
+
+                    b.Navigation("EmpleadoCreador");
 
                     b.Navigation("EstadoPropuestaCatalogo");
                 });
@@ -1379,11 +1611,18 @@ namespace Itinera.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Itinera.Domain.Usuarios.Cliente", b =>
                 {
+                    b.HasOne("Itinera.Domain.Facturacion.CategoriaIva", "CategoriaIva")
+                        .WithMany()
+                        .HasForeignKey("CategoriaIvaId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Itinera.Domain.Common.Persona", null)
                         .WithOne()
                         .HasForeignKey("Itinera.Domain.Usuarios.Cliente", "Id")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("CategoriaIva");
                 });
 
             modelBuilder.Entity("Itinera.Domain.Usuarios.Empleado", b =>

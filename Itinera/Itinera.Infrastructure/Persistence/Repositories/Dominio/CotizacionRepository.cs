@@ -12,10 +12,9 @@ public sealed class CotizacionRepository(AppDbContext context)
         => context.Cotizaciones
             .Where(cotizacion => cotizacion.Fecha <= fecha)
             .OrderByDescending(cotizacion => cotizacion.Fecha)
+            .ThenByDescending(cotizacion => cotizacion.FechaRegistro)
+            .ThenByDescending(cotizacion => cotizacion.Id)
             .FirstOrDefaultAsync();
-
-    public Task<Cotizacion?> GetByFechaAsync(DateOnly fecha)
-        => context.Cotizaciones.FirstOrDefaultAsync(cotizacion => cotizacion.Fecha == fecha);
 
     public Task AddAsync(Cotizacion cotizacion)
     {
@@ -33,9 +32,11 @@ public sealed class CotizacionRepository(AppDbContext context)
         {
             "fecha" => consulta.OrdenarPor(cotizacion => cotizacion.Fecha, filtro.Descendente),
             "valor" => consulta.OrdenarPor(cotizacion => cotizacion.Valor, filtro.Descendente),
+            "registro" => consulta.OrdenarPor(cotizacion => cotizacion.FechaRegistro, filtro.Descendente),
+            "registradoPor" => consulta.OrdenarPor(cotizacion => cotizacion.RegistradoPor, filtro.Descendente),
             _ => consulta.OrderByDescending(cotizacion => cotizacion.Fecha)
         };
 
-        return ordenada.ThenByDescending(cotizacion => cotizacion.Id);
+        return ordenada.ThenByDescending(cotizacion => cotizacion.FechaRegistro).ThenByDescending(cotizacion => cotizacion.Id);
     }
 }

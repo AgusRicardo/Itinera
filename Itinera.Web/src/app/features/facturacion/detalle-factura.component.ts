@@ -126,7 +126,7 @@ export class DetalleFacturaComponent {
 
         if (enEdicion) {
           return of(enEdicion.cotizacionAplicada
-            ? { id: 0, fecha: enEdicion.fecha.slice(0, 10), valor: enEdicion.cotizacionAplicada }
+            ? { id: 0, fecha: enEdicion.fecha.slice(0, 10), valor: enEdicion.cotizacionAplicada, fechaRegistro: enEdicion.fecha, registradoPor: null }
             : null);
         }
 

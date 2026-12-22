@@ -17,4 +17,8 @@ public class CrearEmpresaRequest
     [MaxLength(30, ErrorMessage = "Este campo admite hasta {1} caracteres.")]
     [Telefono]
     public string Telefono { get; set; } = string.Empty;
+
+    /// <summary>Emisor en la grilla de letras. Si es <c>null</c> queda IVA RESPONSABLE INSCRITO.</summary>
+    [MaxLength(150, ErrorMessage = "Este campo admite hasta {1} caracteres.")]
+    public string? CondicionIva { get; set; }
 }

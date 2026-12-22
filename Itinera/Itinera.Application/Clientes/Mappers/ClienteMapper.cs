@@ -12,6 +12,10 @@ public static class ClienteMapper
         Apellido = cliente.Apellido,
         Email = cliente.Email,
         Telefono = cliente.Telefono,
+        CategoriaIvaId = cliente.CategoriaIvaId,
+        CategoriaIva = cliente.CategoriaIva?.Nombre,
+        TipoDocumento = cliente.CategoriaIva?.TipoDocumento,
+        NumeroDocumento = cliente.NumeroDocumento,
         Activo = cliente.Activo,
         CantidadPropuestas = cliente.Propuestas.Count,
         UltimaGestion = cliente.Propuestas.Max(propuesta =>

@@ -23,29 +23,12 @@ public sealed class GeneradorPdfFactura
                 pagina.Margin(40);
                 pagina.DefaultTextStyle(estilo => estilo.FontSize(10));
 
-                pagina.Header().Column(columna =>
-                {
-                    columna.Item().Text(factura.EmpresaNombre).Bold().FontSize(18);
-                    columna.Item().Text("Factura interna").FontSize(11).FontColor(Colors.Grey.Darken2);
-                });
+                pagina.Header().Element(contenedor => AgregarEncabezado(contenedor, factura));
 
-                pagina.Content().PaddingTop(24).Column(columna =>
+                pagina.Content().PaddingTop(10).Column(columna =>
                 {
                     columna.Spacing(14);
-                    columna.Item().Row(fila =>
-                    {
-                        fila.RelativeItem().Column(datos =>
-                        {
-                            datos.Item().Text($"Factura {factura.Numero}").Bold().FontSize(16);
-                            datos.Item().Text($"Propuesta #{factura.PropuestaId}");
-                            datos.Item().Text($"Cliente: {factura.ClienteNombre}");
-                        });
-                        fila.ConstantItem(180).Column(datos =>
-                        {
-                            datos.Item().Text($"Emisión: {FechaComercial.Desde(factura.FechaEmision):dd/MM/yyyy}");
-                            datos.Item().Text($"Vencimiento: {factura.FechaVencimiento:dd/MM/yyyy}");
-                        });
-                    });
+                    columna.Item().Element(contenedor => AgregarDatosDelCliente(contenedor, factura));
 
                     columna.Item().Table(tabla =>
                     {
@@ -94,6 +77,91 @@ public sealed class GeneradorPdfFactura
 
     private static string NombreDelGrupo(DetalleFacturaResponse detalle)
         => detalle.Grupo ?? (detalle.EsDescuento ? "Descuentos" : "Conceptos");
+
+    /// <summary>Código de ARCA del tipo de comprobante "Factura" según su letra.</summary>
+    private static readonly Dictionary<string, string> CodigosFactura = new()
+    {
+        ["A"] = "001",
+        ["B"] = "006",
+        ["C"] = "011",
+        ["E"] = "019",
+        ["M"] = "051"
+    };
+
+    /// <summary>Como el modelo de ARCA: la agencia a la izquierda, la letra al centro y el comprobante a la derecha.</summary>
+    private static void AgregarEncabezado(IContainer contenedor, FacturaResponse factura)
+    {
+        contenedor.Border(1).BorderColor(Colors.Grey.Darken2).Row(fila =>
+        {
+            fila.RelativeItem().Padding(10).Column(agencia =>
+            {
+                agencia.Item().Text(factura.EmpresaNombre).Bold().FontSize(17);
+                if (!string.IsNullOrWhiteSpace(factura.EmpresaTelefono))
+                    agencia.Item().Text($"Tel.: {factura.EmpresaTelefono}").FontSize(9);
+                agencia.Item().PaddingTop(4).Text(factura.EmpresaCondicionIva.ToUpperInvariant()).FontSize(9).SemiBold();
+            });
+
+            fila.ConstantItem(64).BorderLeft(1).BorderRight(1).BorderBottom(1).BorderColor(Colors.Grey.Darken2)
+                .AlignCenter().Column(letra =>
+                {
+                    if (factura.Letra is null)
+                        return;
+
+                    letra.Item().AlignCenter().Text(factura.Letra).Bold().FontSize(30);
+                    letra.Item().AlignCenter().PaddingBottom(4)
+                        .Text($"COD. {CodigosFactura.GetValueOrDefault(factura.Letra, "—")}").FontSize(7).Bold();
+                });
+
+            fila.RelativeItem().Padding(10).Column(comprobante =>
+            {
+                comprobante.Item().Text("FACTURA").Bold().FontSize(13);
+                comprobante.Item().PaddingTop(6).Text(texto =>
+                {
+                    texto.Span("Nº: ").FontSize(10);
+                    texto.Span(factura.PuntoVenta is int puntoVenta && factura.NumeroComprobante is int numero
+                        ? $"{puntoVenta:00000} - {numero:000000}"
+                        : factura.Numero).Bold().FontSize(12);
+                });
+                comprobante.Item().Text($"Fecha: {FechaComercial.Desde(factura.FechaEmision):dd/MM/yyyy}");
+                if (!string.IsNullOrWhiteSpace(factura.EmpresaCuit))
+                    comprobante.Item().PaddingTop(4).Text($"C.U.I.T.: {factura.EmpresaCuit}").FontSize(9);
+            });
+        });
+    }
+
+    private static void AgregarDatosDelCliente(IContainer contenedor, FacturaResponse factura)
+    {
+        contenedor.Border(1).BorderColor(Colors.Grey.Darken2).Padding(10).Row(fila =>
+        {
+            fila.RelativeItem().Column(cliente =>
+            {
+                cliente.Spacing(2);
+                Dato(cliente, "Nombre", factura.ClienteNombre, negrita: true);
+                if (factura.ClienteTipoDocumento is TipoDocumento tipo && factura.ClienteDocumento is string documento)
+                    Dato(cliente, tipo == TipoDocumento.Cuit ? "C.U.I.T." : "D.N.I.", Documento(tipo, documento));
+                if (!string.IsNullOrWhiteSpace(factura.ClienteEmail))
+                    Dato(cliente, "Email", factura.ClienteEmail);
+            });
+            fila.RelativeItem().Column(condiciones =>
+            {
+                condiciones.Spacing(2);
+                if (factura.ClienteCategoriaIva is string categoria)
+                    Dato(condiciones, "Cond. IVA", categoria);
+                Dato(condiciones, "Fecha Vto.", $"{factura.FechaVencimiento:dd/MM/yyyy}");
+                Dato(condiciones, "Moneda", "DÓLARES");
+                Dato(condiciones, "Propuesta", $"#{factura.PropuestaId}");
+            });
+        });
+    }
+
+    private static void Dato(ColumnDescriptor columna, string etiqueta, string valor, bool negrita = false)
+        => columna.Item().Row(fila =>
+        {
+            fila.ConstantItem(70).Text($"{etiqueta}:").FontSize(9).FontColor(Colors.Grey.Darken2);
+            var texto = fila.RelativeItem().Text(valor).FontSize(9);
+            if (negrita)
+                texto.Bold();
+        });
 
     private static void AgregarEncabezadoDeGrupo(TableDescriptor tabla, string nombre, decimal subtotal)
     {

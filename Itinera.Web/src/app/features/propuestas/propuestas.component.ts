@@ -116,6 +116,9 @@ export class PropuestasComponent {
     });
   }
 
+  /** El administrador de la agencia ve quién cargó cada propuesta (asigna propuestas a su equipo). */
+  protected readonly veCreador = this.autenticacion.tienePermiso('propuestas.asignar-empleado');
+
   protected puedeCrear(): boolean {
     return this.autenticacion.tienePermiso('propuestas.crear');
   }

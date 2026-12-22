@@ -51,7 +51,10 @@ public static class Roles
         Permisos.FacturacionCrear,
         Permisos.FacturacionRegistrarPago,
         Permisos.ConceptosVer,
-        Permisos.CotizacionesVer
+        Permisos.CotizacionesVer,
+        Permisos.PuntosVentaVer,
+        Permisos.LetrasComprobanteVer,
+        Permisos.CategoriasIvaVer
     };
 
     /// <summary>
@@ -71,6 +74,15 @@ public static class Roles
             Permisos.ConceptosCrear,
             Permisos.ConceptosModificar,
             Permisos.ConceptosEliminar,
+            Permisos.PuntosVentaCrear,
+            Permisos.PuntosVentaModificar,
+            Permisos.PuntosVentaEliminar,
+            Permisos.CategoriasIvaCrear,
+            Permisos.CategoriasIvaModificar,
+            Permisos.CategoriasIvaEliminar,
+            Permisos.LetrasComprobanteCrear,
+            Permisos.LetrasComprobanteModificar,
+            Permisos.LetrasComprobanteEliminar,
             Permisos.CotizacionesRegistrar,
             Permisos.CobranzasVer,
             Permisos.RendimientoVer,

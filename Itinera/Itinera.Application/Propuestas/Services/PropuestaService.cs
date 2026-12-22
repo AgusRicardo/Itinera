@@ -62,6 +62,8 @@ public class PropuestaService(
             request.FechaInicio,
             request.FechaFin);
         await AplicarConfiguracion(propuesta, request);
+        if (_tenantContext.EmpleadoId is int creadorId)
+            propuesta.RegistrarCreador(creadorId == empleado.Id ? empleado : await ObtenerEmpleadoById(creadorId));
         cliente.AsociarPropuesta(propuesta);
         empleado.AsociarPropuesta(propuesta);
 
@@ -143,7 +145,7 @@ public class PropuestaService(
 
         if (actividades.Count != request.ActividadIds.Distinct().Count())
             throw new ArgumentException(
-                "Una o más actividades no pertenecen a los destinos seleccionados.",
+                "Una o más actividades no están disponibles: están deshabilitadas o no son de los destinos elegidos.",
                 nameof(request));
 
         propuesta.DefinirActividades(actividades);

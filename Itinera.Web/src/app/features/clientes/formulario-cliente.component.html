@@ -9,6 +9,27 @@
         }
       </div>
     }
+    <div>
+      <label class="mb-1.5 block text-sm font-medium" for="cliente-categoriaIva">Categoría de IVA <span class="text-red-600">*</span></label>
+      <app-selector idCampo="cliente-categoriaIva" descripcion="Categoría de IVA" placeholder="Seleccioná la categoría" formControlName="categoriaIvaId" [opciones]="opcionesCategorias()" />
+    </div>
+    @if (tipoDocumento(); as tipo) {
+      <div>
+        <label class="mb-1.5 block text-sm font-medium" for="cliente-documento">{{ nombreDocumento() }} <span class="text-red-600">*</span></label>
+        <input
+          id="cliente-documento"
+          formControlName="numeroDocumento"
+          inputmode="numeric"
+          maxlength="13"
+          [placeholder]="tipo === 'Cuit' ? 'Ej.: 20-12345678-6' : 'Ej.: 30.111.222'"
+          class="w-full rounded-lg border bg-itinera-secondary px-3 py-2.5 text-sm"
+          (blur)="formatearDocumentoEscrito()"
+        />
+        @if (campoInvalido('numeroDocumento')) {
+          <p class="mt-1 text-xs text-red-700">{{ tipo === 'Cuit' ? 'Revisá el CUIT: son 11 números y el último es el verificador.' : 'El DNI tiene 7 u 8 números.' }}</p>
+        }
+      </div>
+    }
     <div class="flex justify-end gap-2 border-t pt-5">
       <button type="button" class="rounded-lg border px-4 py-2.5 text-sm" (click)="cerrar.emit()">Cancelar</button>
       <button type="submit" [disabled]="formulario.invalid || guardando()" class="rounded-lg bg-itinera-foreground px-4 py-2.5 text-sm font-semibold text-itinera-background disabled:opacity-50">

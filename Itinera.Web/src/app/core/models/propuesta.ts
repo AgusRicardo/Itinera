@@ -33,6 +33,8 @@ export interface Propuesta {
   clienteNombre: string;
   empleadoId: number;
   empleadoNombre: string;
+  /** Quién la cargó; puede no ser el responsable. */
+  creadorNombre: string | null;
   etiquetas: {
     id: number;
     nombre: string;

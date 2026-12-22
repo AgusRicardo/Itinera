@@ -34,7 +34,7 @@
     </section>
 
     <app-filtros-grilla [cargando]="grilla.actualizando()"
-      placeholder="Buscar por nombre, email o teléfono"
+      placeholder="Buscar por nombre, email, teléfono o documento"
       [estados]="estados"
       [conOpciones]="false"
       [conFechas]="false"
@@ -45,6 +45,7 @@
       <thead>
         <tr>
           <th appColumnaOrdenable="cliente" [grilla]="grilla">Cliente</th>
+          <th>Documento</th>
           <th appColumnaOrdenable="contacto" [grilla]="grilla">Contacto</th>
           <th appColumnaOrdenable="propuestas" [grilla]="grilla" class="numero">Propuestas</th>
           <th appColumnaOrdenable="ultimaGestion" [grilla]="grilla">Última gestión</th>
@@ -58,6 +59,14 @@
         @for (cliente of grilla.elementos(); track cliente.id) {
           <tr>
             <td class="font-medium">{{ cliente.nombre }}</td>
+            <td class="whitespace-nowrap">
+              @if (cliente.documento) {
+                <p>{{ cliente.documento }}</p>
+                <p class="mt-1 text-xs text-itinera-muted">{{ cliente.categoriaIva }}</p>
+              } @else {
+                <span class="text-itinera-muted">Sin cargar</span>
+              }
+            </td>
             <td>
               <a [href]="'mailto:' + cliente.email" class="block hover:text-itinera-accent">{{ cliente.email }}</a>
               <p class="mt-1 text-xs text-itinera-muted">{{ cliente.telefono }}</p>

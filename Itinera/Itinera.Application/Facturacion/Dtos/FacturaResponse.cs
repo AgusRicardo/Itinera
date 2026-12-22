@@ -1,3 +1,4 @@
+using Itinera.Domain.Common;
 using Itinera.Domain.Facturacion;
 
 namespace Itinera.Application.Facturacion.Dtos;
@@ -15,7 +16,19 @@ public sealed class FacturaResponse
     public int PropuestaId { get; set; }
     public int EmpresaId { get; set; }
     public string EmpresaNombre { get; set; } = string.Empty;
+    public string EmpresaCuit { get; set; } = string.Empty;
+    public string EmpresaTelefono { get; set; } = string.Empty;
+    public string EmpresaCondicionIva { get; set; } = string.Empty;
     public string ClienteNombre { get; set; } = string.Empty;
+    public string? ClienteCategoriaIva { get; set; }
+    public TipoDocumento? ClienteTipoDocumento { get; set; }
+    public string? ClienteDocumento { get; set; }
+    public string ClienteEmail { get; set; } = string.Empty;
+
+    /// <summary>Vacíos en las facturas anteriores a la numeración por punto de venta.</summary>
+    public string? Letra { get; set; }
+    public int? PuntoVenta { get; set; }
+    public int? NumeroComprobante { get; set; }
     public List<DetalleFacturaResponse> Detalles { get; set; } = [];
     public List<PagoResponse> Pagos { get; set; } = [];
 }

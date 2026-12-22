@@ -28,9 +28,9 @@
       </thead>
       <tbody>
         @for (actividad of grilla.elementos(); track actividad.id) {
-          <tr>
+          <tr [class.opacity-50]="!actividad.habilitada" [attr.title]="actividad.habilitada ? null : 'Deshabilitada: no se ofrece en propuestas nuevas'">
             <td>
-              <p class="font-medium">{{ actividad.nombre }}</p>
+              <p class="font-medium">{{ actividad.nombre }}@if (!actividad.habilitada) {<span class="ml-2 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-itinera-muted">Deshabilitada</span>}</p>
               <p class="text-xs text-itinera-muted">{{ actividad.descripcion }}</p>
             </td>
             <td>{{ actividad.ciudadNombre }}, {{ actividad.paisNombre }}</td>

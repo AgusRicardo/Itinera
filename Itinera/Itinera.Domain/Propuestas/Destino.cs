@@ -35,4 +35,13 @@ public class Destino
 
     public void Desactivar() => Activo = false;
     public void Activar() => Activo = true;
+
+    /// <summary>
+    /// El destino deshabilitado sigue en el catálogo, pero no se ofrece en propuestas nuevas
+    /// ni la recomienda la IA. No es una baja: se puede volver a habilitar.
+    /// </summary>
+    public bool Habilitado { get; private set; } = true;
+
+    public void Deshabilitar() => Habilitado = false;
+    public void Habilitar() => Habilitado = true;
 }

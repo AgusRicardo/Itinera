@@ -66,6 +66,30 @@ export class RutasApiService {
     return `${this.conceptos}/${id}`;
   }
 
+  get puntosVenta(): string {
+    return `${this.apiUrl}/puntosventa`;
+  }
+
+  puntoVentaPorId(id: number): string {
+    return `${this.puntosVenta}/${id}`;
+  }
+
+  get categoriasIva(): string {
+    return `${this.apiUrl}/categoriasiva`;
+  }
+
+  categoriaIvaPorId(id: number): string {
+    return `${this.categoriasIva}/${id}`;
+  }
+
+  get letrasComprobante(): string {
+    return `${this.apiUrl}/letrascomprobante`;
+  }
+
+  letraComprobantePorId(id: number): string {
+    return `${this.letrasComprobante}/${id}`;
+  }
+
   get usuarios(): string {
     return `${this.apiUrl}/usuarios`;
   }
@@ -240,6 +264,10 @@ export class RutasApiService {
 
   facturaPorId(id: number): string {
     return `${this.facturas}/${id}`;
+  }
+
+  get letraFactura(): string {
+    return `${this.facturas}/letra`;
   }
 
   pagosFactura(id: number): string {

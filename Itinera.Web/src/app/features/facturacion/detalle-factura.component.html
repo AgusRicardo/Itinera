@@ -24,10 +24,17 @@
     } @else if (factura(); as facturaActual) {
       <article class="rounded-2xl border bg-itinera-card p-6 shadow-sm">
         <div class="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p class="font-mono text-xs text-itinera-muted">{{ facturaActual.numero }}</p>
-            <h1 class="mt-1 font-itinera-display text-3xl tracking-tight">Detalle de factura</h1>
-            <p class="mt-1 text-sm text-itinera-muted">{{ facturaActual.empresaNombre }}</p>
+          <div class="flex items-start gap-4">
+            @if (facturaActual.letra) {
+              <div class="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-lg border-2 border-itinera-foreground" [attr.aria-label]="'Factura ' + facturaActual.letra">
+                <span class="text-2xl font-bold leading-none">{{ facturaActual.letra }}</span>
+              </div>
+            }
+            <div>
+              <p class="font-mono text-xs text-itinera-muted">{{ facturaActual.numero }}</p>
+              <h1 class="mt-1 font-itinera-display text-3xl tracking-tight">Detalle de factura</h1>
+              <p class="mt-1 text-sm text-itinera-muted">{{ facturaActual.empresaNombre }}</p>
+            </div>
           </div>
           <app-estado [estado]="facturaActual.estado" />
         </div>

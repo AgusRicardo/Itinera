@@ -22,6 +22,8 @@ import { ClienteVista } from './cliente-vista';
 import { EstadoRegistro } from '../../core/enums/estados-vista';
 import { ConPermisoDirective } from '../../shared/directives/con-permiso.directive';
 import { FormularioClienteComponent } from './formulario-cliente.component';
+import { nombresTipoDocumento } from '../../core/enums/tipo-documento';
+import { formatearDocumento } from '../../core/utils/documento';
 
 @Component({
   selector: 'app-clientes',
@@ -67,7 +69,10 @@ export class ClientesComponent {
         nombre: editor.nombrePrincipal,
         apellido: editor.apellido,
         email: editor.email,
-        telefono: editor.telefono
+        telefono: editor.telefono,
+        categoriaIvaId: editor.categoriaIvaId,
+        tipoDocumento: editor.tipoDocumento,
+        numeroDocumento: editor.numeroDocumento
       }
       : null;
   });
@@ -169,6 +174,13 @@ export class ClientesComponent {
       apellido: cliente.apellido ?? '',
       email: cliente.email,
       telefono: cliente.telefono,
+      categoriaIvaId: cliente.categoriaIvaId ?? null,
+      categoriaIva: cliente.categoriaIva ?? null,
+      tipoDocumento: cliente.tipoDocumento ?? null,
+      numeroDocumento: cliente.numeroDocumento ?? null,
+      documento: cliente.tipoDocumento && cliente.numeroDocumento
+        ? `${nombresTipoDocumento[cliente.tipoDocumento]} ${formatearDocumento(cliente.tipoDocumento, cliente.numeroDocumento)}`
+        : '',
       propuestas: cliente.cantidadPropuestas ?? 0,
       ultimaGestion: cliente.ultimaGestion ?? null,
       estado: cliente.activo === false ? EstadoRegistro.Inactivo : EstadoRegistro.Activo

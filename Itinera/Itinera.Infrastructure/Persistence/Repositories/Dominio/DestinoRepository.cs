@@ -53,18 +53,20 @@ public class DestinoRepository(AppDbContext context)
             destino.CiudadId == ciudadId
             && destino.Id != idExcluido);
 
+    /// <summary>Los que se ofrecen para armar propuestas: sin los deshabilitados.</summary>
     public Task<List<Destino>> GetAllAsync()
-        => ConRelaciones().ToListAsync();
+        => ConRelaciones().Where(destino => destino.Habilitado).ToListAsync();
 
     public Task<List<Destino>> GetByIdsConActividadesAsync(IEnumerable<int> ids)
     {
         var listaIds = ids.ToList();
 
+        // Solo lo habilitado: es lo que se puede elegir y lo que la IA recomienda.
         return _context.Destinos
-            .Include(destino => destino.Actividades)
+            .Include(destino => destino.Actividades.Where(actividad => actividad.Habilitada))
             .Include(destino => destino.Ciudad)
                 .ThenInclude(ciudad => ciudad.Pais)
-            .Where(destino => listaIds.Contains(destino.Id))
+            .Where(destino => listaIds.Contains(destino.Id) && destino.Habilitado)
             .ToListAsync();
     }
 
